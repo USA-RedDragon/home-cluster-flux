@@ -69,7 +69,7 @@ controllers:
         image: &image
           # Hermes Agent with the patches in github.com/USA-RedDragon/talaria (hermes/); the tag before -p is the upstream release
           repository: &hermesRepository jacob.pub/ghcr.io/usa-reddragon/talaria-hermes
-          tag: &hermesTag v0.23.1-p127@sha256:9e520c06b19588382f2c271a3e54a3cac872a0f0c7a6034c868a2bb1c812fda5
+          tag: &hermesTag v0.23.1-p128@sha256:982b8574b485e81b061bc008205bb2339c99aa1b191afd724789928f29cdda72
           pullPolicy: IfNotPresent
         command:
           - /bin/sh
@@ -472,8 +472,8 @@ configMaps:
           backend: model_map
           # A subagent started as an orchestrator may run its own helpers, one level down
           max_spawn_depth: 2
-          # Room for a whole fix-test-release task; the default 250 cut off long tasks before they released
-          max_iterations: 400
+          # No step cap on subagents: 0 is unlimited, and no budget warning is set
+          max_iterations: 0
           # Each chat runs up to 10 background subagents (the default); more wait in a queue and start when one of
           #   that chat's slots frees, never inside the turn (talaria-hermes 0064)
           # A pod restart hands running background subagents to the new pod, which resumes them from their stored
@@ -702,8 +702,6 @@ configMaps:
             model: claude-sonnet-5-5
         agent:
           restart_after_turn_timeout: 540
-          # One warning at 80% of the step budget so a subagent wraps up and reports instead of being cut off
-          budget_warning_ratio: 0.8
           # A question to the user waits 30 minutes; the 90-second default timed out before anyone saw it
           clarify_timeout: 1800
           restart_drain_timeout: 30
