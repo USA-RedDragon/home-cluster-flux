@@ -67,9 +67,9 @@ controllers:
       init:
         dependsOn: plugins
         image: &image
-          # Hermes Agent with the patches in github.com/USA-RedDragon/talaria (hermes/); the tag before -p is the upstream release
+          # Hermes Agent as talaria-agent (github.com/USA-RedDragon/talaria-agent) builds it; the tag before -t is the upstream release
           repository: &hermesRepository jacob.pub/ghcr.io/usa-reddragon/talaria-hermes
-          tag: &hermesTag v0.23.1-p149@sha256:a61b27f0732a80bbb15f03365ad1d0273694d616f424268f95a3d35fd1d721d9
+          tag: &hermesTag v0.23.5-t2@sha256:765c8a060fa0f291db884825cdb17d7540c4e468e22131757c274a071c3cb24b
           pullPolicy: IfNotPresent
         command:
           - /bin/sh
@@ -111,7 +111,7 @@ controllers:
           HERMES_IMAGE_REPOSITORY: *hermesRepository
           HERMES_IMAGE_TAG: *hermesTag
           # The upstream image talaria-hermes builds on, which devices can pull when they cannot pull the patched one
-          HERMES_BASE_IMAGE: docker.io/nousresearch/hermes-agent:v0.23.1@sha256:276d44685c65c0cb2a25f190b63c65c8906f9dc76486fb1c05ae71b5826bda08
+          HERMES_BASE_IMAGE: docker.io/nousresearch/hermes-agent:v0.23.5@sha256:bc79a80fc9cb97521f4380c5d5b2ad88e2469e50fc1d5027339bbb42cc206854
           # Commands run on her paired computers or in her sandbox pod; the devices enforce their own roots
           HERMES_WRITE_SAFE_ROOT: /opt/data/hermes:/home:/work
           HERMES_DEVICE_HUB_PUBLIC_KEY: |
@@ -642,10 +642,6 @@ configMaps:
           auto_prune: false
           auto_archive: false
           trash_days: 0
-          # A background process that exits, or a background subagent that finishes, while nobody is viewing its
-          #   chat runs as an agent turn, up to 10 in a row for both together, so the agent picks the work back
-          #   up (talaria-hermes 0007)
-          unviewed_completion_turns: 10
           # A background subagent's result that arrives while its chat's turn is running rides that turn's next tool
           #   result instead of waiting for the turn to end (talaria-hermes 0022)
           mid_turn_subagent_results: true
