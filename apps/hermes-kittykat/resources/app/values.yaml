@@ -69,7 +69,7 @@ controllers:
         image: &image
           # Hermes Agent with the patches in github.com/USA-RedDragon/talaria (hermes/); the tag before -p is the upstream release
           repository: &hermesRepository jacob.pub/ghcr.io/usa-reddragon/talaria-hermes
-          tag: &hermesTag v0.23.1-p140@sha256:8af04a9fe8e62b4ef39f2b5c87c82d74d8e3afe27acfb4183f2cc21f2210a01b
+          tag: &hermesTag v0.23.1-p142@sha256:15bcbea0e48fe27f140097a010437e5b6c5dfc38c3543590560b9361257780ae
           pullPolicy: IfNotPresent
         command:
           - /bin/sh
