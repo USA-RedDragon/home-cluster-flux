@@ -700,6 +700,8 @@ configMaps:
           smart_model:
             provider: claude-pool
             model: claude-sonnet-5-5
+          # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
+          smart_fast_route: ""
         agent:
           restart_after_turn_timeout: 540
           # No step cap anywhere, so no budget warning; null overrides the value kept in the config file
