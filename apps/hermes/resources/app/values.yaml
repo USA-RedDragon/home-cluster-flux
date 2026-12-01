@@ -47,7 +47,7 @@ controllers:
       device-plugin:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria
-          tag: v0.32.27@sha256:50d5fbec4952814392f6e6e405be64b65cd0a8acc7d87ad9ae9aa9634ed8cfea
+          tag: v0.32.28@sha256:caea4b14ab0bc59832717d83d1076b79c1cc7656026774528343547feaf726cb
           pullPolicy: IfNotPresent
         command: ["/talaria", "plugin", "install", "--dest", "/opt/data/hermes/plugins/device"]
         resources:
@@ -167,7 +167,7 @@ controllers:
         dependsOn: claude-verify
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria-private-plugins
-          tag: v0.3.3-tp0.1.10@sha256:4016d22064d9eb73490956f1388f808fe8a2cd04a9fe88407d0278c6824715f2
+          tag: v0.3.3-tp0.1.11@sha256:064d175592c41d5c85b8743e5792668739dcb9745300ec2b08028407fb9cbff2
           pullPolicy: IfNotPresent
         command: [/usr/local/bin/talaria-install-plugins, /opt/data/hermes/plugins]
         resources:
