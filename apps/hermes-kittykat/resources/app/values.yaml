@@ -600,6 +600,9 @@ configMaps:
           process_handoff_backends: [device]
         # Compaction keeps the newest loaded skill, up to 12,000 chars (about 3K tokens), instead of a reload marker
         #   (talaria-hermes 0015). A larger skill still gets the marker
+        # Anthropic's 1-hour prompt cache survives pauses between turns
+        prompt_caching:
+          cache_ttl: 1h
         # Older agent messages drop their repeated instructions paragraph (talaria-hermes 0070)
         context:
           collapse_agent_messages: true
