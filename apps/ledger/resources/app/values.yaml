@@ -23,7 +23,7 @@ controllers:
       ledger:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/ledger
-          tag: v0.13.2@sha256:29b7b95e9f13d25c6b86cce680a85b182caf2c6cfe3e7cf4c3d11e4299c39afc
+          tag: v0.13.3@sha256:23c3fe2edc833f57817390eb6ecd719618b92f2255b8ad8b42615c01e455d1aa
           pullPolicy: IfNotPresent
         resources:
           requests:
