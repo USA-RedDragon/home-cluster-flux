@@ -637,6 +637,11 @@ configMaps:
           create_overlap_threshold: 0.35
           disabled: [hermes-agent]
         sessions:
+          # No chat is ever removed by age or absence: no auto prune, no auto archive. A delete the user asks for is
+          #   immediate (no trash), and the delete is logged with its caller (talaria-hermes 0218)
+          auto_prune: false
+          auto_archive: false
+          trash_days: 0
           # A background process that exits, or a background subagent that finishes, while nobody is viewing its
           #   chat runs as an agent turn, up to 10 in a row for both together, so the agent picks the work back
           #   up (talaria-hermes 0007)
