@@ -467,6 +467,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: renovate-ce}
     - {kind: Kustomization, name: '*', namespace: renovate-ce}
     - {kind: OCIRepository, name: '*', namespace: renovate-ce}
+    - {kind: GitRepository, name: '*', namespace: repo-guard}
+    - {kind: HelmChart, name: '*', namespace: repo-guard}
+    - {kind: HelmRelease, name: '*', namespace: repo-guard}
+    - {kind: HelmRepository, name: '*', namespace: repo-guard}
+    - {kind: Kustomization, name: '*', namespace: repo-guard}
+    - {kind: OCIRepository, name: '*', namespace: repo-guard}
     - {kind: GitRepository, name: '*', namespace: reticulum}
     - {kind: HelmChart, name: '*', namespace: reticulum}
     - {kind: HelmRelease, name: '*', namespace: reticulum}

@@ -96,6 +96,7 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   <li><a href="#relax-sounds">relax-sounds</a></li>
   <li><a href="#reloader">reloader</a></li>
   <li><a href="#renovate-ce">renovate-ce</a></li>
+  <li><a href="#repo-guard">repo-guard</a></li>
   <li><a href="#reticulum">reticulum</a></li>
   <li><a href="#rl-replay-downloader">rl-replay-downloader</a></li>
   <li><a href="#rmfakecloud">rmfakecloud</a></li>
@@ -1544,6 +1545,22 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
     <td>renovate-ce</td>
     <td><code>HelmRelease</code></td>
     <td><a href="apps/renovate-ce/resources/app/helm.yaml">renovate-ce</a></td>
+    <td></td>
+  </tr>
+</table>
+
+<h4>repo-guard</h2>
+<table>
+  <tr>
+    <th>Namespace</th>
+    <th>Kind</th>
+    <th>Name</th>
+    <th>Supporting Services</th>
+  </tr>
+  <tr>
+    <td>repo-guard</td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/repo-guard/resources/app/helm.yaml">repo-guard</a></td>
     <td></td>
   </tr>
 </table>
