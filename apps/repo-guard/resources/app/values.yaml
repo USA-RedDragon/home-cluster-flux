@@ -20,7 +20,7 @@ controllers:
       repo-guard:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/repo-guard
-          tag: v0.1.0@sha256:b6ade095eea61ad3c9fcce32efaaf5cafe117dc7c8a5156edd1209ea5814881c
+          tag: v0.2.0@sha256:11d31117e5b3285bb878b9c5e55f222e4a9dc246cf9efc5a303e908ca9f254fc
           pullPolicy: IfNotPresent
         env:
           REPO_GUARD_LOG_LEVEL: info
