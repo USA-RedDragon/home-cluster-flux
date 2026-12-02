@@ -27,7 +27,7 @@ controllers:
       sandbox:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria-sandbox
-          tag: v0.26.4@sha256:1318b0133495af284b60e6b8d639c46e93eda64e1d1f16592f62496344d01dab
+          tag: v0.32.29@sha256:1629fd3957886ca4672de031b504b6f39c5e772504737699a5eb3eb4d63e2bf1
           pullPolicy: IfNotPresent
         env:
           # The hub's Service, not its public route: the sandbox reaches nothing on the LAN
