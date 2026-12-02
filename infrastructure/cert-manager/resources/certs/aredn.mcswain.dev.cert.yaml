@@ -4,6 +4,10 @@ metadata:
   name: aredn.mcswain.dev
 spec:
   secretName: aredn.mcswain.dev-tls
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
   issuerRef:
     name: cloudflare
     kind: ClusterIssuer

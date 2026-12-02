@@ -4,6 +4,10 @@ metadata:
   name: thisspacedoesnotexist.com
 spec:
   secretName: thisspacedoesnotexist.com-tls
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
   issuerRef:
     name: cloudflare
     kind: ClusterIssuer

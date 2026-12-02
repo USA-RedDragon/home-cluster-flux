@@ -4,6 +4,10 @@ metadata:
   name: kubewg.net
 spec:
   secretName: kubewg.net-tls
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
   issuerRef:
     name: cloudflare
     kind: ClusterIssuer

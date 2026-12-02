@@ -4,6 +4,10 @@ metadata:
   name: mcswain.wiki
 spec:
   secretName: mcswain.wiki-tls
+  privateKey:
+    algorithm: RSA
+    size: 3072
+    rotationPolicy: Always
   issuerRef:
     name: cloudflare
     kind: ClusterIssuer
