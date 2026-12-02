@@ -114,7 +114,7 @@ controllers:
           HERMES_BASE_IMAGE: docker.io/nousresearch/hermes-agent:v0.23.5@sha256:bc79a80fc9cb97521f4380c5d5b2ad88e2469e50fc1d5027339bbb42cc206854
           # Commands run on her paired computers or in her sandbox pod; the devices enforce their own roots
           HERMES_WRITE_SAFE_ROOT: /opt/data/hermes:/home:/work
-          HERMES_DEVICE_HUB_PUBLIC_KEY: |
+          TALARIA_HUB_PUBLIC_KEY: |
             -----BEGIN PUBLIC KEY-----
             MCowBQYDK2VwAyEAiuaEZ3j30C2FUMJrm1r10rJZyt1EwAYGKor/3LZqjSA=
             -----END PUBLIC KEY-----
