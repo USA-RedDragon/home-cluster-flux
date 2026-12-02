@@ -4,6 +4,11 @@ metadata:
   name: public-client-policy
   namespace: envoy-gateway-system
 spec:
+  tls:
+    ecdhCurves:
+      - X25519MLKEM768
+      - X25519
+      - P-256
   http3: {}
   http2:
     initialStreamWindowSize: 1Mi
