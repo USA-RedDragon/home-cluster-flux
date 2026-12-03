@@ -1,0 +1,8 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: hermes-kittykat
+value: 50000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Hermes gateway: its rollout surge pod may preempt batch pods on the volume's node."
