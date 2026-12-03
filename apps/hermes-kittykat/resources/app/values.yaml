@@ -16,9 +16,6 @@ controllers:
       surge: 1
       unavailable: 1
     pod:
-      # Preempts batch pods on the node so the surge pod of a rollout always fits next to the old one: both
-      #   must share the node of the volume, and a full node left the new pod pending for 11 minutes
-      priorityClassName: hermes-kittykat
       # Bumped to roll the pod with no other change (zero-downtime rollout tests)
       annotations:
         talaria.dev/rollout-test: "16"
