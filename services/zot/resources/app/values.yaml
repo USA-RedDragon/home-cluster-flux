@@ -230,6 +230,12 @@ configMaps:
 
         storage:
           rootDirectory: /zot
+          # GC and retention walk every repo on the S3 store and took the whole of each hourly cycle (19:51 to
+          #   20:51Z, 1449 manifests with missing blobs), holding repo locks: first pulls of a new image waited
+          #   up to 8 minutes behind it and kubelet's pull timed out. Once a day instead of every hour
+          gc: true
+          gcDelay: 1h
+          gcInterval: 24h
           remoteCache: true
           fastRestart: true
           retention:
