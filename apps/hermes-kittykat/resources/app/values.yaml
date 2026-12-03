@@ -274,10 +274,12 @@ controllers:
           - secretRef:
               name: hermes-kittykat-deepinfra
               optional: true
-        # The takeover boot is CPU-bound (about 0.25 CPU-seconds); at 50m on a busy node it took 3 s
+        # The takeover boot is CPU-bound (about 0.25 CPU-seconds); at 50m on a busy node it took 3 s, and at 500m on a
+        #   node saturated by batch pods 1.4 s (one failed health sample in a restart). 2 CPUs like hermes; the
+        #   priority class lets the surge pod preempt batch pods, so the larger request still fits
         resources:
           requests:
-            cpu: 500m
+            cpu: "2"
             memory: 512Mi
           limits:
             memory: 8Gi
