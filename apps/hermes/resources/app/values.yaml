@@ -637,15 +637,6 @@ configMaps:
           # The background skill and memory reviewer is off, per Jacob's skill policy
           background_review:
             enabled: false
-          # The smart-approval judge (approvals.smart_*_model). Thinking off for both stages: on, it tripled latency
-          #   with no accuracy gain; the level is part of the judge's qualification identity. When the GPU box is
-          #   down the proxy answers 502 at once and the review moves to Sonnet (the previous judge) after two
-          #   retries, about 10 s, instead of the chat's own model
-          approval:
-            reasoning_effort: none
-            fallback_chain:
-              - provider: claude-pool
-                model: claude-sonnet-5-5
           title_generation:
             provider: custom
             base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/low/v1
@@ -809,15 +800,13 @@ configMaps:
           trusted_sources:
             - "git@github.com:USA-RedDragon/"
             - "https://github.com/USA-RedDragon/"
-          # Smart approval: Qwen3.6-35B-A3B UD-IQ4_XS on llama-server (sim-linux RTX 5090, user unit judge-llama) for
-          #   both stages, through its own ollama-priority-proxy so the qualification test's X-Priority: low waits
-          #   behind live reviews. 98.7% risky caught, 0% safe blocked, p50 1.4 s in the bench (was Sonnet: Haiku as
-          #   stage 1 let repo changes through). Thinking off: auxiliary.approval.reasoning_effort below
-          smart_fast_model: &judge
-            provider: custom
-            base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
-            model: qwen3.6-35b-a3b-iq4xs
-          smart_model: *judge
+          # Smart approval: Sonnet for both stages through the Claude pool (Haiku as stage 1 let repo changes through)
+          smart_fast_model:
+            provider: claude-pool
+            model: claude-sonnet-5-5
+          smart_model:
+            provider: claude-pool
+            model: claude-sonnet-5-5
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
         agent:
