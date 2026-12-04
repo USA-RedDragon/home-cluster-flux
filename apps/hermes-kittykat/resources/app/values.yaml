@@ -582,6 +582,12 @@ configMaps:
           # The background skill and memory reviewer is off, per Jacob's skill policy
           background_review:
             enabled: false
+          # The smart-approval judge (approvals.smart_*_model). Thinking off for both stages (part of the judge's
+          #   qualification identity). Local only: no main-model fallback, no Claude chain; when the GPU box is down
+          #   risky actions ask
+          approval:
+            reasoning_effort: none
+            main_model_fallback: false
           title_generation:
             provider: custom
             base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/low/v1
@@ -714,13 +720,14 @@ configMaps:
           #   (talaria-hermes 0077)
           smart_provenance: true
           timeout: 1800
-          # Smart approval: Sonnet for both stages through the Claude pool (Haiku as stage 1 let repo changes through)
-          smart_fast_model:
-            provider: claude-pool
-            model: claude-sonnet-5-5
-          smart_model:
-            provider: claude-pool
-            model: claude-sonnet-5-5
+          # Smart approval: Qwen3.6-35B-A3B UD-IQ4_XS on llama-server (sim-linux, user unit judge-llama) for both
+          #   stages, through its own ollama-priority-proxy so the qualification test's X-Priority: low waits behind
+          #   live reviews. Local only: no Claude fallback. Thinking off: auxiliary.approval.reasoning_effort
+          smart_fast_model: &judge
+            provider: custom
+            base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
+            model: qwen3.6-35b-a3b-iq4xs
+          smart_model: *judge
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
         agent:
@@ -886,6 +893,11 @@ configMaps:
                     merge(base[key], value)
                 else:
                     base[key] = value
+
+        # The review model's route and settings are replaced whole, so no stale base_url or fallback survives
+        for key in ("smart_fast_model", "smart_model"):
+            config.get("approvals", {}).pop(key, None)
+        config.get("auxiliary", {}).pop("approval", None)
 
         merge(config, managed)
         if managed.get("model", {}).get("provider") == "claude-pool":
