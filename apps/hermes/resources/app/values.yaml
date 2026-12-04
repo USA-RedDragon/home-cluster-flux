@@ -169,7 +169,7 @@ controllers:
         dependsOn: claude-verify
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria-private-plugins
-          tag: v0.3.4-tp0.1.11@sha256:6865ea473acae0fe7136688b9d194ebe0f2e525daef81a35c91b27f3daa1bae2
+          tag: v0.3.4-tp0.1.11-r2@sha256:92172a5e9eba7c44aa1104ad173d4398b7b88a47b8d18d1c94d5d092fe73806c
           pullPolicy: IfNotPresent
         command: [/usr/local/bin/talaria-install-plugins, /opt/data/hermes/plugins]
         resources:
