@@ -28,11 +28,6 @@ controllers:
           FAH_STATS_TEAM: "223518"
           FAH_STATS_INTERVAL: "600"
           FAH_TARGETS: >-
-            cpu-0=folding-at-home-cpu-0.folding-at-home.folding-at-home.svc.cluster.local:7396
-            cpu-1=folding-at-home-cpu-1.folding-at-home.folding-at-home.svc.cluster.local:7396
-            cpu-2=folding-at-home-cpu-2.folding-at-home.folding-at-home.svc.cluster.local:7396
-            cpu-3=folding-at-home-cpu-3.folding-at-home.folding-at-home.svc.cluster.local:7396
-            cpu-4=folding-at-home-cpu-4.folding-at-home.folding-at-home.svc.cluster.local:7396
             gpu-0=folding-at-home-gpu-0.folding-at-home.folding-at-home.svc.cluster.local:7396
             gpu-1=folding-at-home-gpu-1.folding-at-home.folding-at-home.svc.cluster.local:7396
         resources:
