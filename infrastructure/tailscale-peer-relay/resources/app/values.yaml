@@ -14,7 +14,7 @@ controllers:
             memory: 96Mi
         image:
           repository: jacob.pub/ghcr.io/tailscale/tailscale
-          tag: v1.104.4@sha256:ed6480b33c6eb67c9cbd203ed42b9fb57e361986725b6856def71b7a3d9e276c
+          tag: v1.106.3@sha256:c5566a976f36ba480daa74c8cb059eba6004e902c9998c08ab876a643ce050b4
         env:
           TS_KUBE_SECRET: tailscale-state
           TS_USERSPACE: "true"
