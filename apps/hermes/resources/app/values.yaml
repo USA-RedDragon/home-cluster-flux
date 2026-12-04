@@ -280,10 +280,12 @@ controllers:
           - secretRef:
               name: hermes-deepinfra
               optional: true
-        # The gateway keeps records and routes requests; model calls run remotely, so it needs little CPU
+        # The gateway keeps records and routes requests, but it still uses about 1 CPU with many subagents
+        #   streaming; at 100m on a full node it was starved (slow session.list, failed health checks). Back to
+        #   100m once its CPU use is down
         resources:
           requests:
-            cpu: 100m
+            cpu: "1"
             memory: 512Mi
           limits:
             memory: 8Gi
