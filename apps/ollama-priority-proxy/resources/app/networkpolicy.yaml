@@ -50,3 +50,40 @@ spec:
         - ports:
             - port: "11434"
               protocol: TCP
+---
+# The smart-approval judge's proxy: only Jacob's Hermes uses it (Katelyn's reviews stay on Claude)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: judge
+  namespace: ollama-priority-proxy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: judge
+      app.kubernetes.io/instance: ollama-priority-proxy
+      app.kubernetes.io/name: ollama-priority-proxy
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: hermes
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+  egress:
+    # llama-server on sim-linux (RTX 5090)
+    - toCIDR:
+        - 192.168.0.184/32
+      toPorts:
+        - ports:
+            - port: "11435"
+              protocol: TCP

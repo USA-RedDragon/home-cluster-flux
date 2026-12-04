@@ -94,6 +94,15 @@ spec:
         - ports:
             - port: "11434"
               protocol: TCP
+    # The smart-approval judge (llama-server on sim-linux) behind its own priority proxy
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ollama-priority-proxy
+            app.kubernetes.io/controller: judge
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP
     # The browser and web tools
     - toCIDRSet:
         - cidr: 0.0.0.0/0

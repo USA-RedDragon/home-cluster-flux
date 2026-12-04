@@ -83,9 +83,85 @@ controllers:
           capabilities:
             drop: ["ALL"]
 
+  # The smart-approval judge: llama-server (Qwen3.6-35B-A3B UD-IQ4_XS, 4 slots x 32K) on the same GPU box, port
+  #   11435. Its own queue in front of it, so the judge's qualification test (X-Priority: low) waits behind live
+  #   reviews. llama-server has no /api/version, so readiness is the proxy's own /health
+  judge:
+    replicas: 1
+    strategy: RollingUpdate
+    rollingUpdate:
+      surge: 1
+      unavailable: 0
+    pod:
+      terminationGracePeriodSeconds: 330
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      proxy:
+        image:
+          repository: jacob.pub/ghcr.io/usa-reddragon/ollama-priority-proxy
+          tag: v0.2.0@sha256:d2d109bf140b6c08477c28bd19a132395078c499b1d0b563450d2354cb6f1be5
+          pullPolicy: IfNotPresent
+        lifecycle:
+          preStop:
+            sleep:
+              seconds: 10
+        env:
+          UPSTREAM_URL: http://192.168.0.184:11435
+          METRICS_ENABLED: "true"
+          LOG_LEVEL: info
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+        probes:
+          liveness: &judgeProbe
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 11434
+              periodSeconds: 15
+              timeoutSeconds: 5
+              failureThreshold: 4
+          readiness: *judgeProbe
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 11434
+              periodSeconds: 2
+              timeoutSeconds: 5
+              failureThreshold: 30
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: ["ALL"]
+
 service:
   ollama-priority-proxy:
     controller: ollama-priority-proxy
+    ports:
+      http:
+        port: 11434
+      metrics:
+        port: 9090
+  judge:
+    controller: judge
     ports:
       http:
         port: 11434
@@ -97,6 +173,16 @@ serviceMonitor:
     enabled: true
     service:
       identifier: ollama-priority-proxy
+    endpoints:
+      - port: metrics
+        scheme: http
+        path: /metrics
+        interval: 30s
+        scrapeTimeout: 10s
+  judge:
+    enabled: true
+    service:
+      identifier: judge
     endpoints:
       - port: metrics
         scheme: http
