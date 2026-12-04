@@ -703,10 +703,10 @@ configMaps:
           resize_mode: fit
         dashboard:
           managed_read_only: true
-        # A loop stall of 1 s or more (a health probe's timeout) leaves a stack report in logs/stalls (talaria-agent stall
+        # A loop stall of 0.3 s or more (a third of a health probe's timeout) leaves a stack report in logs/stalls (talaria-agent stall
         #   watchdog); the gateway's CPU by thread and stack goes to logs/cpu-profile.txt every 5 minutes
         logging:
-          stall_watchdog_threshold_seconds: 1
+          stall_watchdog_threshold_seconds: 0.3
         # An approval, a subagent's included, waits 30 minutes before it fails closed: the 300-second default ended
         #   a prompt before anyone saw its card (talaria-hermes 0080 shows a subagent's in its parent chat)
         approvals:
