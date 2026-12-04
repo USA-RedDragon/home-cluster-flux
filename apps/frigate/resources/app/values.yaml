@@ -477,6 +477,11 @@ configMaps:
                       enabled: true
                       coordinates:
                         0.418,0.009,0.421,0.107,0.451,0.147,0.703,0.151,0.92,0.289,0.943,0.306,0.964,0.118,0.778,0
+                    object_mask_2:
+                      friendly_name: Object Mask 2 (person, holiday inflatable)
+                      enabled: true
+                      coordinates:
+                        0.948,0.19,1,0.19,1,0.45,0.948,0.45
           left_driveway:
             profiles:
               day:
