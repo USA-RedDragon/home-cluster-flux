@@ -94,6 +94,15 @@ spec:
         - ports:
             - port: "11434"
               protocol: TCP
+    # The smart-approval judge's proxy
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: ollama-priority-proxy
+            app.kubernetes.io/controller: judge
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP
     # Jacob's public sites from inside the LAN. Cilium resolves the public gateway's address to its envoy pods
     #   before policy, so allow those pods (80 -> 10080, 443 -> 10443)
     - toEndpoints:

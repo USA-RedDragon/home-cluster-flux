@@ -51,7 +51,7 @@ spec:
             - port: "11434"
               protocol: TCP
 ---
-# The smart-approval judge's proxy: only Jacob's Hermes uses it (Katelyn's reviews stay on Claude)
+# The smart-approval judge's proxy: both Hermes instances use it
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -67,6 +67,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: hermes
+        - matchLabels:
+            io.kubernetes.pod.namespace: hermes-kittykat
       toPorts:
         - ports:
             - port: "11434"
