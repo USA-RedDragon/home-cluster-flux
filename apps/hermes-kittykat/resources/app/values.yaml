@@ -728,6 +728,9 @@ configMaps:
             base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
             model: qwen3.6-35b-a3b-iq4xs
           smart_model: *judge
+          # One llama-server slot per chat (crc32 of the session key mod this), so a chat's reviews reuse its
+          #   prompt cache; talaria-agent t44 _slot_pin(). Unset: no pinning
+          judge_slots: 8
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
         agent:
