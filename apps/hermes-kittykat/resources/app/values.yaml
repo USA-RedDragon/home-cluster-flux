@@ -10,11 +10,13 @@ controllers:
       identifier: hermes
     # The new pod boots next to the old one as a standby: its gateway waits for the old gateway's lock
     #   (gateway.runtime_lock_wait_seconds) and takes over within a second of its exit. Both pods mount the RWO
-    #   volume on one node. maxUnavailable 0 would deadlock: the old pod only stops once the new one is ready
+    #   volume on one node. The old pod stops only once the new one is ready: a warm standby is ready because it
+    #   relays its ports to the active gateway, found through the peers Service (gateway.standby_relay_peers)
     strategy: RollingUpdate
     rollingUpdate:
       surge: 1
-      unavailable: 1
+      # A string: the chart leaves out a bare 0 (Kubernetes would then default to 25%)
+      unavailable: "0%"
     pod:
       # Bumped to roll the pod with no other change (zero-downtime rollout tests)
       annotations:
@@ -413,6 +415,9 @@ rbac:
 service:
   hermes:
     controller: hermes
+    primary: true
+    # Keeps its name now that a second Service exists
+    forceRename: hermes-kittykat
     ports:
       api:
         port: 8642
@@ -420,6 +425,13 @@ service:
         port: 9120
       acp:
         port: 9130
+  # Headless: the ready pods' own addresses, where a standby gateway finds the active one to relay to
+  peers:
+    controller: hermes
+    clusterIP: None
+    ports:
+      webapp:
+        port: 9120
 
 configMaps:
   managed:
