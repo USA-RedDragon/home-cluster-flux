@@ -991,6 +991,11 @@ configMaps:
                 config.get("model", {}).pop(key, None)
         for key in ("ssh_host", "ssh_user", "ssh_key", "ssh_port"):
             config.get("terminal", {}).pop(key, None)
+        # The review model's route and settings are replaced whole: a merge kept a judge's base_url under the
+        #   Sonnet route when the local judge was switched back (Dec 4)
+        for key in ("smart_fast_model", "smart_model"):
+            config.get("approvals", {}).pop(key, None)
+        config.get("auxiliary", {}).pop("approval", None)
 
         merge(config, managed)
         with open(path + ".tmp", "w") as f:
