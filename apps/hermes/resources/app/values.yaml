@@ -280,11 +280,10 @@ controllers:
           - secretRef:
               name: hermes-deepinfra
               optional: true
-        # The takeover boot is CPU-bound (about 0.25 CPU-seconds); at 50m on a busy node it took 3 s.
-        #   2 CPUs: under load it uses about 3, and with 500m it starved on a node busy with Folding@home
+        # The gateway keeps records and routes requests; model calls run remotely, so it needs little CPU
         resources:
           requests:
-            cpu: "2"
+            cpu: 100m
             memory: 512Mi
           limits:
             memory: 8Gi
@@ -891,6 +890,9 @@ configMaps:
           replay_buffer_events: 0
           sigterm_restart_wait: true
           runtime_lock_wait_seconds: 840
+          # A warm standby relays its ports to the active gateway, found among this headless Service's addresses, so
+          #   the new pod is ready before the old one stops (maxUnavailable 0; talaria-hermes standby_relay)
+          standby_relay_peers: hermes-peers.hermes.svc.cluster.local.
           # His devices' connections (talaria) may come back during that wait, so turns still running there finish
           restart_wait_plugin_sockets: [device]
           # Idle agents release together within 5 s on the way out, instead of up to 30 s each
