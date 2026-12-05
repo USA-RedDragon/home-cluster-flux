@@ -10,10 +10,6 @@ spec:
       name: public
   connection:
     bufferLimit: 4Mi
-    # Backends are on the LAN, so 1Mi is plenty for throughput. Without a cap the
-    # kernel autotunes each paused upstream socket to 16Mi, and slow remote S3
-    # downloads OOM-killed Envoy on socket memory alone.
-    socketBufferLimit: 1Mi
   tcpKeepalive:
     idleTime: 60s
     interval: 10s

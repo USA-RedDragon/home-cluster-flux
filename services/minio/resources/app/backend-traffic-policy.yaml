@@ -10,9 +10,6 @@ spec:
       name: minio-s3
   connection:
     bufferLimit: 4Mi
-    # This policy replaces the gateway-wide one, so it repeats the 1Mi socket cap
-    # that keeps paused S3 upstream sockets from OOM-killing Envoy.
-    socketBufferLimit: 1Mi
   tcpKeepalive:
     idleTime: 60s
     interval: 10s
