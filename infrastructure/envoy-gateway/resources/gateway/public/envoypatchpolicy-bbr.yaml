@@ -33,6 +33,20 @@ spec:
           name: 13
           buf_value: YmJy
           state: STATE_PREBIND
+    # TCP_NOTSENT_LOWAT (IPPROTO_TCP 6 / 25) at 128Ki: without it the kernel queues
+    # up to tcp_wmem max (16Mi) of unsent data per slow remote client, charged to
+    # the pod. BBR still keeps the in-flight window full.
+    - type: "type.googleapis.com/envoy.config.listener.v3.Listener"
+      name: envoy-gateway-system/public/https
+      operation:
+        op: add
+        path: /socket_options/-
+        value:
+          description: TCP_NOTSENT_LOWAT 128Ki
+          level: 6
+          name: 25
+          int_value: 131072
+          state: STATE_PREBIND
     # The public iperf3 endpoint gets the same, so remote throughput tests
     # measure what streaming traffic actually experiences.
     - type: "type.googleapis.com/envoy.config.listener.v3.Listener"
