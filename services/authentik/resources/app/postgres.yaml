@@ -33,7 +33,7 @@ spec:
     retentionPolicy: "4w"
   storage:
     storageClass: longhorn-nvme-r1
-    size: 5Gi
+    size: 10Gi
   monitoring:
     enablePodMonitor: true
   resources:
