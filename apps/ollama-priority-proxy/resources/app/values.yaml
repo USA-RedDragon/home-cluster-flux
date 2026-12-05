@@ -8,6 +8,7 @@ controllers:
   #   11435. Its own queue in front of it, so the judge's qualification test (X-Priority: low) waits behind live
   #   reviews. llama-server has no /api/version, so readiness is the proxy's own /health
   judge:
+    forceRename: ollama-priority-proxy-judge
     replicas: 1
     strategy: RollingUpdate
     rollingUpdate:
@@ -75,6 +76,7 @@ controllers:
 
 service:
   judge:
+    forceRename: ollama-priority-proxy-judge
     controller: judge
     ports:
       http:
@@ -84,6 +86,7 @@ service:
 
 serviceMonitor:
   judge:
+    forceRename: ollama-priority-proxy-judge
     enabled: true
     service:
       identifier: judge
