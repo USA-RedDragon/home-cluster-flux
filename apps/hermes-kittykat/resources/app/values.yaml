@@ -467,19 +467,12 @@ configMaps:
             api_mode: chat_completions
             discover_models: false
             models: [moonshotai/Kimi-K3.1-Pro, moonshotai/Kimi-K3, deepseek-ai/DeepSeek-V4.1-Flash-1017]
-        # Hermes detects Ollama and asks it for num_ctx, capped at this window for every model on this route
-        #   (subagents too; another num_ctx reloads the model). Not model.ollama_num_ctx: that one also capped a
-        #   chat switched to Claude at 131072
-        custom_providers:
-          - name: local-ollama
-            base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/v1
-            context_length: 131072
         # Subagent routes. Each chat's Subagents setting in the hub (subagent-routes) decides which of them its subagents
         #   use: Auto lets the agent pick per subagent by these descriptions, a route pins every subagent to it, "<route>
         #   when stuck" (helper: true) keeps subagents on the chat's own model with one helper at a time on that route,
         #   and No subagents refuses them. A subagent with no route runs on the chat's own model. Claude routes go
         #   through claude-pool, which gives each subagent session an account by the soonest-reset rule; the
-        #   claude-api-* providers are never routes, but a chat on one runs the family: claude routes on its own provider (talaria-hermes 0147). qwen3.5:2b fits in VRAM next to the main model (qwen3.5:4b does not)
+        #   claude-api-* providers are never routes, but a chat on one runs the family: claude routes on its own provider (talaria-hermes 0147).
         delegation:
           backend: model_map
           # A subagent started as an orchestrator may run its own helpers, one level down
@@ -511,25 +504,10 @@ configMaps:
           backends:
             model_map:
               guidance:
-                picker: "local and Haiku for volume, Sonnet for normal work, Opus or Fable only for hard judgment or after a cheaper route failed"
-                note: "local routes or haiku for volume work, sonnet for normal work, opus or fable only for hard judgment or after a cheaper route failed"
-                description: "Prefer the local routes or haiku for volume work, sonnet for normal work, and opus or fable only for hard judgment or after a cheaper route failed."
+                picker: "Haiku for volume, Sonnet for normal work, Opus or Fable only for hard judgment or after a cheaper route failed"
+                note: "haiku for volume work, sonnet for normal work, opus or fable only for hard judgment or after a cheaper route failed"
+                description: "Prefer haiku for volume work, sonnet for normal work, and opus or fable only for hard judgment or after a cheaper route failed."
               options:
-                - name: quick
-                  title: Local small (qwen3.5:2b)
-                  description: "Small fast local model. Only for simple, single-step work: look up a fact, read or list a few files, summarize given text, a short mechanical edit. Not for debugging, planning, multi-step changes or anything that needs judgment."
-                  base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/v1
-                  model: qwen3.5:2b
-                  line: "Every subagent runs on qwen3.5:2b on the local GPU."
-                  emphasis: "qwen3.5:2b"
-                  reasoning_effort: none
-                - name: local
-                  title: Local (qwen3.8:27b)
-                  description: "The local 27B model on the home GPU. Free and private, slower than Claude. Routine multi-step work with clear instructions: searches across files, gathering facts, drafting, simple code changes."
-                  base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/v1
-                  model: qwen3.8:27b
-                  line: "Every subagent runs on qwen3.8:27b on the local GPU."
-                  emphasis: "qwen3.8:27b"
                 - name: haiku
                   title: Haiku 5.5
                   description: "Claude Haiku 5.5. Fast and the cheapest Claude route. Volume work and many parallel tasks: searches, reading and summarizing files, data gathering, simple code changes and checks."
@@ -583,21 +561,14 @@ configMaps:
           background_review:
             enabled: false
           title_generation:
-            provider: custom
-            base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/low/v1
-            model: qwen3.5:2b
-            reasoning_effort: none
-            # /low waits behind people's turns on the GPU; a title can wait instead of falling back to another model
-            timeout: 180
+            provider: claude-pool
+            model: claude-haiku-5-5
           compression:
-            provider: custom
-            base_url: http://ollama-priority-proxy.ollama-priority-proxy.svc.cluster.local:11434/v1
-            model: qwen3.5:2b
-            reasoning_effort: none
-            context_length: 131072
+            provider: claude-pool
+            model: claude-haiku-5-5
             # Chats on Claude summarize on their own model at their 1M window's threshold (patch 0001 of
             #   talaria-hermes), and so does any chat whose window is larger than this model's (DeepInfra, ChatGPT);
-            #   other chats use the small local model above
+            #   other chats use Haiku through the Claude pool
             main_model_when_larger: true
             main_model_providers: [claude-pool, claude-jaam, claude-aaam, claude-jamaag, claude-ja2000aag, claude-caam, claude-maam, claude-jaaag]
         # Sessions bound to one of her computers run commands there; every other session runs in her sandbox pod
@@ -627,10 +598,10 @@ configMaps:
           keep_last_skill_chars: 20000
           # After compaction up to 5 recent files and every loaded skill come back (talaria-hermes 0167); the user's
           #   standing rules are pinned in the system prompt (0168), found in prose by a quote-checked background model
-          #   on the haiku route, then local (0169)
+          #   on the haiku route, (0169)
           restore_budget_chars: 100000
           pin_user_rules_chars: 8000
-          rule_extractor_routes: [haiku, local]
+          rule_extractor_routes: [haiku]
           # Old tool output is pruned once the context passes 100K tokens, keeping the last skill (talaria-hermes 0071)
           proactive_prune_tokens: 100000
           # Compact at 80% of the window (upstream default is 50% for windows of 512K and up)
