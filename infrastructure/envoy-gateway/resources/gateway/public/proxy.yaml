@@ -53,4 +53,4 @@ spec:
               memory: 640Mi
             limits:
               cpu: "2"
-              memory: 1Gi
+              memory: 4Gi
