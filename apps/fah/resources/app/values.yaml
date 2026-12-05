@@ -25,6 +25,7 @@ controllers:
         env:
           COLLECT_ALIASES: "Alex Atkin UK=Alex_Atkin,AlexTheLion2001=AlexTheLion,AndrewZScorpion=Andrew_Scorpion,Dr. Will0hlep=will0hlep,KadsykadsII=Kadsykads,Roflwaffle17=roflwaffle,nomeansno2=NoMeansNo,jontsku1=Jontsku,mynamejeff45=MyNameJeff,Darth Wilhelm=Darthwilhelm,Mihali=MihaliT,tyler0178=tyler178,gunther29=GUNTHER,Renegades77=Renegade77,HayesK=HayesK_ALL_18SjyNbF8VdXaNAFCVfG4rAHUyvtdmoFvX,Thehetland=Hetland,Average Nerd=Avg_Nerd,Your_Neko_Waifu=YourNekoWaifu,YourNekoWaifu=YourNekoWaifu,K1N5L4Y3R=K1N5L4Y3R_NZ,Dissitesuxba11s=Disdoesntsukba11s,Simon_Harvey2000=Simon,spacepickle=spickle,NeoToby=neotoby"
           DATABASE: /data/fah.db
+          EVENT_END: "2026-12-06T00:00:00Z"
           HOME: /tmp
         resources:
           requests:
