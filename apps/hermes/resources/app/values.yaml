@@ -971,6 +971,11 @@ configMaps:
         for key in ("smart_fast_model", "smart_model"):
             config.get("approvals", {}).pop(key, None)
         config.get("auxiliary", {}).pop("approval", None)
+        # Ollama is gone: no stale local route, and the two auxiliary tasks are replaced whole (base_url, timeout and
+        #   reasoning_effort from the Ollama days would otherwise survive the merge)
+        config.pop("custom_providers", None)
+        for key in ("title_generation", "compression"):
+            config.get("auxiliary", {}).pop(key, None)
 
         merge(config, managed)
         with open(path + ".tmp", "w") as f:
