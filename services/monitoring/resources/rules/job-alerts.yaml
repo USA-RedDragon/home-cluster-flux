@@ -37,11 +37,11 @@ spec:
         - alert: KubeJobNotCompleted
           expr: |
             time() - max by (namespace, job_name) (
-              kube_job_status_start_time{namespace!~"tfe|rl-farm|folding-at-home"}
-                and kube_job_status_active{namespace!~"tfe|rl-farm|folding-at-home"} > 0
+              kube_job_status_start_time{namespace!~"tfe|rl-farm"}
+                and kube_job_status_active{namespace!~"tfe|rl-farm"} > 0
             ) > 43200
           labels:
             severity: warning
           annotations:
             summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} has run for over 12 hours"
-            description: "Job {{ $labels.namespace }}/{{ $labels.job_name }} started {{ $value | humanizeDuration }} ago and is still active. rl-farm and folding-at-home are excluded because their Jobs run long by design."
+            description: "Job {{ $labels.namespace }}/{{ $labels.job_name }} started {{ $value | humanizeDuration }} ago and is still active. rl-farm is excluded because its Jobs run long by design."
