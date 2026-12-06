@@ -10,7 +10,7 @@ controllers:
       mtail:
         image:
           repository: jacob.pub/ghcr.io/jaqx0r/mtail
-          tag: 3.4.19@sha256:e7c8569c536b4818a7e942ef37aa3cb9d5b7316bed39368ecdc090a5bec697d8
+          tag: 3.4.23@sha256:ba3cd188202ccf819f2ce2dd57135d38966dfeab9afb9241a96fe93dc1d73e7a
           pullPolicy: IfNotPresent
         args:
           - -progs
