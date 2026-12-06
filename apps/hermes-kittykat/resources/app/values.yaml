@@ -560,6 +560,12 @@ configMaps:
           # The background skill and memory reviewer is off, per Jacob's skill policy
           background_review:
             enabled: false
+          # The smart-approval judge (approvals.smart_*_model). Thinking off for both stages (part of the judge's
+          #   qualification identity). Local only: no main-model fallback, no Claude chain; when the GPU box is down
+          #   risky actions ask
+          approval:
+            reasoning_effort: none
+            main_model_fallback: false
           title_generation:
             provider: claude-pool
             model: claude-haiku-5-5
@@ -685,14 +691,14 @@ configMaps:
           #   (talaria-hermes 0077)
           smart_provenance: true
           timeout: 1800
-          # Smart approval: Sonnet for both stages through the Claude pool while the 5090 folds (back to the local
-          #   Qwen judge after the F@H event)
-          smart_fast_model:
-            provider: claude-pool
-            model: claude-sonnet-5-5
-          smart_model:
-            provider: claude-pool
-            model: claude-sonnet-5-5
+          # Smart approval: Qwen3.6-35B-A3B UD-IQ4_XS on llama-server (sim-linux, user unit judge-llama) for both
+          #   stages, through its own ollama-priority-proxy so the qualification test's X-Priority: low waits behind
+          #   live reviews. Local only: no Claude fallback. Thinking off: auxiliary.approval.reasoning_effort
+          smart_fast_model: &judge
+            provider: custom
+            base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
+            model: qwen3.6-35b-a3b-iq4xs
+          smart_model: *judge
           # One llama-server slot per chat (crc32 of the session key mod this), so a chat's reviews reuse its
           #   prompt cache; talaria-agent t44 _slot_pin(). Unset: no pinning
           judge_slots: 8
