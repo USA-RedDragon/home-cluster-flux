@@ -449,6 +449,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: relax-sounds}
     - {kind: Kustomization, name: '*', namespace: relax-sounds}
     - {kind: OCIRepository, name: '*', namespace: relax-sounds}
+    - {kind: GitRepository, name: '*', namespace: relift-gpu}
+    - {kind: HelmChart, name: '*', namespace: relift-gpu}
+    - {kind: HelmRelease, name: '*', namespace: relift-gpu}
+    - {kind: HelmRepository, name: '*', namespace: relift-gpu}
+    - {kind: Kustomization, name: '*', namespace: relift-gpu}
+    - {kind: OCIRepository, name: '*', namespace: relift-gpu}
     - {kind: GitRepository, name: '*', namespace: reloader}
     - {kind: HelmChart, name: '*', namespace: reloader}
     - {kind: HelmRelease, name: '*', namespace: reloader}

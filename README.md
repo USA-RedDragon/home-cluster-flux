@@ -93,6 +93,7 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   <li><a href="#rdio-scanner">rdio-scanner</a></li>
   <li><a href="#reflector">reflector</a></li>
   <li><a href="#relax-sounds">relax-sounds</a></li>
+  <li><a href="#relift-gpu">relift-gpu</a></li>
   <li><a href="#reloader">reloader</a></li>
   <li><a href="#renovate-ce">renovate-ce</a></li>
   <li><a href="#repo-guard">repo-guard</a></li>
@@ -1492,6 +1493,22 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
     <td>relax-sounds</td>
     <td><code>HelmRelease</code></td>
     <td><a href="apps/relax-sounds/resources/app/helm.yaml">relax-sounds</a></td>
+    <td></td>
+  </tr>
+</table>
+
+<h4>relift-gpu</h2>
+<table>
+  <tr>
+    <th>Namespace</th>
+    <th>Kind</th>
+    <th>Name</th>
+    <th>Supporting Services</th>
+  </tr>
+  <tr>
+    <td>relift-gpu</td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/relift-gpu/resources/app/helm.yaml">relift-gpu</a></td>
     <td></td>
   </tr>
 </table>
