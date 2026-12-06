@@ -22,7 +22,7 @@ x-anchors:
       drop: ["ALL"]
   image: &image
     repository: jacob.pub/pub/relift-gpu
-    tag: trixie-20261206.2@sha256:5ce18b4c3cd0b1456dde56fb33a0ab6894972c2514afbfcc8d6c94d5867faec4
+    tag: trixie-20261206.3@sha256:1b0b8c8a3e33d96f9f3d53135ad6d747304a173a2df3f8a5ebd4a84d4f93d1ff
     pullPolicy: IfNotPresent
   env: &env
     HOME: /tmp
