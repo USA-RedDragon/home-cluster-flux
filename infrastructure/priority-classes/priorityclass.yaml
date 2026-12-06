@@ -1,0 +1,8 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: talaria-hermes
+value: 100000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Hermes agent pods (hermes, hermes-kittykat); a rollout's surge pod preempts batch pods (priority 0) when its node is full. Same value as game-server, so neither preempts the other; below infra classes."

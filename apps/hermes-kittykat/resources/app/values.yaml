@@ -2,6 +2,7 @@
 
 defaultPodOptions:
   automountServiceAccountToken: false
+  priorityClassName: talaria-hermes
 
 controllers:
   hermes:
