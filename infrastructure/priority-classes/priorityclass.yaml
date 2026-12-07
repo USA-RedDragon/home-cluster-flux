@@ -6,3 +6,12 @@ value: 100000
 globalDefault: false
 preemptionPolicy: PreemptLowerPriority
 description: "Hermes agent pods (hermes, hermes-kittykat); a rollout's surge pod preempts batch pods (priority 0) when its node is full. Same value as game-server, so neither preempts the other; below infra classes."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: batch
+value: -1000
+globalDefault: false
+preemptionPolicy: Never
+description: "Restartable batch work (rl-farm lanes and similar). Below the default 0, so a full node's preemption evicts these before any service."
