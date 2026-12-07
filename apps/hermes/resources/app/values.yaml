@@ -1215,6 +1215,20 @@ persistence:
           - path: /tmp
         acp-host:
           - path: /tmp
+  # The companion's read-only GitHub token (secrets repo hermes-companion-github), for the gateway only, where
+  #   the cron gate reads it; optional so the pod starts without the Secret
+  companion-github:
+    type: custom
+    volumeSpec:
+      secret:
+        secretName: hermes-companion-github
+        defaultMode: 0440
+        optional: true
+    advancedMounts:
+      hermes:
+        gateway:
+          - path: /var/run/secrets/companion
+            readOnly: true
   # The API token and CA, for acp-host only (the gateway and the init containers get none)
   kube-api:
     type: custom
