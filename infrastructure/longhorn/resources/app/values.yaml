@@ -8,10 +8,6 @@ defaultSettings:
   # buys nothing over longhorn-critical for that cost.
   priorityClass: longhorn-critical
   logLevel: Warn
-  # Temporary: lets node drains evict instance-managers whose only replica is
-  # stopped (detached single-replica volumes) so Talos upgrades can finish.
-  # Revert to block-if-contains-last-replica afterwards.
-  nodeDrainPolicy: allow-if-replica-is-stopped
   # Per data engine since Longhorn 1.8; a bare number would also reset v2.
   guaranteedInstanceManagerCPU: '{"v1":"6","v2":"31"}'
   offlineReplicaRebuilding: false
