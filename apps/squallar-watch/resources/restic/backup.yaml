@@ -1,0 +1,58 @@
+apiVersion: b2backup.mcswain.dev/v1
+kind: Repository
+metadata:
+  name: restic
+  namespace: squallar-watch
+spec:
+  bucket: mcswain-kubernetes-backups
+  mode: Prefix
+  passwordSecretRef:
+    key: RESTIC_PASSWORD
+    name: restic-envs
+  path: k8s/squallar-watch
+---
+apiVersion: b2backup.mcswain.dev/v1
+kind: ScheduledBackup
+metadata:
+  name: restic
+  namespace: squallar-watch
+spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/controller: squallar-watch
+            app.kubernetes.io/instance: squallar-watch
+            app.kubernetes.io/name: squallar-watch
+        topologyKey: kubernetes.io/hostname
+  cache:
+    enabled: false
+  concurrencyPolicy: Forbid
+  podLabels:
+    policy.mcswain.dev/egress-coredns: "true"
+    policy.mcswain.dev/egress-internet: "true"
+  repositoryRef:
+    name: restic
+  resources:
+    limits:
+      cpu: "1"
+      memory: 1Gi
+    requests:
+      cpu: 10m
+      memory: 256Mi
+  retention:
+    daily: 90
+    monthly: 24
+    weekly: 24
+    yearly: 20
+  schedule: '@daily'
+  sources:
+  - paths:
+    - /data
+    tag: files
+    type: files
+  timeZone: America/Chicago
+  volumes:
+  - existingClaim: squallar-watch
+    mountPath: /data

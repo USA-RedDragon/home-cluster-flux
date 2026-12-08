@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+
+controllers:
+  squallar-watch:
+    replicas: 1
+    strategy: Recreate
+    pod:
+      labels:
+        policy.mcswain.dev/egress-coredns: "true"
+        policy.mcswain.dev/egress-internet: "true"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      # The watch: escalating checks, health file, outbox pictures through squallar render on lavapipe
+      watch:
+        image: &image
+          repository: jacob.pub/ghcr.io/squallar/squallar-watch
+          # REPLACE: the digest the squallar CI pushes for main (placeholder until it is built)
+          tag: main@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          pullPolicy: IfNotPresent
+        args: ["watch"]
+        env: &env
+          TZ: America/Chicago
+          RUST_BACKTRACE: "1"
+          WATCH_TELEGRAM_CONFIG: /etc/squallar-watch/telegram.json
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 4Gi
+        probes:
+          # The watch rewrites /data/status.json after every check and at least every 10 minutes between them
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: ["/opt/squallar/healthy.sh", "30"]
+              periodSeconds: 60
+              timeoutSeconds: 10
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: ["/opt/squallar/healthy.sh", "15"]
+              periodSeconds: 60
+              timeoutSeconds: 10
+              failureThreshold: 2
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: ["/opt/squallar/healthy.sh", "15"]
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 60
+        securityContext: &securityContext
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: ["ALL"]
+      # The story fetchers (tools/watch_live/run_all.py) at 25 past each hour; a failed pass never touches the watch
+      fetch:
+        image: *image
+        args: ["fetch"]
+        env: *env
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 3Gi
+        securityContext: *securityContext
+      # Sends each new outbox message to Telegram; sent.jsonl on the PVC keeps what already went out
+      telegram:
+        image: *image
+        args: ["telegram"]
+        env: *env
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+        securityContext: *securityContext
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    retain: true
+    storageClass: longhorn-nvme
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    advancedMounts:
+      squallar-watch:
+        watch:
+          - path: /data
+        fetch:
+          - path: /data
+        telegram:
+          - path: /data
+  sites:
+    type: secret
+    name: squallar-watch-sites
+    defaultMode: 0440
+    advancedMounts:
+      squallar-watch:
+        watch:
+          - path: /etc/squallar-watch/sites.json
+            subPath: sites.json
+            readOnly: true
+  telegram:
+    type: secret
+    name: squallar-watch-telegram
+    defaultMode: 0440
+    advancedMounts:
+      squallar-watch:
+        telegram:
+          - path: /etc/squallar-watch/telegram.json
+            subPath: telegram.json
+            readOnly: true
+  tmp:
+    type: emptyDir
+    advancedMounts:
+      squallar-watch:
+        watch:
+          - path: /tmp
+        fetch:
+          - path: /tmp
+        telegram:
+          - path: /tmp

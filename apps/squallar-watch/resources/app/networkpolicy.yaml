@@ -1,0 +1,47 @@
+# squallar-watch serves nothing: no ingress at all. Its pod reaches DNS and the internet
+#   (NWS, SPC, IEM, NOAA buckets, NOMADS, Telegram, the basemap archive) through the
+#   policy.mcswain.dev egress labels in values.yaml
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny
+  namespace: squallar-watch
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+# The b2-backup-operator's restic-init Job can't carry the policy.mcswain.dev egress labels (a Repository has no podLabels),
+# so under default-deny it gets the same DNS and internet egress here
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: restic-init-egress
+  namespace: squallar-watch
+spec:
+  endpointSelector:
+    matchLabels:
+      batch.kubernetes.io/job-name: restic-init
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+        - cidr: ::/0
+          except:
+            - fc00::/7
+            - fe80::/10
+            - ff00::/8

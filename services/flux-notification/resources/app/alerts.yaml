@@ -521,6 +521,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: smartctl-exporter}
     - {kind: Kustomization, name: '*', namespace: smartctl-exporter}
     - {kind: OCIRepository, name: '*', namespace: smartctl-exporter}
+    - {kind: GitRepository, name: '*', namespace: squallar-watch}
+    - {kind: HelmChart, name: '*', namespace: squallar-watch}
+    - {kind: HelmRelease, name: '*', namespace: squallar-watch}
+    - {kind: HelmRepository, name: '*', namespace: squallar-watch}
+    - {kind: Kustomization, name: '*', namespace: squallar-watch}
+    - {kind: OCIRepository, name: '*', namespace: squallar-watch}
     - {kind: GitRepository, name: '*', namespace: srs-hosting}
     - {kind: HelmChart, name: '*', namespace: srs-hosting}
     - {kind: HelmRelease, name: '*', namespace: srs-hosting}
