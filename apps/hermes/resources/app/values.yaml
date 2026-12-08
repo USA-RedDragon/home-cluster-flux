@@ -27,6 +27,13 @@ controllers:
       #   normal rollout the standby is up in 1 to 3 minutes
       terminationGracePeriodSeconds: 1800
       affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [gamma, delta]
         podAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
