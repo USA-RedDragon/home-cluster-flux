@@ -24,8 +24,7 @@ controllers:
       watch:
         image: &image
           repository: jacob.pub/ghcr.io/squallar/squallar-watch
-          # REPLACE: the digest the squallar CI pushes for main (placeholder until it is built)
-          tag: main@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          tag: main@sha256:3bac8f4029efe5abb2ab37801989435dc8fe9a76b7ff9f65944580f729b8d77b
           pullPolicy: IfNotPresent
         args: ["watch"]
         env: &env
