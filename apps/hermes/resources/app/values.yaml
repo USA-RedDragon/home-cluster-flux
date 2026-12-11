@@ -629,6 +629,13 @@ configMaps:
           approval:
             reasoning_effort: none
             main_model_fallback: false
+          # The /goal judge uses the smart-approval judge's model and route (approvals.smart_model below; YAML
+          #   anchors only read forward, so the route is written out). Thinking off, like the approval judge
+          goal_judge:
+            provider: custom
+            base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
+            model: qwen3.6-35b-a3b-iq4xs
+            reasoning_effort: none
           title_generation:
             provider: claude-pool
             model: claude-haiku-5-5
@@ -988,7 +995,7 @@ configMaps:
         # Ollama is gone: no stale local route, and the two auxiliary tasks are replaced whole (base_url, timeout and
         #   reasoning_effort from the Ollama days would otherwise survive the merge)
         config.pop("custom_providers", None)
-        for key in ("title_generation", "compression"):
+        for key in ("title_generation", "compression", "goal_judge"):
             config.get("auxiliary", {}).pop(key, None)
 
         merge(config, managed)
