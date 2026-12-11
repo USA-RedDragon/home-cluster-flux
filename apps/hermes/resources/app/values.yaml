@@ -473,6 +473,7 @@ configMaps:
             - claude-maam
             - claude-jaaag
             - claude-aaam
+            - claude-waam
             - claude-credits-keys
         # Claude API credits, one provider per account key (hermes-anthropic). claude-credits is all of them as one:
         #   each call goes to the key with the most credit left that is not held (claude-accounts, with talaria-hermes
@@ -646,7 +647,7 @@ configMaps:
             #   talaria-hermes), and so does any chat whose window is larger than this model's (DeepInfra, ChatGPT);
             #   other chats use Haiku through the Claude pool
             main_model_when_larger: true
-            main_model_providers: [claude-pool, claude-jaam, claude-jamaag, claude-ja2000aag, claude-aaam, claude-caam, claude-maam, claude-jaaag, anthropic,
+            main_model_providers: [claude-pool, claude-jaam, claude-waam, claude-jamaag, claude-ja2000aag, claude-aaam, claude-caam, claude-maam, claude-jaaag, anthropic,
                                    claude-credits, claude-api-caam, claude-api-ja2000aag, claude-api-jaam, claude-api-jamaag]
         # Code work happens in each device's own Hermes; this one's shell is a sandbox in its pod
         # Sessions bound to a PC run commands there; every other session runs in the person's sandbox pod, never here
@@ -884,6 +885,8 @@ configMaps:
                     label: Claude (jaaag)
                   - id: aaam
                     label: Claude (aaam)
+                  - id: waam
+                    label: Claude (waam)
         # Rolling updates (talaria-hermes 0010, 0011): SIGTERM opens the restart wait, and the new pod's gateway waits
         #   for this one's lock instead of exiting
         gateway:
