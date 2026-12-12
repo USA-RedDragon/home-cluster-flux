@@ -988,6 +988,10 @@ configMaps:
         # Ollama is gone: no stale local route, and the two auxiliary tasks are replaced whole (base_url, timeout and
         #   reasoning_effort from the Ollama days would otherwise survive the merge)
         config.pop("custom_providers", None)
+        # The Claude API providers' fixed model lists are gone (models are discovered live); the merge alone would keep them
+        for name in ("claude-credits", "claude-api-caam", "claude-api-ja2000aag", "claude-api-jaam", "claude-api-jamaag"):
+            for key in ("discover_models", "models"):
+                config.get("providers", {}).get(name, {}).pop(key, None)
         for key in ("title_generation", "compression", "goal_judge"):
             config.get("auxiliary", {}).pop(key, None)
 
