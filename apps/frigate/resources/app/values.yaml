@@ -486,6 +486,11 @@ configMaps:
                       enabled: true
                       coordinates:
                         0.945,0.19,1,0.19,1,0.6,0.945,0.6
+                    object_mask_3:
+                      friendly_name: Object Mask 3 (person, trash cans)
+                      enabled: true
+                      coordinates:
+                        0.2,0.45,0.34,0.45,0.34,1,0.2,1
           left_driveway:
             profiles:
               day:
