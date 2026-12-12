@@ -609,6 +609,30 @@ configMaps:
                   family: claude
                   model: claude-fable-5-2
                   helper: true
+        # Model profiles (talaria-agent agent/model_profiles.py): a chat takes the first profile whose match names its main
+        #   provider id or model id. "Open models" fences its chats to the providers its own settings name, so no Claude
+        #   provider sees them: helpers run on the local judge (DeepInfra answers 402 today, so no DeepInfra helper until it is funded), subagents on the kimi and flash routes,
+        #   the standing-rule extractor on flash, compaction on the chat's own model; nothing falls back to another provider
+        #   on error. Default (last) is every other chat: the instance settings below, unchanged
+        model_profiles:
+          - name: Open models
+            match:
+              providers: [deepinfra, custom]
+            settings:
+              fence: true
+              auxiliary:
+                title_generation: &profileJudge
+                  provider: custom
+                  base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
+                  model: qwen3.6-35b-a3b-iq4xs
+                goal_judge: *profileJudge
+                approval: *profileJudge
+              rule_extractor_routes: [flash]
+              subagent_routes: [kimi, flash]
+          - name: Default
+            match:
+              providers: ["*"]
+            settings: {}
         # Title generation runs in the background, so it goes through /low; compression holds up the turn, so it does not
         auxiliary:
           # The background skill and memory reviewer is off, per Jacob's skill policy
