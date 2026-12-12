@@ -519,6 +519,14 @@ configMaps:
             api_mode: chat_completions
             discover_models: false
             models: [moonshotai/Kimi-K3.1-Pro, moonshotai/Kimi-K3, deepseek-ai/DeepSeek-V4.1-Flash-1017]
+          # The local judge model (ollama-priority-proxy), no key: a main model for chats that must stay off every Claude
+          #   provider, and what the Open models profile runs its helpers on while DeepInfra is unfunded
+          local-judge:
+            name: Local judge
+            base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
+            api_mode: chat_completions
+            discover_models: false
+            models: [qwen3.6-35b-a3b-iq4xs]
         # Subagent routes. Each chat's Subagents setting in the hub (subagent-routes) decides which of them its subagents
         #   use: Auto lets the agent pick per subagent by these descriptions, a route pins every subagent to it, "<route>
         #   when stuck" (helper: true) keeps subagents on the chat's own model with one helper at a time on that route,
@@ -617,7 +625,7 @@ configMaps:
         model_profiles:
           - name: Open models
             match:
-              providers: [deepinfra, custom]
+              providers: [deepinfra, custom, local-judge]
             settings:
               fence: true
               auxiliary:
