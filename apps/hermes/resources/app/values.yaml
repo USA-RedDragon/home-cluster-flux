@@ -478,8 +478,8 @@ configMaps:
         # Claude API credits, one provider per account key (hermes-anthropic). claude-credits is all of them as one:
         #   each call goes to the key with the most credit left that is not held (claude-accounts, with talaria-hermes
         #   0162), and a chat on claude-pool moves to it by itself while every subscription account is at its limit
-        #   and back as soon as one has room. Its key is a placeholder the plugin replaces per call. The newest model
-        #   of each family; all four have a 1M window on the API
+        #   and back as soon as one has room. Its key is a placeholder the plugin replaces per call. Models are discovered live
+        #   (claude-credits asks every key through its profile); all current ones have a 1M window on the API
         providers:
           claude-credits:
             name: Claude API credits
@@ -487,40 +487,30 @@ configMaps:
             api_key: hermes-pooled-key/claude-credits-keys
             api_mode: anthropic_messages
             context_length: 1000000
-            discover_models: false
-            models: [claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5]
           claude-api-caam:
             name: Claude API (caam)
             base_url: https://api.anthropic.com
             key_env: ANTHROPIC_API_KEY_CAAM
             api_mode: anthropic_messages
             context_length: 1000000
-            discover_models: false
-            models: [claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5]
           claude-api-ja2000aag:
             name: Claude API (ja2000aag)
             base_url: https://api.anthropic.com
             key_env: ANTHROPIC_API_KEY_JA2000AAG
             api_mode: anthropic_messages
             context_length: 1000000
-            discover_models: false
-            models: [claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5]
           claude-api-jaam:
             name: Claude API (jaam)
             base_url: https://api.anthropic.com
             key_env: ANTHROPIC_API_KEY_JAAM
             api_mode: anthropic_messages
             context_length: 1000000
-            discover_models: false
-            models: [claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5]
           claude-api-jamaag:
             name: Claude API (jamaag)
             base_url: https://api.anthropic.com
             key_env: ANTHROPIC_API_KEY_JAMAAG
             api_mode: anthropic_messages
             context_length: 1000000
-            discover_models: false
-            models: [claude-opus-5-5, claude-sonnet-5-5, claude-fable-5-2, claude-haiku-5-5]
           # Open-weight models on DeepInfra, pay per token (hermes-deepinfra)
           deepinfra:
             name: DeepInfra
