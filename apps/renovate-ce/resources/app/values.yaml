@@ -5,7 +5,7 @@ license:
 renovateWorker:
   image:
     repository: jacob.pub/ghcr.io/usa-reddragon/renovate-ee-worker
-    version: v15.10.0
+    version: v15.10.0@sha256:a2a995e051bede86f94cae9714afbe7461ff7b2487f0e7ffebedf4300eb93cee
 
   existingSecret: renovate-secrets
   replicas: 2
@@ -173,7 +173,7 @@ renovateWorker:
 renovateServer:
   image:
     repository: jacob.pub/ghcr.io/usa-reddragon/renovate-ee
-    version: v15.10.0
+    version: v15.10.0@sha256:4aa113611af58842a900d45349b049235b98b5af9e2715beedd0850943f963ff
 
   replicas: 1
 
