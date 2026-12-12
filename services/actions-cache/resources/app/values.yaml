@@ -31,7 +31,7 @@ controllers:
         restartPolicy: Always
         image:
           repository: jacob.pub/ghcr.io/falcondev-oss/github-actions-cache-server
-          tag: "9.10.0@sha256:efa60df9a15f05402220400072f2f43813d6171deb28a70d7935b0126a2301c9"
+          tag: "10.0.3@sha256:b1707aa64c9c1e4b69b49222eab9088f2fadfb51c57153787efb6b533c734cbb"
         command:
           - node
           - /exchange/exchange.mjs
@@ -64,7 +64,7 @@ controllers:
             memory: 1088Mi
         image:
           repository: jacob.pub/ghcr.io/falcondev-oss/github-actions-cache-server
-          tag: "9.10.0@sha256:efa60df9a15f05402220400072f2f43813d6171deb28a70d7935b0126a2301c9"
+          tag: "10.0.3@sha256:b1707aa64c9c1e4b69b49222eab9088f2fadfb51c57153787efb6b533c734cbb"
         env:
           API_BASE_URL: http://actions-cache.actions-cache.svc.cluster.local:3000
           ENABLE_DIRECT_DOWNLOADS: "false"
