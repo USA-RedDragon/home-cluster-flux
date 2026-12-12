@@ -527,6 +527,7 @@ configMaps:
             api_mode: chat_completions
             discover_models: false
             models: [qwen3.6-35b-a3b-iq4xs]
+            context_length: 65536
         # Subagent routes. Each chat's Subagents setting in the hub (subagent-routes) decides which of them its subagents
         #   use: Auto lets the agent pick per subagent by these descriptions, a route pins every subagent to it, "<route>
         #   when stuck" (helper: true) keeps subagents on the chat's own model with one helper at a time on that route,
