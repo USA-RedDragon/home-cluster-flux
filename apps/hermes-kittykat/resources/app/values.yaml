@@ -270,10 +270,6 @@ controllers:
         envFrom:
           - secretRef:
               name: hermes-kittykat-hub-auth
-          # DEEPINFRA_API_KEY for the deepinfra provider
-          - secretRef:
-              name: hermes-kittykat-deepinfra
-              optional: true
         # The gateway keeps records and routes requests; model calls run remotely, so it needs little CPU
         resources:
           requests:
@@ -459,15 +455,6 @@ configMaps:
             - claude-jaaag
             - claude-aaam
             - claude-credits-keys
-        providers:
-          # Open-weight models on DeepInfra, pay per token (hermes-kittykat-deepinfra)
-          deepinfra:
-            name: DeepInfra
-            base_url: https://api.deepinfra.com/v1/openai
-            key_env: DEEPINFRA_API_KEY
-            api_mode: chat_completions
-            discover_models: false
-            models: [moonshotai/Kimi-K3.1-Pro, moonshotai/Kimi-K3, deepseek-ai/DeepSeek-V4.1-Flash-1017]
         # Subagent routes. Each chat's Subagents setting in the hub (subagent-routes) decides which of them its subagents
         #   use: Auto lets the agent pick per subagent by these descriptions, a route pins every subagent to it, "<route>
         #   when stuck" (helper: true) keeps subagents on the chat's own model with one helper at a time on that route,
@@ -516,23 +503,6 @@ configMaps:
                   via: the Claude account pool
                   family: claude
                   model: claude-haiku-5-5
-                - name: flash
-                  title: DeepSeek V4.1 Flash
-                  description: "DeepSeek V4.1 Flash on DeepInfra, pay per token and very cheap. Volume work when the Claude accounts are low: searches, reading and summarizing files, data gathering, simple code changes. Weaker than Sonnet on hard agentic work."
-                  provider: deepinfra
-                  via: DeepInfra, pay per token
-                  model: deepseek-ai/DeepSeek-V4.1-Flash-1017
-                  # Pinned use only: Auto never picks a pay-per-token route
-                  auto: false
-                # Kimi K3, not K3.1 Pro: DeepInfra answers K3.1 Pro with 429 engine_overloaded since it launched (Nov 11)
-                - name: kimi
-                  title: Kimi K3
-                  description: "Kimi K3 on DeepInfra, pay per token. Strong open model for real coding and analysis, close to Sonnet; uses no Claude account limits. Slower to start because it always thinks first."
-                  provider: deepinfra
-                  via: DeepInfra, pay per token
-                  model: moonshotai/Kimi-K3
-                  # Pinned use only: Auto never picks a pay-per-token route
-                  auto: false
                 - name: sonnet
                   title: Sonnet 5.5
                   description: "Claude Sonnet 5.5. Normal coding and analysis: multi-step changes, debugging with clear evidence, reviews, writing tests. The default choice for real work that is not trivial."
@@ -876,6 +846,8 @@ configMaps:
         # Ollama is gone: no stale local route, and the two auxiliary tasks are replaced whole (base_url, timeout and
         #   reasoning_effort from the Ollama days would otherwise survive the merge)
         config.pop("custom_providers", None)
+        # Katelyn has no DeepInfra access: its provider is removed whole, not left behind by the merge
+        config.get("providers", {}).pop("deepinfra", None)
         for key in ("title_generation", "compression"):
             config.get("auxiliary", {}).pop(key, None)
 
