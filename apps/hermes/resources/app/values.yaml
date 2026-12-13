@@ -830,10 +830,9 @@ configMaps:
             base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
             model: qwen3.6-35b-a3b-iq4xs
           smart_model: *judge
-          # One llama-server slot per chat (crc32 of the session key mod this), so a chat's reviews reuse its
-          #   prompt cache; talaria-agent t44 _slot_pin(). Unset: no pinning
-          #   Reviews use all 8 slots: with only 0-3, several chats shared a slot, evicted each other's prompt cache and
-          #   queued past the 15 s limit (Dec 13). Chats on local-judge still take 4-7 (that provider's slot_pool)
+          # Review slots 0..judge_slots-1: a chat's review goes back to the slot that served its last review while
+          #   it is idle, else the least recently used idle slot (talaria-agent 3eb4f212b8; was crc32 home slot).
+          #   Measurements: docs/judge-llama-slots.md
           judge_slots: 8
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
