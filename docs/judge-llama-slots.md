@@ -78,8 +78,35 @@ other slots and 5.0-5.2k with 211k. The journal's 11.7k vs 3.1k tokens/s split (
 different hours and prompt shapes, so it is not evidence against `--kv-unified`. A non-unified pool at 256K per
 slot would need 8 x 256K = 2M cells, which does not fit; measuring it needs a judge-llama restart window.
 
-Fix (talaria-agent 2239d171d2, 3eb4f212b8): the review transcript keeps its order and its start moves in steps of 8
-entries, with the earlier calls that name the action's paths appended last, so a chat's next review repeats the
-previous prompt and appends to it (offline replay: ~70% of the user prompt shared, ~3k instead of ~9.5k tokens to
-evaluate). A chat's review goes back to the slot that served its last review while it is idle, else to the least
-recently used idle slot (no more crc32 collisions). Server flags unchanged.
+## Prompt cache, measured live (t88, 16:36-17:07 CST) and fixed (2026-12-13 evening)
+
+talaria-agent 2239d171d2 (review transcript keeps its order; its start moves in steps of 8 entries, the earlier calls
+that name the action's paths come last) and 3eb4f212b8 (a chat's review goes back to the slot that served it last
+while idle, else the least recently used idle slot) were live from ~14:45. Journal and gateway, same 32 minutes:
+
+| | before the cache fix (t88) |
+|---|---|
+| reviews (server tasks) | 108 (gateway: 102, p50 1.7 s, p95 5.4 s, 2 timeouts) |
+| prompt tokens evaluated per review | p50 9,009, mean 9,424 (the offline prediction was ~3k) |
+| reviews that reused more than the rules prefix (cached > 12k tokens) | 24 of 108; the rest reused exactly the 11,246-token rules prefix or nothing |
+| stage 1 / stage 2 | 88 / 20; stage 2 evaluated 15.3k tokens on average |
+| slots used | 7: 42, 6: 31, 2: 13, 0: 10, 3: 5, 4: 5, 1: 2 (two slots took 68%) |
+
+Two causes, both in how the prompt was built, neither in the server:
+
+1. **The stage line closed the system prompt.** The rules ended with a different instruction for stage 1 and stage 2,
+   so the two prompts of one review diverged ~11k tokens in, before the transcript. A review's stage 2 re-read the
+   whole transcript its stage 1 had just cached, and the next review's stage 1 re-read what stage 2 had left: of
+   the 17 stage changes on one slot in the window, 16 evaluated 20k+ tokens (the full prompt). Offline replay of a
+   200-step chat (stage-2 share 15%): stage 2 after its own stage 1 re-reads 4,007 tokens of 15,171 before, 73
+   after; stage 1 after a stage 2 re-reads 4,063 before, 1,252 after (these are upper bounds on cache reuse: the
+   longest common prefix of the two prompts).
+2. **Subagents shared their chat's slot key.** A chat's subagents run with the chat's session key but each has its
+   own transcript, so their reviews were all "the chat's" and alternated on one or two slots, evicting each other's
+   cache while the other slots idled.
+
+Fix (talaria-agent 4eb823a964): the system prompt is the same for both stages and each stage's line ends the user
+turn (`tools/approval_judge_stage.py`, `staged()`); the slot owner is the chat plus, for a subagent, its delegated
+goal (`approval_judge_slots.slot_key`). The server flags are unchanged. A ~20k-token review that hits the cache
+evaluates ~1-1.5k tokens (the new transcript tail), one that moves the transcript's start (every 8th entry) or
+changes the approval chains ahead of it evaluates ~9k.
