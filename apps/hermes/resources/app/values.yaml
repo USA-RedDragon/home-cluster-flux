@@ -529,6 +529,10 @@ configMaps:
             models: [qwen3.6-35b-a3b-iq4xs]
             # What the server really serves per slot (llama-server n_ctx_slot, 8 slots on one 786432-token q8_0 KV pool, judge-llama on sim-linux)
             context_length: 262144
+            # Chats on this server take slots 4-7 only; the smart-approval judge keeps 0-3 (approvals.judge_slots).
+            #   llama-server fills each prompt batch in slot-id order, so a long chat prefill on a low slot starved the
+            #   judge's reviews (p50 1 s -> 3-10 s after the 256K change); see docs/judge-llama-slots.md
+            slot_pool: [4, 5, 6, 7]
         # Subagent routes. Each chat's Subagents setting in the hub (subagent-routes) decides which of them its subagents
         #   use: Auto lets the agent pick per subagent by these descriptions, a route pins every subagent to it, "<route>
         #   when stuck" (helper: true) keeps subagents on the chat's own model with one helper at a time on that route,
@@ -828,7 +832,9 @@ configMaps:
           smart_model: *judge
           # One llama-server slot per chat (crc32 of the session key mod this), so a chat's reviews reuse its
           #   prompt cache; talaria-agent t44 _slot_pin(). Unset: no pinning
-          judge_slots: 8
+          #   Reviews take slots 0-3 (judge-llama has 8): lower slot ids are served first in each prompt batch, and
+          #   chats on local-judge are pinned to 4-7 by that provider's slot_pool
+          judge_slots: 4
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
         agent:
