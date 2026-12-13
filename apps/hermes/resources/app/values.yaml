@@ -832,9 +832,9 @@ configMaps:
           smart_model: *judge
           # One llama-server slot per chat (crc32 of the session key mod this), so a chat's reviews reuse its
           #   prompt cache; talaria-agent t44 _slot_pin(). Unset: no pinning
-          #   Reviews take slots 0-3 (judge-llama has 8): lower slot ids are served first in each prompt batch, and
-          #   chats on local-judge are pinned to 4-7 by that provider's slot_pool
-          judge_slots: 4
+          #   Reviews use all 8 slots: with only 0-3, several chats shared a slot, evicted each other's prompt cache and
+          #   queued past the 15 s limit (Dec 13). Chats on local-judge still take 4-7 (that provider's slot_pool)
+          judge_slots: 8
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
         agent:
