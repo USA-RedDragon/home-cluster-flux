@@ -4,7 +4,7 @@ defaultPodOptions:
   automountServiceAccountToken: false
 
 controllers:
-  # The smart-approval judge: llama-server (Qwen3.6-35B-A3B UD-IQ4_XS, 4 slots x 32K) on the same GPU box, port
+  # The smart-approval judge: llama-server (Qwen3.6-35B-A3B UD-IQ4_XS, 8 slots sharing one 786432-token q8_0 unified KV pool, up to 262144 tokens per slot) on the same GPU box, port
   #   11435. Its own queue in front of it, so the judge's qualification test (X-Priority: low) waits behind live
   #   reviews. llama-server has no /api/version, so readiness is the proxy's own /health
   judge:
