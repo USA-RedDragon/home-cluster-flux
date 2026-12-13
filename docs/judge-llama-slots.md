@@ -43,3 +43,43 @@ three looping 20k-token chat prefills plus a judge client (3.2k-token prompt eac
 Fix: reviews use slots 0-3 (`approvals.judge_slots: 4`), chats on `local-judge` are pinned to 4-7 by the provider's
 `slot_pool: [4, 5, 6, 7]` (fork 91234ba241; one chat keeps one slot, so its prompt cache survives). Parallel reviews
 still run side by side (4 slots); a split into two llama-server instances does not fit the 32 GB card (28.9 GB used).
+
+## Timeouts with 4 review slots, and the real limit (2026-12-13 afternoon)
+
+`judge_slots: 4` (Flux 08b73ef13, 09:04 CST) was reverted to 8 (71fb8f9d0, rolled ~13:51 CST). Same metrics as above,
+Jacob's gateway (`Smart approval ... (stage N, X+Y ms)`) and the judge-llama journal and proxy log (times CST):
+
+| window | slots | gateway n | p50 | p95 | timeouts | reviews (server) | prompt tokens evaluated p50 | queue p95 (proxy - server) |
+|---|---|---|---|---|---|---|---|---|
+| 05:02-09:05 | 8, crc32 home | 155 | 3.3 s | 15.0 s | 18 | 374 | 20,193 (cache lost: 259 of 374) | 15.2 s |
+| 09:05-13:49 | 4 + chats 4-7 | 330 | 1.4 s | 7.9 s | 10 | 365 | 9,324 | 5.3 s |
+| 13:30-13:49 | 4 + chats 4-7 | 94 | 2.9 s | 14.7 s | 10 | 117 | 9,578 | 14.9 s |
+
+The limit is GPU prefill, not the slot count. Every review is ~21k tokens: the ~11k-token rules prefix is cached in
+every slot, but the ~9.5k-token transcript part was evaluated in full on every call, because the review transcript
+(`bound_transcript`, used past 24,000 characters) was rebuilt newest-first and differed from its first entries on
+(offline replay of a 200-step chat: consecutive reviews shared 1-7% of the user prompt). The whole server prefills
+~5-8k tokens/s, so each review costs 1.3-2 GPU-seconds and stage-2 reviews add 300-2,000 output tokens (p95 1,225) at
+8-11 ms/token alone, 30+ ms/token next to a prefill. Load test (direct, synthetic reviews of the live shape, 25% stage 2
+with 600 output tokens, slots pinned like the fork does):
+
+| concurrent reviews | slots | long chat prefill | p50 | p95 |
+|---|---|---|---|---|
+| 1 | 8 | none | 2.0 s | 2.0 s |
+| 4 | 8 | none | 8.7 s | 16.6 s |
+| 8 | 8 | none | 20.8 s | 38.7 s |
+| 4 | 8 | 60k tokens, slot 7 | 8.5 s | 16.5 s |
+
+(The test was stopped there: its rounds made six live reviews time out on Jacob's instance at 19:56 and
+20:13-20:14 UTC.) More slots cannot raise this: 12 or 16 slots split the same prefill throughput further.
+
+Resident KV: a controlled probe (one review alone, warm rules prefix) gave 5.4k tokens/s with 129k tokens held by the
+other slots and 5.0-5.2k with 211k. The journal's 11.7k vs 3.1k tokens/s split (little vs 300k+ resident) compares
+different hours and prompt shapes, so it is not evidence against `--kv-unified`. A non-unified pool at 256K per
+slot would need 8 x 256K = 2M cells, which does not fit; measuring it needs a judge-llama restart window.
+
+Fix (talaria-agent 2239d171d2, 3eb4f212b8): the review transcript keeps its order and its start moves in steps of 8
+entries, with the earlier calls that name the action's paths appended last, so a chat's next review repeats the
+previous prompt and appends to it (offline replay: ~70% of the user prompt shared, ~3k instead of ~9.5k tokens to
+evaluate). A chat's review goes back to the slot that served its last review while it is idle, else to the least
+recently used idle slot (no more crc32 collisions). Server flags unchanged.
