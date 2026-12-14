@@ -154,3 +154,56 @@ rule on a 200-step chat, each review's action being the chat's next call: review
 327 before, 20 after (the transcript's start moving every 8th entry). Test:
 `tests/tools/approval_automode/test_judge_checkpoints.py`. Live check after the roll: cached tokens should no longer
 sit at 11,155 for most reviews.
+
+## Exact checkpoint rule, simulator, and t91 live (2026-12-13 night)
+
+**The rule** (llama.cpp 39febd2ad, `tools/server/server-context.cpp`, read in full):
+
+- Resume (4189-4320): the slot keeps the common prefix only if its recurrent state can be cut there, which a hybrid
+  model's cannot. It restores the newest checkpoint at or before the common prefix, and reads from 0 if there is
+  none. Checkpoints past the resume point are erased.
+- New checkpoints while reading a prompt (4502-4588). A batch ends before a user message's start when that start is
+  the **last user message's (always)**, when the slot has no checkpoint, or when the start lies more than
+  `--checkpoint-min-step` (8,192) past the newest checkpoint. Batches also end at 4 + n_ubatch (1,028) and 4 tokens
+  before the end. A checkpoint (the state before the batch) is saved under those same conditions.
+- Checkpoint list (2724-2787): up to `--ctx-checkpoints` (32). When the list is full, older tasks' checkpoints
+  within 8,192 of an earlier one go first, then the oldest.
+- Slot choice (1797-1904, `server-task.cpp` 1756-1913). A slot another client used saves its judge prompt, with its
+  checkpoints, to the `-cram` prompt cache. The next review loads it back when it keeps at least 25 % of it. That is
+  why the rules (11,155) come back after a chat request on the slot.
+
+So the last user message's start is always a checkpoint. Middle user starts count only past 8,192.
+`user_turns` (e0549a76ef) relies on the first, so its ~600-token chunks need no spacing.
+
+**Simulator:** talaria-agent `tests/tools/approval_automode/llama_slot_sim.py` models the rules above token by token
+(fork 1df72097d4). `test_llama_slot_sim.py` holds the journal patterns as known answers. Replayed from prompt
+lengths alone, the journals are explained except for 1 and 2 cache-loads:
+
+| journal | requests | rules 11,155 | prev - 1,028 / - 4 | older checkpoint carried | last user start (split) | first on slot | unexplained |
+|---|---|---|---|---|---|---|---|
+| t90 window (19:21-19:52 CST) | 98 | 64 | 7 | 19 | - | 7 | 1 |
+| 02:58-03:52Z (Jacob t90 + kittykat t91) | 228 | 181 | 7 | 29 | 2 | 7 | 2 |
+| 04:13-04:43Z (Jacob t91) | 92 | 43 | 6 | 18 | 21 | 4 | 0 |
+
+The 02:58Z window was not a t91 test. Jacob's instance still ran t90 until 04:12Z. It made 208 reviews (prompt p50
+29k chars) and produced the 11,155s. Kittykat's t91 made 41 small reviews (p50 1.1k chars).
+
+**t91 live, Jacob's instance, 04:13-04:43Z** (read only; it rolled to t92 at ~04:46Z, which this window excludes):
+92 judge requests. 47 resumed at the rules (eval ~6-10k), 45 past them, mostly at the previous review's last user
+start. All 92: eval p50 6,070, mean 5,239. The 45 past the rules: eval p50 2,375, and runs like slot 3 at
+04:34Z evaluated 270-840 tokens.
+
+**Offline, the same layout** (200-step chat, real fork prompt builders, one chat per slot): t90 resumed at the
+rules 95-100 % of the time, eval p50 ~6.5k. t91 resumed there 0 %, eval p50 ~2.5k, p90 ~5.9k (a transcript-start
+move every 8 entries). With several chats sharing the 8 slots (real `approval_judge_slots.claim`): 8 chats 15 %
+at the rules, 10 chats 31 %, 12 chats 40 %, 16 chats 52 %. With 16 slots, 12-16 chats stay at 15 %. Jacob had 6
+chats reviewing in the window, plus subagents (each its own key), so slot churn explains a part of the 47. Head
+changes (approval chains, pinned lines) may explain more: they cannot be told apart without the prompt text.
+
+**What is left** above the 1-1.5k criterion: the per-action tail (the earlier calls naming the action's paths, up to
+a quarter of the 24,000-char budget, ~1.7k tokens, then the action and the stage line) comes after the last
+checkpoint, so every hit re-reads it. Tested offline: halving that block (`bound_transcript` reserve budget/8)
+gives eval p50 ~1.5k. Every-line messages: 2.2k. A separate last message for the tail breaks reuse (91-95 % at the
+rules, because the checkpoint lands on the tail's start, which the next review does not share). The server flags
+`-cms 2048/512` and more `-ctxcp` change nothing: the last-user checkpoint is already made, and the end ones are
+fixed. No restart proposed. Halving the block gives the judge less context, so that is a policy call; not shipped.
