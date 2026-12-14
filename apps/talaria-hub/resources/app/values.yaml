@@ -27,7 +27,7 @@ controllers:
       talaria-hub:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria-hub
-          tag: v0.26.207@sha256:9a8abf75c3fd24c7167b507ba153565ffd3ff6daf0abfa0d0d0e80266e434a1a
+          tag: v0.26.208@sha256:32002301ac26e374ad10c9433b6f4f6ddcc315d4d4800b9b14846034ff347850
           pullPolicy: IfNotPresent
         # users and backends can only be set in the config file, so it comes from the talaria-hub Secret with the
         #   backend passwords; the other settings are here
