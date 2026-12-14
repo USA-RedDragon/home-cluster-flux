@@ -84,13 +84,18 @@ talaria-agent 2239d171d2 (review transcript keeps its order; its start moves in 
 that name the action's paths come last) and 3eb4f212b8 (a chat's review goes back to the slot that served it last
 while idle, else the least recently used idle slot) were live from ~14:45. Journal and gateway, same 32 minutes:
 
-| | before the cache fix (t88) |
-|---|---|
-| reviews (server tasks) | 108 (gateway: 102, p50 1.7 s, p95 5.4 s, 2 timeouts) |
-| prompt tokens evaluated per review | p50 9,009, mean 9,424 (the offline prediction was ~3k) |
-| reviews that reused more than the rules prefix (cached > 12k tokens) | 24 of 108; the rest reused exactly the 11,246-token rules prefix or nothing |
-| stage 1 / stage 2 | 88 / 20; stage 2 evaluated 15.3k tokens on average |
-| slots used | 7: 42, 6: 31, 2: 13, 0: 10, 3: 5, 4: 5, 1: 2 (two slots took 68%) |
+| | before the cache fix (t88, 16:36-17:07 CST) | after (t90, 19:21-19:51 CST = 01:21-01:51Z, 2026-12-13) |
+|---|---|---|
+| reviews (server tasks) | 108 (gateway: 102, p50 1.7 s, p95 5.4 s, 2 timeouts) | 95 (gateway: 95, p50 1.5 s, p95 4.0 s, 0 timeouts) |
+| prompt tokens evaluated per review | p50 9,009, mean 9,424 (the offline prediction was ~3k) | p50 7,381, mean 6,914 (p95 9,657) |
+| reviews that reused more than the rules prefix (cached > 12k tokens) | 24 of 108; the rest reused exactly the 11,246-token rules prefix or nothing | 25 of 95 (the cache hit rate did not move) |
+| stage changes on one slot that re-read the full prompt | 16 of 17 | 9 of 14 (between reviews on one slot: 53 of 73 same-stage pairs also re-read) |
+| stage 1 / stage 2 | 88 / 20; stage 2 evaluated 15.3k tokens on average | 85 / 10 |
+| slots used | 7: 42, 6: 31, 2: 13, 0: 10, 3: 5, 4: 5, 1: 2 (two slots took 68%) | 1: 30, 2: 26, 4: 18, 6: 5, 3: 5, 5: 4, 0: 4, 7: 3 (three slots took 78%) |
+
+The t90 window is a read-only check (no load test): timeouts and latency improved and tokens evaluated fell ~18%, but
+the share of reviews that reused more than the rules prefix is unchanged at 25 of 95, so the cache fix has not shown
+the predicted ~1-1.5k tokens per review yet.
 
 Two causes, both in how the prompt was built, neither in the server:
 
