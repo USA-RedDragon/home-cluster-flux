@@ -57,7 +57,7 @@ controllers:
       device-plugin:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria
-          tag: v0.32.55@sha256:fe9d21ffad84d9a69043d2464ba5f1cca6e6ff8acac775f2aed89e43e40f0a22
+          tag: v0.32.56@sha256:1dc1e49828c17ceb1a7f1e0f71e148406d64c51e691e880f06157a1de72860bb
           pullPolicy: IfNotPresent
         command: ["/talaria", "plugin", "install", "--dest", "/opt/data/hermes/plugins/device"]
         resources:
@@ -81,7 +81,7 @@ controllers:
         image: &image
           # Hermes Agent as talaria-agent (github.com/USA-RedDragon/talaria-agent) builds it; the tag before -t is the upstream release
           repository: &hermesRepository jacob.pub/ghcr.io/usa-reddragon/talaria-hermes
-          tag: &hermesTag v0.23.5-t91@sha256:8a942285e36f1c39bd0a3c5783f60c82a57025d6c70a8ea02602774cc449b03a
+          tag: &hermesTag v0.23.5-t92@sha256:77261a9ed977d66769f92ea0905695ceb4f8101cb8be9f511d0511255527b27a
           pullPolicy: IfNotPresent
         command:
           - /bin/sh
@@ -177,7 +177,7 @@ controllers:
         dependsOn: claude-verify
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria-private-plugins
-          tag: v0.3.7-tp0.1.11-r3@sha256:124ca182486c6e623b178c2bb628830d461f099f51710fadbaa1e219394c66a9
+          tag: v0.3.7-tp0.1.12@sha256:377583e3e9af0d1a8b44fe9f228564a78d74b84614c9d0c8d9c1c2e41e50bb23
           pullPolicy: IfNotPresent
         command: [/usr/local/bin/talaria-install-plugins, /opt/data/hermes/plugins]
         resources:
