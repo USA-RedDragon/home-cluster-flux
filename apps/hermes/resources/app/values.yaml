@@ -529,10 +529,11 @@ configMaps:
             models: [qwen3.6-35b-a3b-iq4xs]
             # What the server really serves per slot (llama-server n_ctx_slot, 8 slots on one 786432-token q8_0 KV pool, judge-llama on sim-linux)
             context_length: 262144
-            # Chats on this server take slots 4-7 only; the smart-approval judge keeps 0-3 (approvals.judge_slots).
-            #   llama-server fills each prompt batch in slot-id order, so a long chat prefill on a low slot starved the
-            #   judge's reviews (p50 1 s -> 3-10 s after the 256K change); see docs/judge-llama-slots.md
-            slot_pool: [4, 5, 6, 7]
+            # Chats on this server take the top slots 12-15 of judge-llama's 16. Reviews use all 16
+            #   (approvals.judge_slots), so a chat can push a review's cache to the -cram prompt cache there; chats are
+            #   rare. llama-server fills each prompt batch in slot-id order, so a long chat prefill on a low slot
+            #   starved the judge's reviews (p50 1 s -> 3-10 s after the 256K change); see docs/judge-llama-slots.md
+            slot_pool: [12, 13, 14, 15]
         # Subagent routes. Each chat's Subagents setting in the hub (subagent-routes) decides which of them its subagents
         #   use: Auto lets the agent pick per subagent by these descriptions, a route pins every subagent to it, "<route>
         #   when stuck" (helper: true) keeps subagents on the chat's own model with one helper at a time on that route,
@@ -830,10 +831,11 @@ configMaps:
             base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
             model: qwen3.6-35b-a3b-iq4xs
           smart_model: *judge
-          # Review slots 0..judge_slots-1: a chat's review goes back to the slot that served its last review while
-          #   it is idle, else the least recently used idle slot (talaria-agent 3eb4f212b8; was crc32 home slot).
-          #   Measurements: docs/judge-llama-slots.md
-          judge_slots: 8
+          # Review slots 0..judge_slots-1 of judge-llama (-np 16 since 2026-12-14; both instances use all 16 and do
+          #   not see each other's reviews): a chat's review goes back to the slot that served its last review while
+          #   it is idle, else the least recently used idle slot (talaria-agent 3eb4f212b8). 4 slots timed out; 16
+          #   keep more chats' caches than 8 or 12 (replay). Measurements: docs/judge-llama-slots.md
+          judge_slots: 16
           # Empty route: stage 1 uses smart_fast_model above, not talaria-hermes 0194's haiku default
           smart_fast_route: ""
         agent:
