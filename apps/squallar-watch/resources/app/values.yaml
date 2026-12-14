@@ -123,6 +123,14 @@ persistence:
           - path: /etc/squallar-watch/sites.json
             subPath: sites.json
             readOnly: true
+        fetch:
+          - path: /etc/squallar-watch/sites.json
+            subPath: sites.json
+            readOnly: true
+        telegram:
+          - path: /etc/squallar-watch/sites.json
+            subPath: sites.json
+            readOnly: true
   telegram:
     type: secret
     name: squallar-watch-telegram
