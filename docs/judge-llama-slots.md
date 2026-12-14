@@ -95,7 +95,7 @@ while idle, else the least recently used idle slot) were live from ~14:45. Journ
 
 The t90 window is a read-only check (no load test): timeouts and latency improved and tokens evaluated fell ~18%, but
 the share of reviews that reused more than the rules prefix is unchanged at 25 of 95, so the cache fix has not shown
-the predicted ~1-1.5k tokens per review yet.
+the predicted ~1-1.5k tokens per review yet. Why: see "Hybrid model: the slot resumes only at a checkpoint" below.
 
 Two causes, both in how the prompt was built, neither in the server:
 
@@ -115,3 +115,42 @@ turn (`tools/approval_judge_stage.py`, `staged()`); the slot owner is the chat p
 goal (`approval_judge_slots.slot_key`). The server flags are unchanged. A ~20k-token review that hits the cache
 evaluates ~1-1.5k tokens (the new transcript tail), one that moves the transcript's start (every 8th entry) or
 changes the approval chains ahead of it evaluates ~9k.
+
+## Hybrid model: the slot resumes only at a checkpoint (t90, found 2026-12-13 evening)
+
+The fixes above made consecutive prompts share ~90%, but llama-server could not use it. Qwen3.6-35B-A3B is
+`qwen35moe`, a hybrid recurrent model: its recurrent state cannot be cut back to the first differing token, so a
+slot resumes only from a saved context checkpoint at or before it (`tools/server/server-context.cpp` at the unit's
+build 39febd2ad). The server saves checkpoints at the start of the last user message, at other user-message starts
+at least `--checkpoint-min-step` (8,192) tokens apart, and 4 + n_ubatch (1,028) and 4 tokens before the prompt's end.
+A review was one system and one user message, so the only checkpoints were the rules (the user message's start,
+11,155 tokens) and two near the previous prompt's end. The next review diverges where the transcript ends (the
+earlier calls naming the action's paths, the action and the stage line follow, more than 1,028 tokens), so it
+resumed at the rules.
+
+Per-request reuse, judge-llama journal 19:21-19:52 CST (cached = prompt tokens - evaluated; prompt tokens =
+`n_tokens` at release - generated):
+
+| cached tokens | requests | what it is |
+|---|---|---|
+| 11,155 | 66 | the rules: start of the user message, the whole transcript read again |
+| previous prompt - 1,028 or - 4 (18,414 x15, 17,473 x5, 17,338 x2, ...) | 26 | the end-of-prompt checkpoints: a stage-2 call after its own stage 1, or a review whose tail was short |
+| 0 | 3 | first request on a slot |
+| 10,432-10,558 | 3 | not explained (other rules text) |
+| (prompt < 5k tokens) | 7 | not reviews |
+
+99 of 102 requests match a checkpoint position exactly; none resumed at the common prefix. Slot 1 shows both: 16
+reviews in a row resumed at 18,414 (one chat, stage 1 with short tails), then 10 in a row at 11,155. No server flag
+fixes this: `--cache-reuse` does not apply to recurrent memory, `--swa-full` is for SWA models, and more or closer
+checkpoints (`-ctxcp`, `-cms`) only add user-message starts and end-of-prompt positions.
+
+Fix (talaria-agent e0549a76ef, `tools/approval_automode.py` `user_turns`): a self-hosted review sends its user turn
+as consecutive user messages, a new one at the first transcript line 2,000 or more characters after the previous
+start, up to the earlier calls listed after the recent entries. Each cut depends only on the text before it, so the
+next review cuts at the same places and the server's checkpoint at this review's last user message is inside the
+shared transcript. The text is unchanged (the messages concatenate to the old user turn; the template trims each
+message's trailing newline). Hosted judges get one user message as before. Offline replay of the server's checkpoint
+rule on a 200-step chat, each review's action being the chat's next call: reviews that resumed at the rules 131 of
+327 before, 20 after (the transcript's start moving every 8th entry). Test:
+`tests/tools/approval_automode/test_judge_checkpoints.py`. Live check after the roll: cached tokens should no longer
+sit at 11,155 for most reviews.
