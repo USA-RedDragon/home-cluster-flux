@@ -1,8 +1,9 @@
 # judge-llama slots (sim-linux, user unit `judge-llama`)
 
 One llama-server (Qwen3.6-35B-A3B UD-IQ4_XS, RTX 5090) serves the smart-approval judge and Open-models chats
-through `ollama-priority-proxy-judge`. Unit: `-np 8 -c 786432 --kv-unified -ctk/-ctv q8_0` (since 2026-12-13 05:02 CST,
-256K per chat). The previous unit is `~/.cache/hx-localqwen/judge-llama.service.orig` on sim-linux
+through `ollama-priority-proxy-judge`. Unit: `-np 16 -c 786432 --kv-unified -ctk/-ctv q8_0` (since 2026-12-14 ~23:02 CST;
+`-np 8` from 2026-12-13 05:02 CST; 256K per slot either way). Backup of the 8-slot unit:
+`~/.config/systemd/user/judge-llama.service.bak-20261213-np8` on sim-linux. The previous unit is `~/.cache/hx-localqwen/judge-llama.service.orig` on sim-linux
 (`-c 262144 --no-kv-unified`). The server unit is unchanged by the slot fix below.
 
 ## What got slower (2026-12-13)
@@ -207,3 +208,49 @@ gives eval p50 ~1.5k. Every-line messages: 2.2k. A separate last message for the
 rules, because the checkpoint lands on the tail's start, which the next review does not share). The server flags
 `-cms 2048/512` and more `-ctxcp` change nothing: the last-user checkpoint is already made, and the end ones are
 fixed. No restart proposed. Halving the block gives the judge less context, so that is a policy call; not shipped.
+
+## 16 slots (2026-12-13 23:02 CST, Jacob's call)
+
+**Fit** (computed from the GGUF, then measured). 40 layers: 10 full attention (2 KV heads x 256, q8_0), 30 DeltaNet.
+The unified KV is 786,432 cells = 8,160 MiB whatever `-np` is. Recurrent state is 62.8 MiB per sequence, so 8 -> 16
+slots adds ~503 MiB; compute buffers depend on `-ub`, not on the slot count. Measured: 28,951 -> 29,321 MiB of 32,607
+right after the restart (29,453 MiB after 30 minutes of traffic). Per-slot context is unchanged: with `--kv-unified`,
+`n_ctx_slot()` = min(`llama_n_ctx_seq` = the whole 786,432, `n_ctx_train` 262,144), and the log says
+`n_slots = 16, n_ctx_slot = 262144`. Checkpoints (up to 32 per slot, ~63 MiB each) live in host RAM, not VRAM: worst
+case 31 GiB at 16 slots, 16 GiB at 8 (60 GiB host; no slot has reached 32 since 05:02). `-cram 4096` is a fixed 4 GiB.
+
+**Split:** `approvals.judge_slots: 16` on both instances, and the `local-judge` chats' `slot_pool` moved to [12-15]
+(Jacob's values; Katelyn has no such provider). Since 05:02 local-judge chats sent 47 prompts over 40k tokens, all
+between 14:08 and 14:12, and none since 18:00. A fenced-off review range would leave reviews fewer slots than the
+16 the replay needs, and 4 review slots timed out before. Each instance picks slots on its own, so both use all 16.
+
+**Replay** (fork `llama_slot_sim.py` with each instance's own `approval_judge_slots.claim`, Jacob's t91 review
+timings plus Katelyn's, owners dealt to K keys; calibrated so 8 slots give 46-60 % at the rules against the 51 %
+measured): 12 slots 35-51 %, 16 slots 25-40 % at the rules. Eval p50 falls from 4.3-6.0k to 2.5-2.7k; on reuse it
+stays ~2.35k.
+
+**Restart:** waited for no request in flight and none in the last 30 s, then `systemctl --user restart`. `/health`
+was ok 3.9 s later and `/slots` listed 16. The next request came 23 s later, so no review hit the gap. Flux
+113a32d9e (Katelyn) and 89bbabf79 (Jacob): both values rolls clean (Katelyn 107 health samples, 0 failed, held path
+max 0.04 s; Jacob 70 samples, 1 failed at the takeover second, held path max 2.5 s, none over 3 s).
+
+**Live, Jacob's instance, 30 minutes, read only** (judge journal times corrected for sim-linux's clock, 139 s
+behind the cluster's; the same matching reproduces the t91 numbers exactly):
+
+| | t91, 8 slots (04:13-04:43Z) | 16 slots (05:08-05:38Z) |
+|---|---|---|
+| gateway reviews | 92 | 115 |
+| review timeouts | 0 | 0 |
+| gateway p50 / p95 | 1.4 s / 6.2 s | 0.9 s / 3.9 s |
+| judge review requests | 92 | 118 (117 Jacob, Katelyn 0) |
+| prompt tokens evaluated, p50 (mean) | 6,070 (5,240) | 6,835 (5,762) |
+| evaluated on reuse (cached > rules), p50 | 2,375 (n=45) | 2,461 (n=37) |
+| resumed at the rules (11,155) | 47 of 92 (51 %) | 80 of 118 (68 %) |
+| slots used | 1: 3, 2: 32, 3: 35, 4: 22 | 2: 53, 3: 61, 15: 4 |
+
+No cache gain in this window, and the cause is not slots. Only two keys reviewed (plus one subagent briefly on
+slot 15), each alone on its slot, so no other chat evicted anything. With one chat per slot the 80 rules resumes
+come from the prompt itself: the transcript's start or the head moving ahead of the last checkpoint (these reviews
+carry 110-120 transcript lines, so the start moves often). Slot churn, which 16 slots fixes, matters only once more
+chats review at once than there are slots (the replay's 12+ keys). This window was light, so the table shows that
+16 slots fit and cost nothing, not the gain. Latency is lower, which matches a lighter window with no contention.
