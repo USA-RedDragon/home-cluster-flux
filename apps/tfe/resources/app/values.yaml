@@ -125,19 +125,6 @@ agentWorkerPodTemplate:
           capabilities:
             drop:
               - ALL
-        envFrom:
-          - secretRef:
-              name: git-config-test
-        env:
-          - name: TF_VAR_probe_plain
-            value: plain-value
-          - name: TF_VAR_probe_valuefrom
-            valueFrom:
-              secretKeyRef:
-                name: git-config-test
-                key: PROBE
-          - name: TF_VAR_probe_expand
-            value: expanded-$(PROBE)
         volumeMounts:
           - name: agent-data
             mountPath: /home/tfc-agent/.tfc-agent
