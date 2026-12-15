@@ -57,7 +57,7 @@ controllers:
       device-plugin:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/talaria
-          tag: v0.32.61@sha256:25b2cd67df4a85599298987ce80e3239b51cee188091c4743f9d2101319d7ac2
+          tag: v0.32.62@sha256:0efc16c5383a1552cf7eb0f880476eb62f721e23398b02fd3f28f6a8bcde6661
           pullPolicy: IfNotPresent
         command: ["/talaria", "plugin", "install", "--dest", "/opt/data/hermes/plugins/device"]
         resources:
