@@ -54,7 +54,7 @@ spec:
             drop: [ALL]
       image:
         repository: jacob.pub/docker.io/nats
-        tag: 2.15.2-alpine@sha256:40861340fe033e5ade564f7449bae1e805021b2f2038e6a324de80f39c786bc1
+        tag: 2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
       env:
         TOKEN:
           valueFrom:
