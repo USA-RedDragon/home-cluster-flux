@@ -24,6 +24,10 @@ jobs:
 
   flux:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Includes dispatch panic accounting and per-source operation deadlines.
+      FLATE_REV: 349c52eea8beceb5febb5ccd29416fda9e917fa5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,16 +37,25 @@ jobs:
           go-version: '>=1.27.3'
           cache: false
       - name: Setup flate
-        run: go install github.com/home-operations/flate/cmd/flate@ff32c0becff81024e2f2ba6b81a6c53889936fd5
+        run: go install "github.com/home-operations/flate/cmd/flate@${FLATE_REV}"
       - name: Cache flate
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/flate
-          key: ${{ runner.os }}-flate-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys:
-            ${{ runner.os }}-flate-
+          key: ${{ runner.os }}-test-flate-${{ env.FLATE_REV }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-test-flate-${{ env.FLATE_REV }}-
       - name: Test Kustomizations and HelmReleases
         env:
           FLATE_CACHE_DIR: ${{ runner.temp }}/flate
           FLATE_NO_PROGRESS: "true"
-        run: flate test all --path=clusters/home --allow-missing-secrets
+        run: |
+          # SIGQUIT prints Go stacks if the scheduler or a cache lock stalls.
+          timeout --signal=QUIT --kill-after=15s 15m \
+            flate test all --path=clusters/home --allow-missing-secrets || {
+              status=$?
+              if [[ $status == 124 || $status == 137 ]]; then
+                echo '::error::Timed out after 15m waiting for flate to render and test Kustomizations and HelmReleases in clusters/home.'
+              fi
+              exit "$status"
+            }
