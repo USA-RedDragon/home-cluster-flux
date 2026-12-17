@@ -1,0 +1,31 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: rl-label-maintenance
+  namespace: rl-farm
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: rl-label-maintenance
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: minio.minio.svc.cluster.local
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: minio
+            app.kubernetes.io/instance: minio
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
