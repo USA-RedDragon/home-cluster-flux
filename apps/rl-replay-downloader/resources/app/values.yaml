@@ -24,7 +24,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/pub/rl-replay-downloader
-          tag: 2b674233@sha256:c6c4084eca009ea8024e3671ca1a08ff1d54d4d292581b646cf4bfaa73687a3e
+          tag: a8f52287@sha256:d2b3f581fcfc579959cd1135a02bb163f5fd3c023e83ba4628dc413eb96b983c
           pullPolicy: IfNotPresent
         env:
           # download.py reads the API keys from $HOME/.config/ballchasing.key and ballchasing-2.key

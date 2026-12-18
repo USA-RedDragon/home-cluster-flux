@@ -43,8 +43,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: label
-              # Existing verified digest only keeps the suspended draft renderable; replace before enabling.
-              image: jacob.pub/reddragon/rl-label-pod:05e0853c@sha256:d1da1a5ca8ef55f34a0d76c2a8ca65b0f597ffd95bceed6923481a630c31b465
+              image: jacob.pub/reddragon/rl-label-pod:6bfd1253@sha256:8bfc9318dcc92549c0bd5b51037de350d979a9b8f9320b0a7a47a44032660e93
               imagePullPolicy: IfNotPresent
               command: ["python3", "-B", "/app/maintenance.py"]
               args: ["--set", "fine286v4", "--limit", "128", "--run-seconds", "1200", "--replay-seconds", "300"]
