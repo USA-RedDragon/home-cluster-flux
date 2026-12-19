@@ -471,7 +471,6 @@ configMaps:
             - claude-ja2000aag
             - claude-caam
             - claude-maam
-            - claude-jaaag
             - claude-aaam
             - claude-waam
             - claude-credits-keys
@@ -677,7 +676,7 @@ configMaps:
             #   talaria-hermes), and so does any chat whose window is larger than this model's (DeepInfra, ChatGPT);
             #   other chats use Haiku through the Claude pool
             main_model_when_larger: true
-            main_model_providers: [claude-pool, claude-jaam, claude-waam, claude-jamaag, claude-ja2000aag, claude-aaam, claude-caam, claude-maam, claude-jaaag, anthropic,
+            main_model_providers: [claude-pool, claude-jaam, claude-waam, claude-jamaag, claude-ja2000aag, claude-aaam, claude-caam, claude-maam, anthropic,
                                    claude-credits, claude-api-caam, claude-api-ja2000aag, claude-api-jaam, claude-api-jamaag]
         # Code work happens in each device's own Hermes; this one's shell is a sandbox in its pod
         # Sessions bound to a PC run commands there; every other session runs in the person's sandbox pod, never here
@@ -913,8 +912,6 @@ configMaps:
                     label: Claude (caam)
                   - id: maam
                     label: Claude (maam)
-                  - id: jaaag
-                    label: Claude (jaaag)
                   - id: aaam
                     label: Claude (aaam)
                   - id: waam
