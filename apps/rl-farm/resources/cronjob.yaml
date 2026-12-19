@@ -42,7 +42,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: label
-              image: jacob.pub/reddragon/rl-label-pod:8d6034a1@sha256:081ca0c31c5ef151514cefa47345781069eb7f8166b1fb3cbdb3b31bae92f56e
+              image: jacob.pub/reddragon/rl-label-pod:0d3a9e28@sha256:545465a34ae5f5eda6de7b92d632704c81fbdd9fdcb09824f726c21c0b65699c
               imagePullPolicy: IfNotPresent
               command: ["python3", "-B", "/app/maintenance.py"]
               args:
