@@ -3,7 +3,7 @@ container_runtime: containerd
 
 image:
   repository: jacob.pub/docker.io/crowdsecurity/crowdsec
-  tag: v1.8.1@sha256:0f2523fa61ef507f15d953045cface490cc880670c62f2755ced17524107f71a
+  tag: v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
   kubectl:
     repository: jacob.pub/docker.io/alpine/kubectl
     tag: 1.37.1@sha256:b57b3bd3cd9f4f02dd444281857126aa78efa4b7b7e6ec57579dd927bf146fc3
