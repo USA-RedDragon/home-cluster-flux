@@ -31,7 +31,7 @@ x-anchors:
 
 controllers:
   rtx2070:
-    replicas: 1
+    replicas: 0
     strategy: Recreate
     pod:
       runtimeClassName: nvidia
@@ -54,7 +54,7 @@ controllers:
             nvidia.com/gpu: 1
         securityContext: *ctrsec
   gtx1060:
-    replicas: 1
+    replicas: 0
     strategy: Recreate
     pod:
       runtimeClassName: nvidia
