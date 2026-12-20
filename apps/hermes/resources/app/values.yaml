@@ -571,37 +571,6 @@ configMaps:
                 picker: "Haiku for volume, Sonnet for normal work, Opus or Fable only for hard judgment or after a cheaper route failed"
                 note: "haiku for volume work, sonnet for normal work, opus or fable only for hard judgment or after a cheaper route failed"
                 description: "Prefer haiku for volume work, sonnet for normal work, and opus or fable only for hard judgment or after a cheaper route failed."
-              options:
-                - name: haiku
-                  title: Haiku 5.5
-                  description: "Claude Haiku 5.5. Fast and the cheapest Claude route. Volume work and many parallel tasks: searches, reading and summarizing files, data gathering, simple code changes and checks."
-                  provider: claude-pool
-                  via: the Claude account pool
-                  family: claude
-                  model: claude-haiku-5-5
-                - name: sonnet
-                  title: Sonnet 5.5
-                  description: "Claude Sonnet 5.5. Normal coding and analysis: multi-step changes, debugging with clear evidence, reviews, writing tests. The default choice for real work that is not trivial."
-                  provider: claude-pool
-                  via: the Claude account pool
-                  family: claude
-                  model: claude-sonnet-5-5
-                - name: opus
-                  title: Opus 5.5
-                  description: "Claude Opus 5.5. Hard judgment only: subtle bugs, design decisions, careful reviews of risky changes, or a task a cheaper route already failed. Uses the most of the accounts' limits."
-                  provider: claude-pool
-                  via: the Claude account pool
-                  family: claude
-                  model: claude-opus-5-5
-                  helper: true
-                - name: fable
-                  title: Fable 5.2
-                  description: "Claude Fable 5.2. Hard judgment only, like opus: a second strong model for the hardest problems, or when opus is stuck. Uses much of the accounts' limits."
-                  provider: claude-pool
-                  via: the Claude account pool
-                  family: claude
-                  model: claude-fable-5-2
-                  helper: true
         # Model profiles (talaria-agent agent/model_profiles.py): a chat takes the first profile whose match names its main
         #   provider id or model id. "Open models" fences its chats to the providers its own settings name, so no Claude
         #   provider sees them: helpers run on the local judge (DeepInfra answers 402 today, so no DeepInfra helper until it is funded), subagents on the kimi and flash routes,
