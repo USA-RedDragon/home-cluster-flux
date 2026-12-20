@@ -9,6 +9,8 @@ configMapGenerator:
     files:
       - values.yaml=values.yaml
   - name: grype-scan
+    options:
+      disableNameSuffixHash: true
     files:
       - scan.sh=scan.sh
       - matches.tmpl=matches.tmpl
