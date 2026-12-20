@@ -30,8 +30,8 @@ controllers:
       authentik-token:
         restartPolicy: Always
         image:
-          repository: jacob.pub/ghcr.io/falcondev-oss/github-actions-cache-server
-          tag: "9.10.0@sha256:efa60df9a15f05402220400072f2f43813d6171deb28a70d7935b0126a2301c9"
+          repository: jacob.pub/docker.io/library/node
+          tag: "26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33"
         command:
           - node
           - /exchange/exchange.mjs
@@ -64,7 +64,7 @@ controllers:
             memory: 1088Mi
         image:
           repository: jacob.pub/ghcr.io/falcondev-oss/github-actions-cache-server
-          tag: "9.10.0@sha256:efa60df9a15f05402220400072f2f43813d6171deb28a70d7935b0126a2301c9"
+          tag: "10.1.0@sha256:253dcbca38217f6948d1ec2493e8ad8a1744255a7770e54fc896a2aeb3bf4077"
         env:
           API_BASE_URL: http://actions-cache.actions-cache.svc.cluster.local:3000
           ENABLE_DIRECT_DOWNLOADS: "false"
