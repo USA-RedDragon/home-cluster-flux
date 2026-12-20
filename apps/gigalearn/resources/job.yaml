@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: gigalearn-pilot196
+  name: gigalearn-pilot196b
   namespace: gigalearn
 spec:
   suspend: false
@@ -43,7 +43,7 @@ spec:
         - name: train
           image: jacob.pub/reddragon/gigalearn-cuda:e34950e0@sha256:a79721445037525dace9e4ca57cbad2ef594ee92f960d33b90377904783b70fe
           imagePullPolicy: IfNotPresent
-          workingDir: /work/pilot196
+          workingDir: /work/pilot196b
           command: ["/bin/sh", "-ec"]
           args:
             - |
@@ -52,12 +52,12 @@ spec:
               test ! -e kit && test ! -e kit.sha256 && test ! -e transfer.done || exit 1
               echo 'Waiting for verified pilot data'
               timeout 3600 sh -ec 'until test -f transfer.done; do sleep 5; done'
-              echo 'e650cf28f5bf99e24f1769b9dd15c5fea16004e4839525a4fb23bededf4a10ae  kit.sha256' | sha256sum --check --strict
+              echo '7ecdbdcbb880965350e9edd6291d6ff85ef775a8e53ed1533c3bb891ea95d11b  kit.sha256' | sha256sum --check --strict
               sha256sum --check --strict --quiet kit.sha256
               exec /opt/gigalearn/bin/python3.12 ./kit/guard.py
           env:
-            - {name: HOME, value: /work/pilot196}
-            - {name: TMPDIR, value: /work/pilot196}
+            - {name: HOME, value: /work/pilot196b}
+            - {name: TMPDIR, value: /work/pilot196b}
             - {name: AIM_TELEMETRY_ENABLED, value: "0"}
             - {name: WANDB_MODE, value: disabled}
             - {name: CUDA_DISABLE_PTX_JIT, value: "1"}
@@ -80,8 +80,8 @@ spec:
               type: RuntimeDefault
           volumeMounts:
             - name: work
-              mountPath: /work/pilot196
-              subPath: pilot196
+              mountPath: /work/pilot196b
+              subPath: pilot196b
       volumes:
         - name: work
           persistentVolumeClaim:
