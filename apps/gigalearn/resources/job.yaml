@@ -4,7 +4,7 @@ metadata:
   name: gigalearn-pilot196
   namespace: gigalearn
 spec:
-  suspend: true
+  suspend: false
   completions: 1
   parallelism: 1
   backoffLimit: 0
