@@ -1,0 +1,88 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gigalearn-pilot196
+  namespace: gigalearn
+spec:
+  suspend: true
+  completions: 1
+  parallelism: 1
+  backoffLimit: 0
+  podReplacementPolicy: Failed
+  activeDeadlineSeconds: 604800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gigalearn-pilot196
+    spec:
+      restartPolicy: Never
+      priorityClassName: batch
+      runtimeClassName: nvidia
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/hostname: delta
+        nvidia.com/gpu.product: NVIDIA-GeForce-RTX-2070
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 120
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      imagePullSecrets:
+        - name: registry-zot
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: train
+          image: jacob.pub/reddragon/gigalearn-cuda:e34950e0@sha256:a79721445037525dace9e4ca57cbad2ef594ee92f960d33b90377904783b70fe
+          imagePullPolicy: IfNotPresent
+          workingDir: /work/pilot196
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              mkdir .reserved
+              test ! -e kit && test ! -e kit.sha256 && test ! -e transfer.done || exit 1
+              echo 'Waiting for verified pilot data'
+              timeout 3600 sh -ec 'until test -f transfer.done; do sleep 5; done'
+              echo 'e650cf28f5bf99e24f1769b9dd15c5fea16004e4839525a4fb23bededf4a10ae  kit.sha256' | sha256sum --check --strict
+              sha256sum --check --strict --quiet kit.sha256
+              exec /opt/gigalearn/bin/python3.12 ./kit/guard.py
+          env:
+            - {name: HOME, value: /work/pilot196}
+            - {name: TMPDIR, value: /work/pilot196}
+            - {name: AIM_TELEMETRY_ENABLED, value: "0"}
+            - {name: WANDB_MODE, value: disabled}
+            - {name: CUDA_DISABLE_PTX_JIT, value: "1"}
+            - {name: NVIDIA_DRIVER_CAPABILITIES, value: "compute,utility"}
+          resources:
+            requests:
+              cpu: "4"
+              memory: 6Gi
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "8"
+              memory: 12Gi
+              nvidia.com/gpu: 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: work
+              mountPath: /work/pilot196
+              subPath: pilot196
+      volumes:
+        - name: work
+          persistentVolumeClaim:
+            claimName: gigalearn-work
