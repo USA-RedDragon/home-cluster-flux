@@ -211,3 +211,23 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pushgateway-ingress
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: pushgateway
+      app.kubernetes.io/name: prometheus-pushgateway
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: grype
+            app.kubernetes.io/name: grype
+      toPorts:
+        - ports:
+            - port: "9091"
+              protocol: TCP

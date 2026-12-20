@@ -55,6 +55,7 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   <li><a href="#gitea">gitea</a></li>
   <li><a href="#golink">golink</a></li>
   <li><a href="#gpu-operator">gpu-operator</a></li>
+  <li><a href="#grype">grype</a></li>
   <li><a href="#hermes">hermes</a></li>
   <li><a href="#hermes-kittykat">hermes-kittykat</a></li>
   <li><a href="#hermes-kittykat-sandbox">hermes-kittykat-sandbox</a></li>
@@ -710,6 +711,22 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   <tr>
     <td><code>DaemonSet</code></td>
     <td><a href="infrastructure/gpu-operator/resources/power-limit/daemonset.yaml">gpu-power-limit</a></td>
+  </tr>
+</table>
+
+<h4>grype</h2>
+<table>
+  <tr>
+    <th>Namespace</th>
+    <th>Kind</th>
+    <th>Name</th>
+    <th>Supporting Services</th>
+  </tr>
+  <tr>
+    <td>grype</td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/grype/resources/app/helm.yaml">grype</a></td>
+    <td></td>
   </tr>
 </table>
 

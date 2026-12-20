@@ -14,3 +14,4 @@ resources:
   - node-disk-alerts.yaml
   - platform-alerts.yaml
   - thanos-prom.yaml
+  - vulnerability-alerts.yaml

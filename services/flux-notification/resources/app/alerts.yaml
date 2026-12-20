@@ -215,6 +215,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: gpu-operator}
     - {kind: Kustomization, name: '*', namespace: gpu-operator}
     - {kind: OCIRepository, name: '*', namespace: gpu-operator}
+    - {kind: GitRepository, name: '*', namespace: grype}
+    - {kind: HelmChart, name: '*', namespace: grype}
+    - {kind: HelmRelease, name: '*', namespace: grype}
+    - {kind: HelmRepository, name: '*', namespace: grype}
+    - {kind: Kustomization, name: '*', namespace: grype}
+    - {kind: OCIRepository, name: '*', namespace: grype}
     - {kind: GitRepository, name: '*', namespace: hermes}
     - {kind: HelmChart, name: '*', namespace: hermes}
     - {kind: HelmRelease, name: '*', namespace: hermes}

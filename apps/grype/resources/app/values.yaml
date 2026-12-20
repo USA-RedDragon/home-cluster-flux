@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+defaultPodOptions:
+  automountServiceAccountToken: false
+
+controllers:
+  grype:
+    type: cronjob
+    cronjob:
+      schedule: "15 3 * * *"
+      timeZone: America/Chicago
+      concurrencyPolicy: Forbid
+      successfulJobsHistory: 1
+      failedJobsHistory: 3
+      ttlSecondsAfterFinished: 86400
+      backoffLimit: 0
+      activeDeadlineSeconds: 14400
+    serviceAccount:
+      identifier: grype
+    pod:
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    initContainers:
+      list-images:
+        image:
+          repository: jacob.pub/docker.io/alpine/kubectl
+          tag: 1.37.2@sha256:5e2de75d37e811ba6eb92e06890b1b3263eae4f0a1c17b49269edec589b1352a
+        command:
+          - /bin/sh
+          - -c
+          - |
+            set -eu
+            kubectl get pods -A --field-selector=status.phase=Running \
+              -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.imageID}{"\n"}{end}{range .status.initContainerStatuses[*]}{.imageID}{"\n"}{end}{end}' \
+              > /work/images.txt
+            echo "$(sort -u /work/images.txt | grep -c '@sha256:') distinct running images"
+        env:
+          HOME: /tmp
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+    containers:
+      grype:
+        image:
+          repository: jacob.pub/ghcr.io/anchore/grype
+          tag: v0.124.0-debug@sha256:305513897637ed1fcd405162c87e3d584df1ed82e5670fc21819b14ae7f35401
+        command: ["/busybox/sh", "/scripts/scan.sh"]
+        env:
+          GRYPE_DB_CACHE_DIR: /work/db
+          GRYPE_CHECK_FOR_APP_UPDATE: "false"
+          TMPDIR: /work/tmp
+          HOME: /work/tmp
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 4Gi
+
+serviceAccount:
+  grype: {}
+
+rbac:
+  roles:
+    grype:
+      type: ClusterRole
+      rules:
+        - apiGroups: [""]
+          resources: ["pods"]
+          verbs: ["list"]
+  bindings:
+    grype:
+      type: ClusterRoleBinding
+      roleRef:
+        identifier: grype
+      subjects:
+        - identifier: grype
+
+persistence:
+  work:
+    type: emptyDir
+    sizeLimit: 30Gi
+    globalMounts:
+      - path: /work
+  scripts:
+    type: configMap
+    name: grype-scan
+    defaultMode: 0555
+    advancedMounts:
+      grype:
+        grype:
+          - path: /scripts
+            readOnly: true
