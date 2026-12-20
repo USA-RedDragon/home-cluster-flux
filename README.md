@@ -114,7 +114,6 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   <li><a href="#tandoor">tandoor</a></li>
   <li><a href="#terminal-pod-reaper">terminal-pod-reaper</a></li>
   <li><a href="#tfe">tfe</a></li>
-  <li><a href="#trackio">trackio</a></li>
   <li><a href="#trainmetrics">trainmetrics</a></li>
   <li><a href="#trunk-recorder">trunk-recorder</a></li>
   <li><a href="#ultrafeeder">ultrafeeder</a></li>
@@ -1850,22 +1849,6 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
     <td><code>HelmRelease</code></td>
     <td><a href="apps/tfe/resources/app/helm.yaml">tfe</a></td>
     <td><a href="apps/tfe/resources/app/postgres.yaml">postgresql</a>, <a href="apps/tfe/resources/redis/helm.yaml">redis</a></td>
-  </tr>
-</table>
-
-<h4>trackio</h2>
-<table>
-  <tr>
-    <th>Namespace</th>
-    <th>Kind</th>
-    <th>Name</th>
-    <th>Supporting Services</th>
-  </tr>
-  <tr>
-    <td>trackio</td>
-    <td><code>HelmRelease</code></td>
-    <td><a href="apps/trackio/resources/app/helm.yaml">trackio</a></td>
-    <td></td>
   </tr>
 </table>
 
