@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: gigalearn-pilot196b
+  name: gigalearn-pilot196b-pool206
   namespace: gigalearn
 spec:
   suspend: false
@@ -9,7 +9,7 @@ spec:
   parallelism: 1
   backoffLimit: 0
   podReplacementPolicy: Failed
-  activeDeadlineSeconds: 604800
+  activeDeadlineSeconds: 1209600
   template:
     metadata:
       labels:
@@ -48,13 +48,16 @@ spec:
           args:
             - |
               umask 077
-              mkdir .reserved
-              test ! -e kit && test ! -e kit.sha256 && test ! -e transfer.done || exit 1
-              echo 'Waiting for verified pilot data'
-              timeout 3600 sh -ec 'until test -f transfer.done; do sleep 5; done'
+              test -d restart.done
+              mkdir .reserved-pool206
               echo '7ecdbdcbb880965350e9edd6291d6ff85ef775a8e53ed1533c3bb891ea95d11b  kit.sha256' | sha256sum --check --strict
               sha256sum --check --strict --quiet kit.sha256
-              exec /opt/gigalearn/bin/python3.12 ./kit/guard.py
+              echo '7db687a4815a80a3bfb75ed66a003bf50fb744b2a92613e399f870e3c58ebbbe  restart.sha256' | sha256sum --check --strict
+              sha256sum --check --strict --quiet restart.sha256
+              for bot in necto chadgpt nexto; do
+                ln -sT "$PWD/kit/assets/external/$bot" "restart/external/$bot"
+              done
+              exec /opt/gigalearn/bin/python3.12 ./restart/guard.py
           env:
             - {name: HOME, value: /work/pilot196b}
             - {name: TMPDIR, value: /work/pilot196b}
