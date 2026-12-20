@@ -514,14 +514,6 @@ configMaps:
             key_env: ANTHROPIC_API_KEY_JAMAAG
             api_mode: anthropic_messages
             context_length: 1000000
-          # Open-weight models on DeepInfra, pay per token (hermes-deepinfra)
-          deepinfra:
-            name: DeepInfra
-            base_url: https://api.deepinfra.com/v1/openai
-            key_env: DEEPINFRA_API_KEY
-            api_mode: chat_completions
-            discover_models: false
-            models: [moonshotai/Kimi-K3.1-Pro, moonshotai/Kimi-K3, deepseek-ai/DeepSeek-V4.1-Flash-1017]
           # The local judge model (ollama-priority-proxy), no key: a main model for chats that must stay off every Claude
           #   provider, and what the Open models profile runs its helpers on while DeepInfra is unfunded
           local-judge:
@@ -587,23 +579,6 @@ configMaps:
                   via: the Claude account pool
                   family: claude
                   model: claude-haiku-5-5
-                - name: flash
-                  title: DeepSeek V4.1 Flash
-                  description: "DeepSeek V4.1 Flash on DeepInfra, pay per token and very cheap. Volume work when the Claude accounts are low: searches, reading and summarizing files, data gathering, simple code changes. Weaker than Sonnet on hard agentic work."
-                  provider: deepinfra
-                  via: DeepInfra, pay per token
-                  model: deepseek-ai/DeepSeek-V4.1-Flash-1017
-                  # Pinned use only: Auto never picks a pay-per-token route
-                  auto: false
-                # Kimi K3, not K3.1 Pro: DeepInfra answers K3.1 Pro with 429 engine_overloaded since it launched (Nov 11)
-                - name: kimi
-                  title: Kimi K3
-                  description: "Kimi K3 on DeepInfra, pay per token. Strong open model for real coding and analysis, close to Sonnet; uses no Claude account limits. Slower to start because it always thinks first."
-                  provider: deepinfra
-                  via: DeepInfra, pay per token
-                  model: moonshotai/Kimi-K3
-                  # Pinned use only: Auto never picks a pay-per-token route
-                  auto: false
                 - name: sonnet
                   title: Sonnet 5.5
                   description: "Claude Sonnet 5.5. Normal coding and analysis: multi-step changes, debugging with clear evidence, reviews, writing tests. The default choice for real work that is not trivial."
@@ -633,21 +608,6 @@ configMaps:
         #   the standing-rule extractor on flash, compaction on the chat's own model; nothing falls back to another provider
         #   on error. Default (last) is every other chat: the instance settings below, unchanged
         model_profiles:
-          - name: Open models
-            match:
-              providers: [deepinfra, custom, local-judge]
-              models: [qwen3.6-35b-a3b-iq4xs]
-            settings:
-              fence: true
-              auxiliary:
-                title_generation: &profileJudge
-                  provider: custom
-                  base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
-                  model: qwen3.6-35b-a3b-iq4xs
-                goal_judge: *profileJudge
-                approval: *profileJudge
-              rule_extractor_routes: [flash]
-              subagent_routes: [kimi, flash]
           - name: Default
             match:
               providers: ["*"]
