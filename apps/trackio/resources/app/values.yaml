@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+
+controllers:
+  trackio:
+    replicas: 1
+    strategy: Recreate
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      server:
+        image:
+          repository: jacob.pub/trackio
+          tag: 0.47.0@sha256:3e0d0016b90da75db9f37274b58282b730fe030155d71a83bfd26d6405b4754f
+          pullPolicy: IfNotPresent
+        env:
+          HOME: /tmp
+          TRACKIO_DIR: /trackio
+          TRACKIO_WRITE_TOKEN:
+            valueFrom:
+              secretKeyRef:
+                name: trackio
+                key: TRACKIO_WRITE_TOKEN
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 4Gi
+        probes:
+          readiness: &probe
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 7860
+              periodSeconds: 15
+              timeoutSeconds: 10
+              failureThreshold: 6
+          startup: *probe
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 7860
+              periodSeconds: 60
+              timeoutSeconds: 30
+              failureThreshold: 6
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: ["ALL"]
+
+service:
+  trackio:
+    controller: trackio
+    ports:
+      http:
+        port: 7860
+
+ingress:
+  tailscale:
+    enabled: true
+    className: tailscale
+    hosts:
+      - host: trackio
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: trackio
+              port: http
+    tls:
+      - hosts:
+          - trackio
+
+# Training hosts only need the write API. Keep the dashboard on the tailnet.
+route:
+  tracking:
+    enabled: true
+    kind: HTTPRoute
+    parentRefs:
+      - name: internal
+        namespace: envoy-gateway-system
+        sectionName: https
+    hostnames:
+      - trackio.mcswain.dev
+    rules:
+      - backendRefs:
+          - name: trackio
+            port: 7860
+        matches:
+          - path:
+              type: Exact
+              value: /api/bulk_log
+            method: POST
+        timeouts:
+          request: 24h
+          backendRequest: 23h
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    retain: true
+    storageClass: longhorn-nvme
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    globalMounts:
+      - path: /trackio
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
