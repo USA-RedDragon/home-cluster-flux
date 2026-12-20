@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+
+controllers:
+  optuna:
+    replicas: 1
+    strategy: Recreate
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    # The dashboard skips table creation. Invoke the packaged Optuna CLI entry point
+    # (the image omits the optuna executable) to initialize an empty database.
+    initContainers:
+      schema:
+        image: &image
+          repository: jacob.pub/ghcr.io/optuna/optuna-dashboard
+          tag: v0.21.0@sha256:b64bd33154185814d76aaab52ac175f2d409af79ba5b476a6df1af3b97a3b254
+          pullPolicy: IfNotPresent
+        command: ["python", "-c", "from optuna.cli import main; raise SystemExit(main())"]
+        args:
+          - studies
+          - --quiet
+          - --storage
+          - &storage postgresql+psycopg2://optuna@postgresql-rw.trainmetrics.svc.cluster.local:5432/optuna
+        env: &env
+          HOME: /tmp
+          PYTHONDONTWRITEBYTECODE: "1"
+          PGSSLMODE: require
+          PGPASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: optuna-owner
+                key: password
+        resources: &resources
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+        securityContext: &securityContext
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: ["ALL"]
+    containers:
+      dashboard:
+        image: *image
+        args:
+          - *storage
+        env: *env
+        resources: *resources
+        securityContext: *securityContext
+        probes:
+          liveness: &probe
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /
+                port: 8080
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/studies
+                port: 8080
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 3
+          startup: *probe
+
+service:
+  optuna:
+    controller: optuna
+    ports:
+      http:
+        port: 8080
+
+ingress:
+  tailscale:
+    enabled: true
+    className: tailscale
+    hosts:
+      - host: optuna
+        paths:
+        - path: /
+          pathType: Prefix
+          service:
+              identifier: optuna
+              port: http
+    tls:
+      - hosts:
+          - optuna
+
+persistence:
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp

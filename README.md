@@ -85,6 +85,7 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   <li><a href="#node-feature-discovery">node-feature-discovery</a></li>
   <li><a href="#ollama-priority-proxy">ollama-priority-proxy</a></li>
   <li><a href="#openspeedtest">openspeedtest</a></li>
+  <li><a href="#optuna">optuna</a></li>
   <li><a href="#paperless-ngx">paperless-ngx</a></li>
   <li><a href="#path-of-titans">path-of-titans</a></li>
   <li><a href="#piaware">piaware</a></li>
@@ -1340,6 +1341,22 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
     <td>openspeedtest</td>
     <td><code>HelmRelease</code></td>
     <td><a href="apps/openspeedtest/resources/app/helm.yaml">openspeedtest</a></td>
+    <td></td>
+  </tr>
+</table>
+
+<h4>optuna</h2>
+<table>
+  <tr>
+    <th>Namespace</th>
+    <th>Kind</th>
+    <th>Name</th>
+    <th>Supporting Services</th>
+  </tr>
+  <tr>
+    <td>optuna</td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/optuna/resources/app/helm.yaml">optuna</a></td>
     <td></td>
   </tr>
 </table>

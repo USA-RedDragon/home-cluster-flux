@@ -407,6 +407,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: openspeedtest}
     - {kind: Kustomization, name: '*', namespace: openspeedtest}
     - {kind: OCIRepository, name: '*', namespace: openspeedtest}
+    - {kind: GitRepository, name: '*', namespace: optuna}
+    - {kind: HelmChart, name: '*', namespace: optuna}
+    - {kind: HelmRelease, name: '*', namespace: optuna}
+    - {kind: HelmRepository, name: '*', namespace: optuna}
+    - {kind: Kustomization, name: '*', namespace: optuna}
+    - {kind: OCIRepository, name: '*', namespace: optuna}
     - {kind: GitRepository, name: '*', namespace: paperless-ngx}
     - {kind: HelmChart, name: '*', namespace: paperless-ngx}
     - {kind: HelmRelease, name: '*', namespace: paperless-ngx}

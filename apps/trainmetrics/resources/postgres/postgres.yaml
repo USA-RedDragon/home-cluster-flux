@@ -27,6 +27,12 @@ spec:
         connectionLimit: 12
         passwordSecret:
           name: trainmetrics-reader
+      - name: optuna
+        ensure: present
+        login: true
+        connectionLimit: 24
+        passwordSecret:
+          name: optuna-owner
   postgresql:
     pg_hba:
       - hostssl trainmetrics trainmetrics_reader all scram-sha-256

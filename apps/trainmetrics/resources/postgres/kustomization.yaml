@@ -4,6 +4,7 @@ namespace: trainmetrics
 resources:
   - networkpolicy.yaml
   - postgres.yaml
+  - optuna.yaml
 configMapGenerator:
   - name: trainmetrics-schema
     files:

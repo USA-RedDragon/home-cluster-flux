@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: optuna
+spec:
+  name: optuna
+  owner: optuna
+  cluster:
+    name: postgresql
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: optuna-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: postgresql
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: optuna
+            app.kubernetes.io/controller: optuna
+            app.kubernetes.io/instance: optuna
+            app.kubernetes.io/name: optuna
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
