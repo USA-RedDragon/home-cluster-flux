@@ -7,7 +7,7 @@ resources:
 configMapGenerator:
   - name: training-alerts
     files:
-      - values.yaml=training.yaml
+      - values.yaml=training-values.yaml
   - name: chart-values
     files:
       - values.yaml=values.yaml
