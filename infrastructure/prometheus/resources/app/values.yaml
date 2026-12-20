@@ -985,6 +985,11 @@ grafana:
         memory: 768Mi
 
   envFromSecret: grafana-oauth
+  envValueFrom:
+    TRAINMETRICS_PASSWORD:
+      secretKeyRef:
+        name: trainmetrics-reader
+        key: password
 
   dashboardProviders:
     dashboardproviders.yaml:
@@ -1223,6 +1228,23 @@ grafana:
     uid: loki
     url: http://loki:3100
     access: proxy
+  - name: Trainmetrics
+    type: grafana-postgresql-datasource
+    uid: trainmetrics
+    access: proxy
+    url: postgresql-rw.trainmetrics.svc.cluster.local:5432
+    user: trainmetrics_reader
+    editable: false
+    jsonData:
+      database: trainmetrics
+      sslmode: require
+      postgresVersion: 1700
+      maxOpenConns: 10
+      maxIdleConns: 2
+      maxIdleConnsAuto: false
+      connMaxLifetime: 600
+    secureJsonData:
+      password: $TRAINMETRICS_PASSWORD
   # - name: prometheus-sample
   #   access: proxy
   #   basicAuth: true

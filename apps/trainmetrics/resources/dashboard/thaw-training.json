@@ -1,0 +1,1235 @@
+{
+  "title": "Thaw training",
+  "uid": "thaw-training",
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "training"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "name": "lane",
+        "label": "Lane",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "trainmetrics"
+        },
+        "query": "SELECT DISTINCT lane FROM runs ORDER BY lane",
+        "definition": "SELECT DISTINCT lane FROM runs ORDER BY lane",
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "text": [
+            "f10-team"
+          ],
+          "value": [
+            "f10-team"
+          ]
+        }
+      },
+      {
+        "name": "runs",
+        "label": "Runs",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "trainmetrics"
+        },
+        "query": "SELECT name || ' #' || id AS __text, id::text AS __value FROM runs WHERE lane IN (${lane:sqlstring}) ORDER BY started DESC NULLS LAST, id DESC",
+        "definition": "SELECT name || ' #' || id AS __text, id::text AS __value FROM runs WHERE lane IN (${lane:sqlstring}) ORDER BY started DESC NULLS LAST, id DESC",
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "metric",
+        "label": "Metric",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "trainmetrics"
+        },
+        "query": "SELECT name FROM metrics ORDER BY name",
+        "definition": "SELECT name FROM metrics ORDER BY name",
+        "refresh": 1,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "text": "Average Step Reward",
+          "value": "Average Step Reward"
+        }
+      },
+      {
+        "name": "hosts",
+        "label": "Hosts",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "trainmetrics"
+        },
+        "query": "SELECT DISTINCT COALESCE(NULLIF(r.host,''),'unassigned') FROM runs r WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})",
+        "definition": "SELECT DISTINCT COALESCE(NULLIF(r.host,''),'unassigned') FROM runs r WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})",
+        "refresh": 1,
+        "sort": 0,
+        "multi": true,
+        "includeAll": true,
+        "hide": 2,
+        "options": [],
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "id": 1,
+      "title": "Training  /  total timesteps or native BC step",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "trend",
+      "title": "League/Win Rate",
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'League/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ #[0-9]+$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "External/league-nexto/Win Rate",
+      "id": 3,
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-nexto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ #[0-9]+$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "External/league-necto/Win Rate",
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-necto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ #[0-9]+$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "Policy Entropy",
+      "id": 5,
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Policy Entropy')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "Entropy Coef",
+      "id": 6,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Entropy Coef')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "Overall Steps/Second",
+      "id": 7,
+      "gridPos": {
+        "x": 6,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Overall Steps/Second')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "BC/Held-out/Accuracy",
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'BC/Held-out/Accuracy')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ #[0-9]+$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "trend",
+      "title": "$metric",
+      "id": 9,
+      "gridPos": {
+        "x": 18,
+        "y": 9,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = ${metric:sqlstring})\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": true,
+            "fillOpacity": 4
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step\\Run"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Step\\Run",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Run",
+            "rowField": "Step",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "id": 10,
+      "title": "Evaluation and lineage",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Evaluations",
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT r.name AS \"Run\", e.step, e.opponent, e.mode, e.score, e.lo, e.hi, e.games, e.details->>'ci' AS interval_method\nFROM evals e JOIN runs r ON r.id = e.run_id WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring}) ORDER BY e.step DESC, r.name, e.opponent, e.mode LIMIT 2000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Run"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 235
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "step"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 135
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "opponent"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 255
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mode"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 280
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "games"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "score"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lo"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hi"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "description": "Latest 2,000 records by training step, not date. Screen score counts each draw as a half. Confidence interval and games appear only when available."
+    },
+    {
+      "type": "table",
+      "title": "Runs  /  select a run for Loki logs",
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 10,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT r.name AS \"Run\", r.id AS \"ID\", r.host, r.lane, r.started FROM runs r WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring}) ORDER BY r.started DESC NULLS LAST"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Run"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open training log in Loki",
+                    "url": "/explore?schemaVersion=1&panes=%7B%22train%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bjob%3D%5C%22train%5C%22%2Crun_id%3D%5C%22${__data.fields.ID}%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "description": "Uses the dashboard time range. Requires a training log shipper with job=train and run_id matching ID."
+    },
+    {
+      "type": "table",
+      "title": "Artifacts  /  object references",
+      "id": 13,
+      "gridPos": {
+        "x": 10,
+        "y": 27,
+        "w": 14,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT r.name AS \"Run\", a.step, a.kind, a.uri, a.bytes, a.created, a.sha256 FROM artifacts a JOIN runs r ON r.id = a.run_id WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring}) ORDER BY a.created DESC LIMIT 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "row",
+      "id": 14,
+      "title": "Host telemetry  /  wall clock, not training step",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU utilization",
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Selected run hosts or training pods, shared wall clock. No result for unmonitored hosts. Not process attribution.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_UTIL{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_UTIL{exported_pod=~`${hosts:regex}`})",
+          "legendFormat": "{{hostname}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU temperature",
+      "id": 16,
+      "gridPos": {
+        "x": 8,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Selected run hosts or training pods, shared wall clock. No result for unmonitored hosts. Not process attribution.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_TEMP{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_TEMP{exported_pod=~`${hosts:regex}`})",
+          "legendFormat": "{{hostname}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU utilization",
+      "id": 17,
+      "gridPos": {
+        "x": 16,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Selected run hosts or training pods, shared wall clock. No result for unmonitored hosts. Not process attribution.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * on(instance) group_left(nodename) max by(instance,nodename) (node_uname_info{nodename=~`${hosts:regex}`} or (node_uname_info and on(nodename) label_replace(kube_pod_info{pod=~`${hosts:regex}`},\"nodename\",\"$1\",\"node\",\"(.+)\")))",
+          "legendFormat": "{{nodename}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

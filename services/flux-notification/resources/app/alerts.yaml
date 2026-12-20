@@ -581,6 +581,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: trackio}
     - {kind: Kustomization, name: '*', namespace: trackio}
     - {kind: OCIRepository, name: '*', namespace: trackio}
+    - {kind: GitRepository, name: '*', namespace: trainmetrics}
+    - {kind: HelmChart, name: '*', namespace: trainmetrics}
+    - {kind: HelmRelease, name: '*', namespace: trainmetrics}
+    - {kind: HelmRepository, name: '*', namespace: trainmetrics}
+    - {kind: Kustomization, name: '*', namespace: trainmetrics}
+    - {kind: OCIRepository, name: '*', namespace: trainmetrics}
     - {kind: GitRepository, name: '*', namespace: trunk-recorder}
     - {kind: HelmChart, name: '*', namespace: trunk-recorder}
     - {kind: HelmRelease, name: '*', namespace: trunk-recorder}
