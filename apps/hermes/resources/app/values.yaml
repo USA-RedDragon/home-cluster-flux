@@ -288,6 +288,10 @@ controllers:
           - secretRef:
               name: hermes-deepinfra
               optional: true
+          # OPENROUTER_API_KEY for the OpenRouter provider set up in hub Settings; optional like the others
+          - secretRef:
+              name: hermes-openrouter
+              optional: true
         # The gateway keeps records and routes requests, but it still uses about 1 CPU with many subagents
         #   streaming; at 100m on a full node it was starved (slow session.list, failed health checks). Back to
         #   100m once its CPU use is down
