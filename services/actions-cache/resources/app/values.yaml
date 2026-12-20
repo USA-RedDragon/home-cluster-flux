@@ -74,7 +74,7 @@ controllers:
           STORAGE_S3_BUCKET: ci-cache
           AWS_REGION: us-east-1
           AWS_ENDPOINT_URL: http://minio.minio.svc.cluster.local:9000
-          AWS_ENDPOINT_URL_STS: http://minio.minio.svc.cluster.local:9000
+          AWS_ENDPOINT_URL_STS: https://s3.mcswain.dev
           AWS_ROLE_ARN: arn:minio:iam:us-east-1::role/39yQm0d7LORzWi8XjgOwQ92AVyM
           AWS_ROLE_SESSION_NAME: actions-cache
           AWS_WEB_IDENTITY_TOKEN_FILE: /var/run/secrets/minio-exchanged/token
