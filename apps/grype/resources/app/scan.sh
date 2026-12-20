@@ -7,7 +7,8 @@ set -u
 out=/work/metrics.prom
 push=http://pushgateway-prometheus-pushgateway.monitoring.svc.cluster.local:9091/metrics/job/grype
 
-/grype db update -q || exit 1
+mkdir -p /work/tmp /work/db
+/grype db update || exit 1
 db_built=$(/grype db status -o json | sed -n 's/.*"built": *"\([^"]*\)".*/\1/p')
 
 : > "$out"
