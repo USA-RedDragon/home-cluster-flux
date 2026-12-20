@@ -4,6 +4,7 @@ namespace: monitoring
 resources:
   - helm.yaml
   - svc.yaml
+  - training.yaml
 configMapGenerator:
   - name: alloy-gateway-chart-values
     files:

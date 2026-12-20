@@ -24,6 +24,8 @@ spec:
   valuesFrom:
     - kind: ConfigMap
       name: chart-values
+    - kind: ConfigMap
+      name: training-alerts
   install:
     crds: CreateReplace
     remediation:

@@ -26,6 +26,10 @@ alloy:
   # Nothing else in this config is experimental.
   stabilityLevel: experimental
   extraPorts:
+    - name: thaw-metrics
+      port: 3501
+      targetPort: 3501
+      protocol: TCP
     - name: push
       port: 3500
       targetPort: 3500
@@ -74,6 +78,43 @@ alloy:
           values = { job = "kubernetes-events" }
         }
         forward_to = [loki.write.default.receiver]
+      }
+
+      // Keep host writes out of arbitrary jobs and the cluster node series.
+      prometheus.receive_http "training" {
+        http {
+          listen_address = "0.0.0.0"
+          listen_port    = 3501
+        }
+        forward_to = [prometheus.relabel.training.receiver]
+      }
+
+      prometheus.relabel "training" {
+        rule {
+          source_labels = ["job", "host"]
+          regex         = "thaw-host;[A-Za-z0-9_.-]{1,64}"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__name__"]
+          regex         = "node_cpu_seconds_total|node_memory_Mem(Available|Total)_bytes|thaw_(sample_timestamp_seconds|spare_available_bytes|unit_active|gpu_(temperature_celsius|limit_celsius|utilization_percent|memory_(used|total)_bytes|query_failed))"
+          action        = "keep"
+        }
+        rule {
+          regex  = "__name__|job|host|gpu|sensor|mode|cpu|run_id"
+          action = "labelkeep"
+        }
+        rule {
+          source_labels = ["host"]
+          target_label  = "instance"
+        }
+        forward_to = [prometheus.remote_write.training.receiver]
+      }
+
+      prometheus.remote_write "training" {
+        endpoint {
+          url = "http://prometheus-stack-kube-prom-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
+        }
       }
 
       loki.source.api "push" {

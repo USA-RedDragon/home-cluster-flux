@@ -79,6 +79,38 @@ alloy:
           separator     = "/"
           target_label  = "job"
         }
+        // Only registered trainer containers get the numeric Grafana log link.
+        // Their launcher must put the same run ID and name on the pod template.
+        rule {
+          source_labels = ["namespace", "container", "__meta_kubernetes_pod_annotation_thaw_training_run_id", "__meta_kubernetes_pod_annotation_thaw_training_run_name"]
+          regex         = "gigalearn;train;([1-9][0-9]*);([^;]+)"
+          replacement   = "$1"
+          target_label  = "run_id"
+        }
+        rule {
+          source_labels = ["namespace", "container", "__meta_kubernetes_pod_annotation_thaw_training_run_id", "__meta_kubernetes_pod_annotation_thaw_training_run_name"]
+          regex         = "gigalearn;train;([1-9][0-9]*);([^;]+)"
+          replacement   = "$2"
+          target_label  = "run"
+        }
+        rule {
+          source_labels = ["namespace", "container", "__meta_kubernetes_pod_annotation_thaw_training_run_id", "__meta_kubernetes_pod_annotation_thaw_training_run_name", "pod"]
+          regex         = "gigalearn;train;([1-9][0-9]*);([^;]+);(.*)"
+          replacement   = "$3"
+          target_label  = "host"
+        }
+        rule {
+          source_labels = ["namespace", "container", "__meta_kubernetes_pod_annotation_thaw_training_run_id", "__meta_kubernetes_pod_annotation_thaw_training_run_name", "container"]
+          regex         = "gigalearn;train;([1-9][0-9]*);([^;]+);(.*)"
+          replacement   = "$3"
+          target_label  = "unit"
+        }
+        rule {
+          source_labels = ["namespace", "container", "__meta_kubernetes_pod_annotation_thaw_training_run_id", "__meta_kubernetes_pod_annotation_thaw_training_run_name"]
+          regex         = "gigalearn;train;([1-9][0-9]*);([^;]+)"
+          replacement   = "train"
+          target_label  = "job"
+        }
         // Loki's chart dashboards select its logs by app_instance="loki".
         rule {
           source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_label_app_kubernetes_io_instance"]
@@ -105,6 +137,12 @@ alloy:
 
       loki.process "pod_logs" {
         stage.cri {}
+        stage.match {
+          selector = `{namespace="gigalearn",container="train"}`
+          stage.drop {
+            expression = `(?i)(authorization|bearer\s|token|passw(or)?d|secret|api[_-]?key|access[_-]?key|credential|://[^/\s]+@|x-amz-|private key)`
+          }
+        }
 
         // CNPG retention deletes each hourly Backup as it turns 28 days old,
         // and the operator then logs the vanished object as a Reconciler error:

@@ -2,7 +2,7 @@
   "title": "Thaw training",
   "uid": "thaw-training",
   "schemaVersion": 40,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "tags": [
     "training"
@@ -1151,6 +1151,16 @@
           "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_UTIL{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_UTIL{exported_pod=~`${hosts:regex}`})",
           "legendFormat": "{{hostname}} GPU {{gpu}}",
           "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "thaw_gpu_utilization_percent{job=\"thaw-host\",host=~`${hosts:regex}`}",
+          "legendFormat": "{{host}} GPU {{gpu}}",
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -1185,6 +1195,16 @@
           },
           "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_TEMP{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_TEMP{exported_pod=~`${hosts:regex}`})",
           "legendFormat": "{{hostname}} GPU {{gpu}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "thaw_gpu_temperature_celsius{job=\"thaw-host\",host=~`${hosts:regex}`}",
+          "legendFormat": "{{host}} GPU {{gpu}} {{sensor}}",
           "range": true
         }
       ],
@@ -1221,11 +1241,111 @@
           "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * on(instance) group_left(nodename) max by(instance,nodename) (node_uname_info{nodename=~`${hosts:regex}`} or (node_uname_info and on(nodename) label_replace(kube_pod_info{pod=~`${hosts:regex}`},\"nodename\",\"$1\",\"node\",\"(.+)\")))",
           "legendFormat": "{{nodename}}",
           "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - avg by (host) (rate(node_cpu_seconds_total{job=\"thaw-host\",host=~`${hosts:regex}`,mode=\"idle\"}[5m])))",
+          "legendFormat": "{{host}}",
+          "range": true
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU memory used",
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Selected run hosts or training pods, shared wall clock. No result for unmonitored hosts. Not process attribution.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_FB_USED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED{exported_pod=~`${hosts:regex}`}) * 1048576",
+          "legendFormat": "{{hostname}} GPU {{gpu}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "thaw_gpu_memory_used_bytes{job=\"thaw-host\",host=~`${hosts:regex}`}",
+          "legendFormat": "{{host}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU memory total",
+      "id": 19,
+      "gridPos": {
+        "x": 12,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Selected run hosts or training pods, shared wall clock. No result for unmonitored hosts. Not process attribution.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_FB_USED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED{exported_pod=~`${hosts:regex}`}) * 1048576 + max by (hostname, gpu) (DCGM_FI_DEV_FB_FREE{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_FREE{exported_pod=~`${hosts:regex}`}) * 1048576",
+          "legendFormat": "{{hostname}} GPU {{gpu}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "thaw_gpu_memory_total_bytes{job=\"thaw-host\",host=~`${hosts:regex}`}",
+          "legendFormat": "{{host}} GPU {{gpu}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
         },
         "overrides": []
       },

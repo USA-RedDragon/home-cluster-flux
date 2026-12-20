@@ -5,6 +5,9 @@ resources:
   - helm.yaml
   - backup.yaml
 configMapGenerator:
+  - name: training-alerts
+    files:
+      - values.yaml=training.yaml
   - name: chart-values
     files:
       - values.yaml=values.yaml

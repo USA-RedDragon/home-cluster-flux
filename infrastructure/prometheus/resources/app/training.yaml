@@ -1,0 +1,334 @@
+grafana:
+  alerting:
+    training.yaml:
+      apiVersion: 1
+      contactPoints:
+      - orgId: 1
+        name: Thaw to Alertmanager
+        receivers:
+        - uid: thaw-alertmanager
+          type: prometheus-alertmanager
+          settings:
+            url: http://prometheus-stack-kube-prom-alertmanager.monitoring.svc.cluster.local:9093
+          disableResolveMessage: false
+      groups:
+      - orgId: 1
+        name: Thaw
+        folder: Training health
+        interval: 1m
+        rules:
+        - uid: thaw-stale
+          title: Thaw training points stalled
+          condition: C
+          data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: A
+              datasource:
+                uid: prometheus
+                type: prometheus
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |-
+                max by (run_id) (
+                  (thaw_unit_active{job="thaw-host"} == 1)
+                  and on (host) (time() - thaw_sample_timestamp_seconds{job="thaw-host"} < 60)
+                  or label_replace(
+                    (kube_pod_container_status_running{namespace="gigalearn",container="train"} == 1)
+                    * on(namespace,pod,uid) group_left(annotation_thaw_training_run_id)
+                      max by (namespace,pod,uid,annotation_thaw_training_run_id) (
+                        kube_pod_annotations{namespace="gigalearn",annotation_thaw_training_run_id=~"[1-9][0-9]*"}
+                      ), "run_id", "$1", "annotation_thaw_training_run_id", "(.+)"
+                  )
+                )
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: trainmetrics
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: B
+              datasource:
+                uid: trainmetrics
+                type: grafana-postgresql-datasource
+              intervalMs: 15000
+              maxDataPoints: 43200
+              rawSql: |-
+                SELECT id::text AS run_id,
+                       extract(epoch FROM now() - coalesce((to_jsonb(r)->>'last_point_at')::timestamptz, started))::double precision AS age
+                FROM runs r
+                WHERE started IS NOT NULL OR to_jsonb(r)->>'last_point_at' IS NOT NULL
+              rawQuery: true
+              editorMode: code
+              format: table
+          - refId: C
+            datasourceUid: __expr__
+            relativeTimeRange:
+              from: 0
+              to: 0
+            model:
+              refId: C
+              datasource:
+                uid: __expr__
+                type: __expr__
+              intervalMs: 15000
+              maxDataPoints: 43200
+              type: math
+              expression: ($A == 1) && ($B > 900)
+          noDataState: OK
+          execErrState: Error
+          for: 0s
+          annotations:
+            summary: Active training run has not recorded a new point in 15 minutes.
+          labels:
+            namespace: trainmetrics
+            severity: warning
+          notification_settings:
+            receiver: Thaw to Alertmanager
+        - uid: thaw-nonfinite
+          title: Thaw nonfinite values
+          condition: C
+          data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: A
+              datasource:
+                uid: prometheus
+                type: prometheus
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |-
+                max by (run_id) (
+                  (thaw_unit_active{job="thaw-host"} == 1)
+                  and on (host) (time() - thaw_sample_timestamp_seconds{job="thaw-host"} < 60)
+                  or label_replace(
+                    (kube_pod_container_status_running{namespace="gigalearn",container="train"} == 1)
+                    * on(namespace,pod,uid) group_left(annotation_thaw_training_run_id)
+                      max by (namespace,pod,uid,annotation_thaw_training_run_id) (
+                        kube_pod_annotations{namespace="gigalearn",annotation_thaw_training_run_id=~"[1-9][0-9]*"}
+                      ), "run_id", "$1", "annotation_thaw_training_run_id", "(.+)"
+                  )
+                )
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: trainmetrics
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: B
+              datasource:
+                uid: trainmetrics
+                type: grafana-postgresql-datasource
+              intervalMs: 15000
+              maxDataPoints: 43200
+              rawSql: |-
+                SELECT r.id::text AS run_id, p.value AS bad
+                FROM runs r
+                JOIN metrics m ON m.name = 'Health/Nonfinite Values'
+                CROSS JOIN LATERAL (
+                  SELECT value FROM points
+                  WHERE metric_id = m.id AND run_id = r.id
+                  ORDER BY step DESC LIMIT 1
+                ) p
+              rawQuery: true
+              editorMode: code
+              format: table
+          - refId: C
+            datasourceUid: __expr__
+            relativeTimeRange:
+              from: 0
+              to: 0
+            model:
+              refId: C
+              datasource:
+                uid: __expr__
+                type: __expr__
+              intervalMs: 15000
+              maxDataPoints: 43200
+              type: math
+              expression: ($A == 1) && ($B > 0)
+          noDataState: OK
+          execErrState: Error
+          for: 0s
+          annotations:
+            summary: Training reported NaN or infinity. Check the run log.
+          labels:
+            namespace: trainmetrics
+            severity: warning
+          notification_settings:
+            receiver: Thaw to Alertmanager
+        - uid: thaw-temperature
+          title: Thaw GPU temperature above limit
+          condition: C
+          data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: A
+              datasource:
+                uid: prometheus
+                type: prometheus
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |-
+                (thaw_gpu_temperature_celsius{job="thaw-host"} - thaw_gpu_limit_celsius{job="thaw-host"})
+                and on (host) (time() - thaw_sample_timestamp_seconds{job="thaw-host"} < 60)
+                or (max by (hostname,gpu) (DCGM_FI_DEV_MEMORY_TEMP{exported_namespace="gigalearn"} < 200) - 102)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: C
+            datasourceUid: __expr__
+            relativeTimeRange:
+              from: 0
+              to: 0
+            model:
+              refId: C
+              datasource:
+                uid: __expr__
+                type: __expr__
+              intervalMs: 15000
+              maxDataPoints: 43200
+              type: math
+              expression: $A > 0
+          noDataState: OK
+          execErrState: Error
+          for: 0s
+          annotations:
+            summary: GPU exceeded its configured thermal limit.
+          labels:
+            namespace: trainmetrics
+            severity: warning
+          notification_settings:
+            receiver: Thaw to Alertmanager
+        - uid: thaw-spare
+          title: Thaw spare disk below 50 GB
+          condition: C
+          data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: A
+              datasource:
+                uid: prometheus
+                type: prometheus
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |-
+                thaw_spare_available_bytes{job="thaw-host"}
+                and on (host) (time() - thaw_sample_timestamp_seconds{job="thaw-host"} < 60)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: C
+            datasourceUid: __expr__
+            relativeTimeRange:
+              from: 0
+              to: 0
+            model:
+              refId: C
+              datasource:
+                uid: __expr__
+                type: __expr__
+              intervalMs: 15000
+              maxDataPoints: 43200
+              type: math
+              expression: $A < 50000000000
+          noDataState: OK
+          execErrState: Error
+          for: 0s
+          annotations:
+            summary: Less than 50 GB available on the filesystem containing ~/spare.
+          labels:
+            namespace: trainmetrics
+            severity: warning
+          notification_settings:
+            receiver: Thaw to Alertmanager
+        - uid: thaw-pod-temperature
+          title: Thaw pod GPU temperature above limit
+          condition: C
+          data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: A
+              datasource:
+                uid: prometheus
+                type: prometheus
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |-
+                max by (host) (
+                  label_replace(DCGM_FI_DEV_GPU_TEMP{exported_namespace="gigalearn",exported_container="train"} < 200,
+                                "host", "$1", "exported_pod", "(.+)")
+                )
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: trainmetrics
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              refId: B
+              datasource:
+                uid: trainmetrics
+                type: grafana-postgresql-datasource
+              intervalMs: 15000
+              maxDataPoints: 43200
+              rawSql: |-
+                SELECT host, (params->>'gpu_limit_c')::double precision AS core_limit
+                FROM (SELECT DISTINCT ON (host) host, params
+                      FROM runs WHERE host IS NOT NULL AND params->>'gpu_limit_c' ~ '^[0-9]{2,3}$'
+                      ORDER BY host, started DESC NULLS LAST, id DESC) r
+              rawQuery: true
+              editorMode: code
+              format: table
+          - refId: C
+            datasourceUid: __expr__
+            relativeTimeRange:
+              from: 0
+              to: 0
+            model:
+              refId: C
+              datasource:
+                uid: __expr__
+                type: __expr__
+              intervalMs: 15000
+              maxDataPoints: 43200
+              type: math
+              expression: $A > $B
+          noDataState: OK
+          execErrState: Error
+          for: 0s
+          annotations:
+            summary: Training pod GPU exceeded its registered slowdown margin.
+          labels:
+            namespace: trainmetrics
+            severity: warning
+          notification_settings:
+            receiver: Thaw to Alertmanager

@@ -2071,6 +2071,8 @@ kubeStateMetrics:
 ## Configuration for kube-state-metrics subchart
 ##
 kube-state-metrics:
+  metricAnnotationsAllowList:
+    - pods=[thaw.training/run-id]
   namespaceOverride: ""
   image:
     registry: jacob.pub
@@ -3444,7 +3446,7 @@ prometheus:
 
     ## enable --web.enable-remote-write-receiver flag on prometheus-server
     ##
-    enableRemoteWriteReceiver: false
+    enableRemoteWriteReceiver: true
 
     ## Name of the external label used to denote replica name
     ##
