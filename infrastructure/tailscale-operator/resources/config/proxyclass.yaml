@@ -14,7 +14,7 @@ spec:
       imagePullSecrets:
         - name: registry-zot
       tailscaleContainer:
-        image: jacob.pub/ghcr.io/tailscale/tailscale:v1.106.3@sha256:c5566a976f36ba480daa74c8cb059eba6004e902c9998c08ab876a643ce050b4
+        image: jacob.pub/ghcr.io/tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
         securityContext:
           privileged: true
           capabilities:
@@ -23,7 +23,7 @@ spec:
           appArmorProfile:
             type: Unconfined
       tailscaleInitContainer:
-        image: jacob.pub/ghcr.io/tailscale/tailscale:v1.106.3@sha256:c5566a976f36ba480daa74c8cb059eba6004e902c9998c08ab876a643ce050b4
+        image: jacob.pub/ghcr.io/tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
         securityContext:
           privileged: true
           capabilities:

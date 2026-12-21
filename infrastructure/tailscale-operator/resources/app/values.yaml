@@ -1,7 +1,7 @@
 operatorConfig:
   image:
     repository: jacob.pub/ghcr.io/tailscale/k8s-operator
-    tag: v1.106.3@sha256:b51174bd3fd1bb5076e6d9134257bde440e991de114a4b7022475374b44404b8
+    tag: v1.106.5@sha256:bddda358922c3788b1da3d772249320fdb87e75b6955a1311ef2973e32565fce
   hostname: "tailscale-operator"
 
   resources: {}
@@ -9,7 +9,7 @@ operatorConfig:
 proxyConfig:
   image:
     repository: jacob.pub/ghcr.io/tailscale/tailscale
-    tag: v1.106.3@sha256:c5566a976f36ba480daa74c8cb059eba6004e902c9998c08ab876a643ce050b4
+    tag: v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
   defaultProxyClass: metrics
 
 apiServerProxyConfig:
