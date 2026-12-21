@@ -14,7 +14,7 @@ controllers:
       piaware:
         image:
           repository: jacob.pub/ghcr.io/sdr-enthusiasts/docker-piaware
-          tag: latest-build-678@sha256:414d4fe9b27f060003763d50c57ede1c887a7bc81c2c5b726ddb7149687b7f56
+          tag: latest-build-680@sha256:721f83dbb8d3bf05769a1469c766ac83152cebb21743382263ec52aa117ba065
         probes:
           liveness:
             enabled: true
