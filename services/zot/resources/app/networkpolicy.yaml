@@ -32,6 +32,16 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
+            io.kubernetes.pod.namespace: grype
+            app.kubernetes.io/controller: grype
+            app.kubernetes.io/instance: grype
+            app.kubernetes.io/name: grype
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
             io.kubernetes.pod.namespace: monitoring
             app.kubernetes.io/name: prometheus
       toPorts:

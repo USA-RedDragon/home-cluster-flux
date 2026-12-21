@@ -36,10 +36,9 @@ controllers:
           - -c
           - |
             set -eu
-            kubectl get pods -A --field-selector=status.phase=Running \
-              -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.imageID}{"\n"}{end}{range .status.initContainerStatuses[*]}{.imageID}{"\n"}{end}{end}' \
+            kubectl get pods -A --field-selector=status.phase=Running -o go-template='{{range .items}}{{ $pod := . }}{{range .status.containerStatuses}}{{ $status := . }}{{range $pod.spec.containers}}{{if eq .name $status.name}}{{printf "%s\t%s\n" $status.imageID .image}}{{end}}{{end}}{{end}}{{range .status.initContainerStatuses}}{{ $status := . }}{{range $pod.spec.initContainers}}{{if eq .name $status.name}}{{printf "%s\t%s\n" $status.imageID .image}}{{end}}{{end}}{{end}}{{end}}' \
               > /work/images.txt
-            echo "$(sort -u /work/images.txt | grep -c '@sha256:') distinct running images"
+            echo "$(cut -f1 /work/images.txt | sort -u | grep -c '@sha256:') distinct running images"
         env:
           HOME: /tmp
         securityContext:
@@ -64,6 +63,8 @@ controllers:
         env:
           GRYPE_DB_CACHE_DIR: /work/db
           GRYPE_CHECK_FOR_APP_UPDATE: "false"
+          GRYPE_ZOT_REGISTRY: zot.zot.svc.cluster.local:5000
+          GRYPE_ZOT_DOCKER_CONFIG: /etc/grype/zot-auth
           TMPDIR: /work/tmp
           HOME: /work/tmp
         securityContext:
@@ -105,6 +106,15 @@ persistence:
     sizeLimit: 30Gi
     globalMounts:
       - path: /work
+  zot-auth:
+    type: secret
+    name: grype-zot-auth
+    defaultMode: 0440
+    advancedMounts:
+      grype:
+        grype:
+          - path: /etc/grype/zot-auth
+            readOnly: true
   scripts:
     type: configMap
     name: grype-scan

@@ -114,6 +114,8 @@ configMaps:
               anonymousPolicy: [read]
           auth:
             failDelay: 3
+            htpasswd:
+              path: /etc/zot/grype-auth/htpasswd
             sessionKeysFile: /etc/zot/sessionkeys.json
             openid:
               providers:
@@ -291,6 +293,15 @@ persistence:
         zot:
           - path: /etc/zot/registry-credentials/credentials.json
             subPath: credentials.json
+  grype-auth:
+    type: secret
+    name: zot-grype-htpasswd
+    defaultMode: 0440
+    advancedMounts:
+      zot:
+        zot:
+          - path: /etc/zot/grype-auth
+            readOnly: true
   sessionkeys:
     enabled: true
     type: secret

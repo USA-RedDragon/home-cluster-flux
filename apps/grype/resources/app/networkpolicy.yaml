@@ -47,6 +47,16 @@ spec:
         - ports:
             - port: "9091"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: zot
+            app.kubernetes.io/controller: zot
+            app.kubernetes.io/instance: zot
+            app.kubernetes.io/name: zot
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
     # grype.anchore.io for the vulnerability DB and the upstream registries
     - toCIDRSet:
         - cidr: 0.0.0.0/0
