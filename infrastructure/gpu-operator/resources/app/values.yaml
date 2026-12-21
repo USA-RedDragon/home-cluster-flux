@@ -14,9 +14,11 @@ nfd:
 
 operator:
   repository: jacob.pub/nvcr.io/nvidia
+  version: "v26.7.3@sha256:18883be4960102f24997273572015fb380801d1c791bbe6f8a599cc67e180c29"
 
 validator:
   repository: jacob.pub/nvcr.io/nvidia
+  version: "v26.7.3@sha256:18883be4960102f24997273572015fb380801d1c791bbe6f8a599cc67e180c29"
 
 driver:
   enabled: false
@@ -26,9 +28,11 @@ toolkit:
 
 devicePlugin:
   repository: jacob.pub/nvcr.io/nvidia
+  version: "v0.20.2@sha256:7673383d44a84bece724d9ca8feeadf4eee69cd46475fdff614cbbca6732d463"
 
 gfd:
   repository: jacob.pub/nvcr.io/nvidia
+  version: "v0.20.2@sha256:7673383d44a84bece724d9ca8feeadf4eee69cd46475fdff614cbbca6732d463"
 
 dcgmExporter:
   repository: jacob.pub/nvcr.io/nvidia/k8s
