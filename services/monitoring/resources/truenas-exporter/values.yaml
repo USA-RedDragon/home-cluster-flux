@@ -21,7 +21,7 @@ controllers:
       truenas-exporter:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/truenas-exporter
-          tag: v1.0.1@sha256:23ba24459815928642e1a44018dfe3df1be1090aba5aed1d7327d2d4b9be77b2
+          tag: v1.0.2@sha256:404b13008f8cb6d18803e144c25b24a28506e9fc5fcf80bd8acab56baa807f83
           pullPolicy: IfNotPresent
         envFrom:
           - secretRef:
