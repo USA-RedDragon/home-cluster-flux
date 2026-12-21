@@ -10,7 +10,7 @@ controllers:
       rcon:
         image:
           repository: jacob.pub/ghcr.io/srs-hosting/rcon-web
-          tag: v0.0.6@sha256:59310a9e70528f087c2d3e78badd4d1893304942f844f387a1de6eaeaf892047
+          tag: v0.0.7@sha256:bb0bb7f76e1ec898503ea20d47b1bec8753d8e4614ac554a115e3fef9c702fdc
         env:
           - name: RCON_PASSWORD
             valueFrom:
