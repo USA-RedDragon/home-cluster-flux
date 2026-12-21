@@ -1,0 +1,93 @@
+# A portless headless Service governs stable pod names for scoped exec access.
+apiVersion: v1
+kind: Service
+metadata:
+  name: h2hfarm
+  namespace: rl-farm
+spec:
+  clusterIP: None
+  selector:
+    app: h2hfarm
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: h2hfarm
+  namespace: rl-farm
+spec:
+  serviceName: h2hfarm
+  # Keep dispatcher resourceNames in sync with the worker ordinals.
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: h2hfarm
+  template:
+    metadata:
+      labels:
+        app: h2hfarm
+        app.kubernetes.io/name: h2hfarm
+        farm-run: h2hfarm
+    spec:
+      serviceAccountName: h2hfarm-worker
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      priorityClassName: batch
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+        feature.node.kubernetes.io/cpu-cpuid.AVX512F: "true"
+        feature.node.kubernetes.io/cpu-cpuid.X86_64_V4: "true"
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: h2hfarm
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: w
+          image: jacob.pub/docker.io/library/alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sleep", "infinity"]
+          workingDir: /w
+          env:
+            - {name: HOME, value: /w}
+            - {name: TMPDIR, value: /w}
+            - {name: OMP_NUM_THREADS, value: "1"}
+            - {name: OPENBLAS_NUM_THREADS, value: "1"}
+            - {name: MKL_NUM_THREADS, value: "1"}
+            - {name: CUDA_VISIBLE_DEVICES, value: ""}
+            - {name: WANDB_MODE, value: disabled}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: "2"
+              memory: 3Gi
+              ephemeral-storage: 4Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+              ephemeral-storage: 9Gi
+          volumeMounts:
+            - name: work
+              mountPath: /w
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 8Gi

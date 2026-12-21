@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: h2hfarm
+  namespace: rl-farm
+spec:
+  # The dispatcher streams inputs and results via pods/exec, not pod networking.
+  endpointSelector:
+    matchLabels:
+      app: h2hfarm
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingressDeny:
+    - fromEntities: ["all"]
+  egressDeny:
+    - toEntities: ["all"]

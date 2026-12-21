@@ -1627,10 +1627,14 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
     <th>Supporting Services</th>
   </tr>
   <tr>
-    <td>rl-farm</td>
+    <td rowspan="2">rl-farm</td>
+    <td><code>StatefulSet</code></td>
+    <td><a href="apps/rl-farm/h2hfarm/workers.yaml">h2hfarm</a></td>
+    <td rowspan="2"></td>
+  </tr>
+  <tr>
     <td><code>CronJob</code></td>
     <td><a href="apps/rl-farm/resources/cronjob.yaml">rl-label-maintenance</a></td>
-    <td></td>
   </tr>
 </table>
 
