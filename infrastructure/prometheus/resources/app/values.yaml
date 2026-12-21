@@ -975,8 +975,8 @@ grafana:
     enabled: true
     image:
       registry: jacob.pub
-      repository: docker.io/grafana/grafana-image-renderer
-      tag: v5.12.15@sha256:e519890474fa5d3f2cf636444b29766d5cae3d3cbad93cba74c0321403d1ec76
+      repository: ghcr.io/usa-reddragon/grafana-image-renderer-patched
+      tag: main@sha256:1bfed83968b18703646d237197c97ff29aa78f54bc91285de31c9c284fa9b7ef
     resources:
       requests:
         cpu: 10m
