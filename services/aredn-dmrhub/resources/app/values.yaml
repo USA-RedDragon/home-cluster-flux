@@ -154,7 +154,7 @@ controllers:
             memory: 32Mi
         image:
           repository: jacob.pub/docker.io/nginx
-          tag: 1.31.9-alpine@sha256:90b6bd2aec278b16b98221d64deb1d6d35d164567f507ab0716e6053878315aa
+          tag: 1.31.11-trixie@sha256:b7045cf4e8f06ed868be035be6769cf74868104a44c0f137edb65385c9ebbae1
           pullPolicy: IfNotPresent
         ports:
         - containerPort: 80
