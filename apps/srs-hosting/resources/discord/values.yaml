@@ -10,7 +10,7 @@ controllers:
       discord:
         image:
           repository: jacob.pub/ghcr.io/srs-hosting/discord
-          tag: v0.0.9@sha256:940bb45e26aa3a17bf5918e546976e7d1dae9cc36fb68ba99fcb71640fe780f5
+          tag: v0.0.10@sha256:5f13c617719eb94d747f20d649a459a6cb4ea0ee585585afcf74f444c6f03b76
         env:
           - name: METRICS_ENABLED
             value: "true"
