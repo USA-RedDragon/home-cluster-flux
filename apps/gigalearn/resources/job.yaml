@@ -1,10 +1,10 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: gigalearn-pilot196b-vram351
+  name: gigalearn-pilot196b-pyfix
   namespace: gigalearn
 spec:
-  suspend: true
+  suspend: false
   completions: 1
   parallelism: 1
   backoffLimit: 0
@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: train
-          image: jacob.pub/reddragon/gigalearn-cuda:e34950e0-108f1ad@sha256:8793f93b0819f2292601a08cb4957c1eb9566fd5853fd877a942f1180f12a91b
+          image: jacob.pub/reddragon/gigalearn-cuda:e34950e0-108f1ad-py31216-31411@sha256:21d23c55465991134595762ffd13ad635cf96f51a87b12aba47d497870b45751
           imagePullPolicy: IfNotPresent
           workingDir: /work/pilot196b
           command: ["/bin/sh", "-ec"]
@@ -57,8 +57,14 @@ spec:
                 test "$(readlink "restart/external/$bot")" = "$PWD/kit/assets/external/$bot"
               done
               echo 'e772fec602bc2c402f01e2a75faab6a96c35b7088e2bdd56acfeba987578fca7  /opt/gigalearn/bin/guard.py' | sha256sum --check --strict
+              log=f10-team-open-pilot196b/train-vram351.log
+              if [ -e "$log" ]; then
+                test -f "$log" && test ! -L "$log" || exit 1
+                mv -T --update=none-fail -- "$log" "${log%.log}.$(date -u +%Y%m%dT%H%M%SZ).log"
+              fi
+              # Before rollout, pin the newest verified checkpoint after the old guard stops.
               exec /opt/gigalearn/bin/python3.12 -B /opt/gigalearn/bin/guard.py \
-                --checkpoint 216169307 --aim-run 6f3fff28003a42118cdbc776 \
+                --checkpoint 252795286 --aim-run 6f3fff28003a42118cdbc776 \
                 --gae-lambda 0.99 --no-obs-ball-pred-reuse \
                 --external-mix 'nexto:0.20>0.10@650M-900M'
           env:
