@@ -12,7 +12,7 @@ controllers:
       apprise:
         image:
           repository: jacob.pub/lscr.io/linuxserver/apprise-api
-          tag: 2.0.2@sha256:43bd5d9912aae31341b33cec9a08f137241ef2468f67f04dac2e41870ddfbeed
+          tag: 2.4.0@sha256:17207569cfeb685c1d18adcdffa395327a3a2f3aae23de33af43f614161b1a61
         env:
           APPRISE_STATEFUL_MODE: simple
           APPRISE_CONFIG_LOCK: "yes"
