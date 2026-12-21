@@ -10,7 +10,7 @@ controllers:
       path-map:
         image:
           repository: jacob.pub/ghcr.io/srs-hosting/path-map
-          tag: v1.0.2@sha256:abb68639848e6a6362a568f8050fa4553dd37c23390224ade68c047153bd5c90
+          tag: v1.0.3@sha256:69c0272b1bf549b7aa765040e366a7f46c820ea38d37d2960caa9d154aed5f3e
           pullPolicy: IfNotPresent
         env:
           - name: RCON_HOST
