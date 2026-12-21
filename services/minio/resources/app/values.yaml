@@ -16,7 +16,7 @@ controllers:
           - --address
           - ":9000"
         image:
-          repository: jacob.pub/docker.io/pgsty/silo
+          repository: docker.io/pgsty/silo
           tag: RELEASE.2026-12-16T00-00-00Z@sha256:e4c99e238f95c277084ff4ea3d1767cda5cd53739d1405d86f5bb6cfa5022d8f
           pullPolicy: IfNotPresent
         resources:
