@@ -13,8 +13,8 @@ controllers:
           limits:
             memory: 64Mi
         image:
-          repository: jacob.pub/docker.io/openspeedtest/latest
-          tag: "v2.0.8@sha256:1127de0693c36bcf8c297c73d09891df8ec243680d027a6b6fab13fa0954ff46"
+          repository: jacob.pub/ghcr.io/usa-reddragon/openspeedtest-patched
+          tag: main@sha256:d3e7ca8aef026732bc9a4992c8bcd4c18fa3b578aa8c82b26721e8cb446dd503
         probes:
           liveness:
             enabled: true
