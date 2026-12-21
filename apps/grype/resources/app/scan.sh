@@ -2,7 +2,7 @@
 # Scans every image running in the cluster with grype and pushes the counts to
 # the pushgateway. For mirrored images, try the exact running digest in Zot
 # before contacting upstream: upstream may never have served that digest.
-set -u
+set -eu
 : "${GRYPE_ZOT_REGISTRY:?}" "${GRYPE_ZOT_DOCKER_CONFIG:?}"
 out=/work/metrics.prom
 push=http://pushgateway-prometheus-pushgateway.monitoring.svc.cluster.local:9091/metrics/job/grype
@@ -28,12 +28,17 @@ awk '
       repo=$2
       sub(/^jacob\.pub\//, "", repo)
       sub(/@[^@]+$/, "", repo)
-      sub(/:[^/:]+$/, "", repo)
+      sub(/:[^\/:]+$/, "", repo)
       zot=repo substr(ref, index(ref, "@sha256:"))
     }
     print ref, $1, zot
   }
-' /work/images.txt | sort -u > /work/refs.txt
+' /work/images.txt > /work/refs.unsorted
+sort -u /work/refs.unsorted > /work/refs.txt
+if [ ! -s /work/refs.txt ]; then
+  echo "no digest-identified images to scan; not updating metrics" >&2
+  exit 1
+fi
 echo "0 0" > /work/counts
 cut -d' ' -f1 /work/refs.txt | uniq | while read -r ref; do
   read -r total failed < /work/counts
