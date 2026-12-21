@@ -1,10 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: gigalearn-pilot196b-pyfix
+  name: gigalearn-f10-exposure
   namespace: gigalearn
+  annotations:
+    experiment: "Solo C5K exposure proxy: dedicated Nexto 0.5, league 0.35, full F10 team pool"
 spec:
-  suspend: true
+  suspend: false
   completions: 1
   parallelism: 1
   backoffLimit: 0
@@ -56,17 +58,14 @@ spec:
               for bot in necto chadgpt nexto; do
                 test "$(readlink "restart/external/$bot")" = "$PWD/kit/assets/external/$bot"
               done
-              echo 'e772fec602bc2c402f01e2a75faab6a96c35b7088e2bdd56acfeba987578fca7  /opt/gigalearn/bin/guard.py' | sha256sum --check --strict
-              log=f10-team-open-pilot196b/train-vram351.log
-              if [ -e "$log" ]; then
-                test -f "$log" && test ! -L "$log" || exit 1
-                mv -T --update=none-fail -- "$log" "${log%.log}.$(date -u +%Y%m%dT%H%M%SZ).log"
-              fi
-              # Before rollout, pin the newest verified checkpoint after the old guard stops.
-              exec /opt/gigalearn/bin/python3.12 -B /opt/gigalearn/bin/guard.py \
-                --checkpoint 252795286 --aim-run 6f3fff28003a42118cdbc776 \
+              echo '8f98740ad7c248d7f30c21d888288342e31fb62817d812e0df58f559c027ea0f  /guard/guard.py' | sha256sum --check --strict
+              # Replace the nonnumeric pin only after the source guard verifies its final save and exits.
+              # --aim-run identifies the parent only. The fork must open a fresh Aim run.
+              exec /opt/gigalearn/bin/python3.12 -B /guard/guard.py \
+                --checkpoint 317038717 --aim-run 6f3fff28003a42118cdbc776 \
+                --fork f10-exposure --save-every 25000000 \
                 --gae-lambda 0.99 --no-obs-ball-pred-reuse \
-                --external-mix 'nexto:0.20>0.10@650M-900M'
+                --external-mix 'nexto:0.5'
           env:
             - {name: HOME, value: /work/pilot196b}
             - {name: TMPDIR, value: /work/pilot196b}
@@ -91,10 +90,16 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           volumeMounts:
+            - name: exposure-guard
+              mountPath: /guard
+              readOnly: true
             - name: work
               mountPath: /work/pilot196b
               subPath: pilot196b
       volumes:
+        - name: exposure-guard
+          configMap:
+            name: gigalearn-exposure-guard
         - name: work
           persistentVolumeClaim:
             claimName: gigalearn-work

@@ -3,3 +3,8 @@ kind: Kustomization
 resources:
   - networkpolicy.yaml
   - job.yaml
+configMapGenerator:
+  - name: gigalearn-exposure-guard
+    namespace: gigalearn
+    files:
+      - guard.py=exposure-guard.py
