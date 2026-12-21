@@ -18,7 +18,7 @@ controllers:
       mosquitto-exporter:
         image:
           repository: jacob.pub/ghcr.io/d0ugal/mosquitto-exporter
-          tag: v0.2.59@sha256:f8698685b765b921e77ec0d16c0e68a11708995424d42369be21544294d37a23
+          tag: v0.2.70@sha256:1298c911bc2f51b2bd7c84085fd0f18d82732a066c0c74fede275e42192e07b3
           pullPolicy: IfNotPresent
         command:
           - /app/mosquitto-exporter
