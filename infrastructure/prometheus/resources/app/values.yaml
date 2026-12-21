@@ -2176,6 +2176,15 @@ kube-state-metrics:
         regex: 'gotk_resource_info;(.+)'
         targetLabel: kind
         action: replace
+      # Keep only lastPodRefAt from the status map and retain the original series labels.
+      - sourceLabels: [__name__, longhorn_kubernetes_status_field]
+        regex: 'kube_customresource_longhorn_volume_last_pod_ref;lastPodRefAt'
+        targetLabel: longhorn_kubernetes_status_field
+        replacement: ''
+        action: replace
+      - sourceLabels: [__name__, longhorn_kubernetes_status_field]
+        regex: 'kube_customresource_longhorn_volume_last_pod_ref;.+'
+        action: drop
       # - action: keep
       #   regex: 'kube_(daemonset|deployment|pod|namespace|node|statefulset).+'
       #   sourceLabels: [__name__]
@@ -2226,7 +2235,10 @@ kube-state-metrics:
                 each:
                   type: Gauge
                   gauge:
-                    path: [status, kubernetesStatus, lastPodRefAt]
+                    # The map gauge skips non-convertible entries, including empty timestamps.
+                    # The ServiceMonitor selects lastPodRefAt from the converted entries.
+                    path: [status, kubernetesStatus]
+                    labelFromKey: longhorn_kubernetes_status_field
           - groupVersionKind:
               group: kustomize.toolkit.fluxcd.io
               version: v1
