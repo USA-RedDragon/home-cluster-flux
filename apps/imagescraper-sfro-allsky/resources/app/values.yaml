@@ -17,7 +17,7 @@ controllers:
       viewer:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/allsky-timelapse-viewer
-          tag: v0.0.1@sha256:a55a3ee64ecdb93172c4c6f14d0556f27f6e8c058b73e08302f824f1fc5f0bce
+          tag: v0.0.2@sha256:6d13a9cf216498c56d7e7663cf91f9c3cf6e05e15e1b7e635fdc7fa90cc049b4
           pullPolicy: IfNotPresent
         resources:
           requests:
