@@ -43,10 +43,18 @@ spec:
         connectionLimit: 24
         passwordSecret:
           name: optuna-owner
+      - name: optuna_reader
+        ensure: present
+        login: true
+        connectionLimit: 12
+        passwordSecret:
+          name: optuna-reader
   postgresql:
     pg_hba:
       - hostssl trainmetrics trainmetrics_reader all scram-sha-256
       - host all trainmetrics_reader all reject
+      - hostssl optuna optuna_reader all scram-sha-256
+      - host all optuna_reader all reject
   backup:
     barmanObjectStore:
       destinationPath: "s3://cnpg/trainmetrics"

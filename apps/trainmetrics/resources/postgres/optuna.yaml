@@ -23,7 +23,98 @@ spec:
             app.kubernetes.io/controller: optuna
             app.kubernetes.io/instance: optuna
             app.kubernetes.io/name: optuna
+        - matchLabels:
+            batch.kubernetes.io/job-name: optuna-reader-grants
       toPorts:
         - ports:
             - port: "5432"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: optuna-reader-grants
+spec:
+  endpointSelector:
+    matchLabels:
+      batch.kubernetes.io/job-name: optuna-reader-grants
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: postgresql
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+---
+# CNPG initdb SQL does not run on existing databases. Bump the Job name
+# and its policy selectors to reapply grants if a migration replaces tables.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: optuna-reader-grants
+spec:
+  backoffLimit: 12
+  activeDeadlineSeconds: 1800
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 26
+        runAsGroup: 26
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: grants
+          image: jacob.pub/ghcr.io/cloudnative-pg/postgresql:17.11-system-bookworm@sha256:1d4180c155a2a7b4c59f4f13b7cdc5a1795bb8d85f3c92fd7647dae9e929f72e
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: PGHOST
+              value: postgresql-rw
+            - name: PGDATABASE
+              value: optuna
+            - name: PGSSLMODE
+              value: require
+            - name: PGCONNECT_TIMEOUT
+              value: "10"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: optuna-owner
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: optuna-owner
+                  key: password
+          command: ["psql"]
+          args:
+            - -Xw
+            - -v
+            - ON_ERROR_STOP=1
+            - -c
+            - |
+              SET LOCAL lock_timeout = '10s';
+              REVOKE TEMPORARY ON DATABASE optuna FROM PUBLIC;
+              GRANT TEMPORARY ON DATABASE optuna TO optuna;
+              GRANT CONNECT ON DATABASE optuna TO optuna_reader;
+              GRANT USAGE ON SCHEMA public TO optuna_reader;
+              GRANT SELECT ON public.studies, public.study_directions,
+                public.study_user_attributes, public.trials, public.trial_params,
+                public.trial_values TO optuna_reader;

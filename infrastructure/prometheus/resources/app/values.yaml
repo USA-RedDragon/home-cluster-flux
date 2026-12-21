@@ -990,6 +990,10 @@ grafana:
       secretKeyRef:
         name: trainmetrics-reader
         key: password
+    OPTUNA_PASSWORD:
+      secretKeyRef:
+        name: optuna-reader
+        key: password
 
   dashboardProviders:
     dashboardproviders.yaml:
@@ -1245,6 +1249,23 @@ grafana:
       connMaxLifetime: 600
     secureJsonData:
       password: $TRAINMETRICS_PASSWORD
+  - name: Optuna
+    type: grafana-postgresql-datasource
+    uid: optuna
+    access: proxy
+    url: postgresql-rw.trainmetrics.svc.cluster.local:5432
+    user: optuna_reader
+    editable: false
+    jsonData:
+      database: optuna
+      sslmode: require
+      postgresVersion: 1700
+      maxOpenConns: 10
+      maxIdleConns: 2
+      maxIdleConnsAuto: false
+      connMaxLifetime: 600
+    secureJsonData:
+      password: $OPTUNA_PASSWORD
   # - name: prometheus-sample
   #   access: proxy
   #   basicAuth: true
