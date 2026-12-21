@@ -10,7 +10,7 @@ controllers:
       dump978:
         image:
           repository: jacob.pub/ghcr.io/sdr-enthusiasts/docker-dump978
-          tag: telegraf-build-814@sha256:d31f51df6e35fcc47731f60ba94225e82f0570493d21a59ad93c9d84de489547
+          tag: telegraf-build-816@sha256:513433b187a3977b224b34aed3972909c9ca7f9c76a422e2f050e980ebab4caf
         probes:
           liveness:
             enabled: true
