@@ -35,7 +35,7 @@ controllers:
       vlmcsd:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/docker-vlmcsd
-          tag: main@sha256:4d064bcab622ff41ca345ae935de73afa7b7dc1a55b72c959053ea5534af760e
+          tag: main@sha256:ca720cd6b4c5d67ff96a356fd40a078ec8e8d9c25fbafb044bf3dea7faaa153e
           pullPolicy: IfNotPresent
         resources:
           limits:
