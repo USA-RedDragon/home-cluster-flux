@@ -22,7 +22,7 @@ controllers:
       radio:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/dmr-web
-          tag: v1.0.1@sha256:4912c5839c5db419d18f33133ef371c044cabf5584cff15304fd0d9f9d3e955a
+          tag: v1.0.2@sha256:b4709bd9dcecdd87618828bb0836b870777e1292e815088e9b3d04a76415f72e
           pullPolicy: IfNotPresent
         lifecycle:
           preStop:
