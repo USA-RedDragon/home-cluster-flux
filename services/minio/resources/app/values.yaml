@@ -142,3 +142,74 @@ route:
         timeouts:
           request: 24h
           backendRequest: 23h
+
+  s3-internal:
+    annotations:
+      external-dns.mcswain.dev/internal: skip
+    enabled: true
+    kind: HTTPRoute
+    parentRefs:
+      - name: internal
+        namespace: envoy-gateway-system
+        sectionName: https
+    hostnames:
+      - s3.mcswain.dev
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+            headers:
+              - name: X-Amz-Content-Sha256
+                value: STREAMING-UNSIGNED-PAYLOAD-TRAILER
+              - name: X-Amz-Meta-Snowball-Auto-Extract
+                type: RegularExpression
+                value: ".*"
+              - name: Authorization
+                type: RegularExpression
+                value: "AWS4-HMAC-SHA256 .+"
+        filters:
+          - type: ExtensionRef
+            extensionRef:
+              group: gateway.envoyproxy.io
+              kind: HTTPRouteFilter
+              name: forbidden
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+            headers:
+              - name: X-Amz-Content-Sha256
+                value: STREAMING-UNSIGNED-PAYLOAD-TRAILER
+              - name: Authorization
+                type: RegularExpression
+                value: "AWS4-HMAC-SHA256 .+"
+        backendRefs:
+          - name: minio
+            port: 9000
+        timeouts:
+          request: 24h
+          backendRequest: 23h
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+            headers:
+              - name: X-Amz-Content-Sha256
+                value: STREAMING-UNSIGNED-PAYLOAD-TRAILER
+        filters:
+          - type: ExtensionRef
+            extensionRef:
+              group: gateway.envoyproxy.io
+              kind: HTTPRouteFilter
+              name: forbidden
+      - backendRefs:
+          - name: minio
+            port: 9000
+        matches:
+          - path:
+              type: PathPrefix
+              value: /
+        timeouts:
+          request: 24h
+          backendRequest: 23h

@@ -62,6 +62,10 @@ spec:
                       io.kubernetes.pod.namespace: envoy-gateway-system
                       gateway.envoyproxy.io/owning-gateway-name: public
                       gateway.envoyproxy.io/owning-gateway-namespace: envoy-gateway-system
+                  - matchLabels:
+                      io.kubernetes.pod.namespace: envoy-gateway-system
+                      gateway.envoyproxy.io/owning-gateway-name: internal
+                      gateway.envoyproxy.io/owning-gateway-namespace: envoy-gateway-system
                 toPorts:
                   - ports:
                       - port: "10443"

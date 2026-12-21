@@ -8,6 +8,9 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: minio-s3
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: minio-s3-internal
   connection:
     bufferLimit: 4Mi
   tcpKeepalive:
