@@ -23,7 +23,7 @@ controllers:
               - ALL
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/rtz-server
-          tag: v0.0.253@sha256:a5a5ad4fc76b6826a6ce6bff1901189c3b42b1dde0b09771cf870bb3f93b766a
+          tag: v0.0.254@sha256:c14ffad54705d11de2b4d7b8f37cf0a4607cb02faf08794e0d514214fc7dda6d
           pullPolicy: IfNotPresent
         probes:
           liveness:
