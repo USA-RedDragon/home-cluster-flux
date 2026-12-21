@@ -7,8 +7,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/usa-reddragon/b2-backup-operator-manifests
   ref:
-    tag: v0.1.11
-    digest: sha256:c5f11fd85fecf15a5ebc5d9c8d6e7769148135a01b6b7d5fb205b745a21dbcb2
+    tag: v0.1.12
+    digest: sha256:c9e516116956b649de6cfc4c425aadd5333c3d79647f9ff06a133daf8d6a6621
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
