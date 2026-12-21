@@ -23,7 +23,7 @@ controllers:
             memory: 48Mi
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-processing-frontend
-          tag: "beta@sha256:0b69dba826df9dfb96c45162ef00f078424d5828ee5a960fd4114a05b8aa2e86"
+          tag: "beta@sha256:e44b91c6342703a2cf5ac8e3d3a5815fbf3667fed88179febafe3654007baa79"
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
@@ -56,7 +56,7 @@ controllers:
             memory: 112Mi
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-processing
-          tag: "beta@sha256:f53f520ef7d84b37d138aee742980dff6156029811c99dfdc6c7defb5fbaf131"
+          tag: "beta@sha256:da7d4f28e8b7bdfd62b3dce5a4d72812e02c978fb4c4ff8a9688ce8bf34f72dd"
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
