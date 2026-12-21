@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: gigalearn-pilot196b-pool206
+  name: gigalearn-pilot196b-vram351
   namespace: gigalearn
 spec:
   suspend: false
@@ -24,7 +24,7 @@ spec:
         nvidia.com/gpu.product: NVIDIA-GeForce-RTX-2070
       automountServiceAccountToken: false
       enableServiceLinks: false
-      terminationGracePeriodSeconds: 120
+      terminationGracePeriodSeconds: 180
       dnsConfig:
         options:
           - name: ndots
@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: train
-          image: jacob.pub/reddragon/gigalearn-cuda:e34950e0@sha256:a79721445037525dace9e4ca57cbad2ef594ee92f960d33b90377904783b70fe
+          image: jacob.pub/reddragon/gigalearn-cuda:e34950e0-108f1ad@sha256:8793f93b0819f2292601a08cb4957c1eb9566fd5853fd877a942f1180f12a91b
           imagePullPolicy: IfNotPresent
           workingDir: /work/pilot196b
           command: ["/bin/sh", "-ec"]
@@ -49,15 +49,18 @@ spec:
             - |
               umask 077
               test -d restart.done
-              mkdir .reserved-pool206
               echo '7ecdbdcbb880965350e9edd6291d6ff85ef775a8e53ed1533c3bb891ea95d11b  kit.sha256' | sha256sum --check --strict
               sha256sum --check --strict --quiet kit.sha256
               echo '7db687a4815a80a3bfb75ed66a003bf50fb744b2a92613e399f870e3c58ebbbe  restart.sha256' | sha256sum --check --strict
               sha256sum --check --strict --quiet restart.sha256
               for bot in necto chadgpt nexto; do
-                ln -sT "$PWD/kit/assets/external/$bot" "restart/external/$bot"
+                test "$(readlink "restart/external/$bot")" = "$PWD/kit/assets/external/$bot"
               done
-              exec /opt/gigalearn/bin/python3.12 ./restart/guard.py
+              echo 'e772fec602bc2c402f01e2a75faab6a96c35b7088e2bdd56acfeba987578fca7  /opt/gigalearn/bin/guard.py' | sha256sum --check --strict
+              exec /opt/gigalearn/bin/python3.12 -B /opt/gigalearn/bin/guard.py \
+                --checkpoint 216169307 --aim-run 6f3fff28003a42118cdbc776 \
+                --gae-lambda 0.99 --no-obs-ball-pred-reuse \
+                --external-mix 'nexto:0.20>0.10@650M-900M'
           env:
             - {name: HOME, value: /work/pilot196b}
             - {name: TMPDIR, value: /work/pilot196b}
