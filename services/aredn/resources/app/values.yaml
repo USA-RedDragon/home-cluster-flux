@@ -167,7 +167,7 @@ controllers:
       tailscale:
         image:
           repository: jacob.pub/ghcr.io/tailscale/tailscale
-          tag: v1.106.3@sha256:c5566a976f36ba480daa74c8cb059eba6004e902c9998c08ab876a643ce050b4
+          tag: v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
           pullPolicy: IfNotPresent
         env:
         - name: TS_HOSTNAME
@@ -205,7 +205,7 @@ controllers:
       nginx:
         image:
           repository: jacob.pub/docker.io/nginx
-          tag: 1.31.9-alpine@sha256:90b6bd2aec278b16b98221d64deb1d6d35d164567f507ab0716e6053878315aa
+          tag: 1.31.11-trixie@sha256:b7045cf4e8f06ed868be035be6769cf74868104a44c0f137edb65385c9ebbae1
           pullPolicy: IfNotPresent
         securityContext:
           runAsNonRoot: true
