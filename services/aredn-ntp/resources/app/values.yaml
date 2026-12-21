@@ -148,8 +148,8 @@ controllers:
           limits:
             memory: 32Mi
         image:
-          repository: jacob.pub/docker.io/cturra/ntp
-          digest: sha256:7224d4e7c7833aabbcb7dd70c46c8a8dcccda365314c6db047b9b10403ace3bc
+          repository: jacob.pub/ghcr.io/usa-reddragon/ntp-patched
+          tag: main@sha256:6679b9a9367f67c1a3b7638590cbd214ded78d10f49cebd0b5ed0fa41cc87825
           pullPolicy: IfNotPresent
         ports:
         - name: ntp
