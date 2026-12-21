@@ -16,7 +16,7 @@ controllers:
       kosync:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/kosync
-          tag: v0.0.16@sha256:e2e39d2c7b9abbbc822beb2dd598b1216d3baefdeef9fc4f197c738229c6a0dc
+          tag: v0.0.17@sha256:db38f18fd6465f710b603a703e13de1c73639a3d7beb7ff7e66a8c9133af8c99
           pullPolicy: IfNotPresent
         resources:
           requests: {}
