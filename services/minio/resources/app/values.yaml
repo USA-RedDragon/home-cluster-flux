@@ -16,8 +16,8 @@ controllers:
           - --address
           - ":9000"
         image:
-          repository: ghcr.io/usa-reddragon/minio
-          tag: RELEASE.2025-08-29T21-27-49Z@sha256:208f3028b036349ba612219722a83be960185ce31a83cd48287e1a4d3a2fedf8
+          repository: jacob.pub/docker.io/pgsty/silo
+          tag: RELEASE.2026-12-16T00-00-00Z@sha256:e4c99e238f95c277084ff4ea3d1767cda5cd53739d1405d86f5bb6cfa5022d8f
           pullPolicy: IfNotPresent
         resources:
           limits:
