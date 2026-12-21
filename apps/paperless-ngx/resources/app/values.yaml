@@ -145,8 +145,8 @@ controllers:
             memory: 1Gi
       gotenberg:
         image:
-          repository: jacob.pub/docker.io/gotenberg/gotenberg
-          tag: 8.39.0@sha256:13672f317b443c793e972b1bd2155ec62a3e7b6891b411e8196442cc053ee5f5
+          repository: jacob.pub/ghcr.io/usa-reddragon/gotenberg-patched
+          tag: main@sha256:3111981d45ade5129a14555f4fca54429eb39d5ab2cdfc6d8853fbea0a36947c
           pullPolicy: IfNotPresent
         command:
           - gotenberg
