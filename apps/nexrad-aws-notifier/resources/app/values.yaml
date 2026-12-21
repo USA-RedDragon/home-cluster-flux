@@ -18,7 +18,7 @@ controllers:
       nexrad-aws-notifier:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/nexrad-aws-notifier
-          tag: v0.0.16@sha256:76154db51a6ff6ff3796f60972014d4cb6173cd9a2d49d5156972308d84ff67b
+          tag: v0.0.17@sha256:cbf53f452990155c326a3e47a06c8746c41507c61857695170aade2c433f0263
           pullPolicy: IfNotPresent
         securityContext:
           readOnlyRootFilesystem: true
