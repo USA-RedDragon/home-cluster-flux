@@ -54,7 +54,7 @@ controllers:
       viewer:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/mesonet-timelapse-viewer
-          tag: v0.0.3@sha256:1d95c21f2f38466fbeab33c32ab7c5c0e5436223e9ee857aef7649b0cf9e714d
+          tag: v0.0.4@sha256:d0d13bb19462b9b8a0ad3beb0539675d769c5a450fc72d38cadcb78cae00771d
           pullPolicy: IfNotPresent
         resources:
           requests:
