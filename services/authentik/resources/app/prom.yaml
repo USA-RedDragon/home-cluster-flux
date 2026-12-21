@@ -106,7 +106,7 @@ spec:
         - alert: NoWorkersConnected
           labels:
             severity: critical
-          expr: max without (pid) (authentik_admin_workers) < 1
+          expr: max without (pid, version, version_matched) (authentik_admin_workers) < 1
           for: 10m
           annotations:
             summary: No workers connected
