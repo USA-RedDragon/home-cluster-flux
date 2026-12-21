@@ -6,7 +6,7 @@
     "optuna"
   ],
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "timezone": "utc",
   "refresh": "1m",
@@ -212,7 +212,7 @@
         "w": 24,
         "h": 9
       },
-      "description": "Only completed trials with a finite value count toward the best score. The line follows the study’s goal: higher or lower. For studies with several objectives, this page uses the first.",
+      "description": "Each point shows a reported value. Only completed trials count toward the best result. For studies with several objectives, these charts use the first.",
       "targets": [
         {
           "refId": "A",
@@ -223,7 +223,7 @@
             "type": "grafana-postgresql-datasource",
             "uid": "optuna"
           },
-          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n), scores AS (\n  SELECT t.number, d.direction, CASE WHEN t.state = 'COMPLETE' AND v.value_type = 'FINITE' THEN v.value END AS score\n  FROM selected t\nLEFT JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\n  JOIN public.study_directions d ON d.study_id = t.study_id AND d.objective = 0\n)\nSELECT number AS \"Trial\", score AS \"Objective\",\n       CASE WHEN direction = 'MINIMIZE' THEN min(score) OVER w\n            WHEN direction = 'MAXIMIZE' THEN max(score) OVER w END AS \"Best so far\"\nFROM scores\nWINDOW w AS (ORDER BY number ROWS UNBOUNDED PRECEDING)\nUNION ALL SELECT NULL::int, NULL::float8, NULL::float8 WHERE NOT EXISTS (SELECT FROM scores)\nORDER BY 1"
+          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n), scores AS (\n  SELECT t.number, t.state, d.direction, CASE WHEN v.value_type = 'FINITE' THEN v.value END AS score\n  FROM selected t\n  LEFT JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\n  JOIN public.study_directions d ON d.study_id = t.study_id AND d.objective = 0\n)\nSELECT number AS \"Trial\",\n       CASE WHEN state = 'COMPLETE' THEN score END AS \"Completed\",\n       CASE WHEN state = 'PRUNED' THEN score END AS \"Pruned\",\n       CASE WHEN state = 'FAIL' THEN score END AS \"Failed\",\n       CASE WHEN state = 'RUNNING' THEN score END AS \"Running\",\n       CASE WHEN state = 'WAITING' THEN score END AS \"Waiting\",\n       CASE WHEN direction = 'MINIMIZE' THEN min(score) FILTER (WHERE state = 'COMPLETE') OVER w\n            WHEN direction = 'MAXIMIZE' THEN max(score) FILTER (WHERE state = 'COMPLETE') OVER w END AS \"Best so far\"\nFROM scores\nWINDOW w AS (ORDER BY number ROWS UNBOUNDED PRECEDING)\nUNION ALL SELECT NULL::int, NULL::float8, NULL::float8, NULL::float8, NULL::float8, NULL::float8, NULL::float8 WHERE NOT EXISTS (SELECT FROM scores)\nORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -235,14 +235,89 @@
           "custom": {
             "drawStyle": "line",
             "showPoints": "always",
-            "pointSize": 9,
-            "lineWidth": 1,
+            "pointSize": 11,
+            "lineWidth": 0,
             "fillOpacity": 0,
             "spanNulls": false,
             "axisLabel": "Objective"
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pruned"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Running"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Waiting"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -253,7 +328,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "orange"
+                  "fixedColor": "blue"
                 }
               },
               {
@@ -265,8 +340,8 @@
                 "value": 2
               },
               {
-                "id": "custom.pointSize",
-                "value": 4
+                "id": "custom.showPoints",
+                "value": "never"
               }
             ]
           },
@@ -413,7 +488,7 @@
       }
     },
     {
-      "type": "barchart",
+      "type": "xychart",
       "title": "Parameter: ${parameter:text}",
       "id": 4,
       "datasource": {
@@ -426,7 +501,7 @@
         "w": 24,
         "h": 9
       },
-      "description": "Each bar shows one completed trial. Labels show the setting and trial number. Numeric settings are sorted from low to high. Categories follow the order in the study.",
+      "description": "Each dot is a completed trial or the last reported value from a pruned trial. Positive settings spanning more than a factor of ten use a log scale. For categories, hover to see the choice.",
       "targets": [
         {
           "refId": "A",
@@ -437,39 +512,137 @@
             "type": "grafana-postgresql-datasource",
             "uid": "optuna"
           },
-          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n)\nSELECT (CASE WHEN p.distribution_json::jsonb->>'name' = 'CategoricalDistribution'\n      THEN p.distribution_json::jsonb->'attributes'->'choices'->(p.param_value::int)\n      ELSE to_jsonb(p.param_value) END)::text || '  ·  #' || t.number AS \"Setting and trial\",\n       v.value AS \"Objective\"\nFROM selected t\nJOIN public.trial_params p USING (trial_id)\nLEFT JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\nWHERE p.param_name IN (${parameter:sqlstring}) AND t.state = 'COMPLETE' AND v.value_type = 'FINITE'\nORDER BY p.param_value, t.number"
+          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n), samples AS (\n  SELECT t.number, t.state, v.value, p.param_value AS setting,\n         CASE WHEN p.distribution_json::jsonb->>'name' = 'CategoricalDistribution'\n           THEN p.distribution_json::jsonb->'attributes'->'choices'->(p.param_value::int) END AS choice\n  FROM selected t\n  JOIN public.trial_params p USING (trial_id)\n  JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\n  WHERE p.param_name IN (${parameter:sqlstring}) AND t.state IN ('COMPLETE', 'PRUNED') AND v.value_type = 'FINITE'\n), scaled AS (\n  SELECT *, CASE WHEN choice IS NOT NULL THEN 'Category'\n                 WHEN min(setting) OVER () > 0 AND max(setting) OVER () > 10 * min(setting) OVER () THEN 'Setting (log scale)'\n                 ELSE 'Setting' END AS axis\n  FROM samples\n)\nSELECT '#' || number || coalesce(': ' || choice::text, '') AS \"Trial\", f.label AS \"Field\", f.amount AS \"Value\"\nFROM scaled CROSS JOIN LATERAL (VALUES\n  (axis, setting),\n  ('Completed', CASE WHEN state = 'COMPLETE' THEN value END),\n  ('Pruned', CASE WHEN state = 'PRUNED' THEN value END)\n) AS f(label,amount)\nORDER BY number"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "green"
-          },
           "custom": {
-            "axisLabel": "Objective",
-            "fillOpacity": 78
+            "show": "points",
+            "pointSize": {
+              "fixed": 12
+            },
+            "pointStrokeWidth": 1,
+            "fillOpacity": 85,
+            "axisLabel": "Objective"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Setting"
+            },
+            "properties": [
+              {
+                "id": "custom.axisLabel",
+                "value": "Setting"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Category"
+            },
+            "properties": [
+              {
+                "id": "custom.axisLabel",
+                "value": "Category"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Setting (log scale)"
+            },
+            "properties": [
+              {
+                "id": "custom.axisLabel",
+                "value": "Setting (log scale)"
+              },
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pruned"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "xField": "Setting and trial",
-        "orientation": "vertical",
-        "showValue": "auto",
+        "mapping": "auto",
+        "series": [
+          {
+            "x": {
+              "matcher": {
+                "id": "byRegexp",
+                "options": "^(Setting|Category)"
+              }
+            }
+          }
+        ],
         "legend": {
-          "showLegend": false
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list",
+          "calcs": []
         },
         "tooltip": {
           "mode": "single"
-        },
-        "groupWidth": 0.75,
-        "barWidth": 0.8,
-        "xTickLabelRotation": 0
+        }
       },
       "repeat": "parameter",
       "repeatDirection": "h",
-      "maxPerRow": 2
+      "maxPerRow": 2,
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "Field",
+            "rowField": "Trial",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        }
+      ]
     }
   ],
   "description": "Compare completed trials and see which settings were tried. Counts and charts cover the whole study."
