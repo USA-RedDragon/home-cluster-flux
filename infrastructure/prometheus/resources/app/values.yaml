@@ -2377,7 +2377,8 @@ prometheus-node-exporter:
   image:
     registry: jacob.pub
     repository: quay.io/prometheus/node-exporter
-    tag: v1.12.1
+    tag: v1.13.1
+    digest: sha256:dbc46b5381ae47c5634a6ad16d7b4862191979b0ba4f4cfbdee85e5aa2fcd1e3
   podLabels:
     ## Add the 'node-exporter' label to be used by serviceMonitor to match standard common usage in rules and grafana dashboards
     ##
