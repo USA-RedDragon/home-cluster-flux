@@ -10,7 +10,7 @@ controllers:
       rcon-exporter:
         image:
           repository: jacob.pub/ghcr.io/srs-hosting/path-rcon-exporter
-          tag: v0.0.7@sha256:021584bb2d28ca70ce1fe9a58012b786c0d40de5e5661e37e554e22099d72051
+          tag: v0.0.8@sha256:03a4870b83e1bafd18f56f3aeffa00f650114352716a22058bd4da688222ecab
           pullPolicy: IfNotPresent
         env:
           - name: RCON_HOST
