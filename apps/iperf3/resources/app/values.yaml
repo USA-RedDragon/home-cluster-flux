@@ -17,7 +17,7 @@ controllers:
       iperf3:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/iperf3
-          tag: 3.19.1@sha256:956deb56d19e42ca5c982f392ec2857885e37efbd5b5b17f5d98ec90d701656c
+          tag: 3.22.1@sha256:0803d3d526a9d9501a6c9f4e868d3efb03ea544c30687ab3568ce14592ada3c1
           pullPolicy: IfNotPresent
         args:
           - -s
