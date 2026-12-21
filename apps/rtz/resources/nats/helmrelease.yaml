@@ -75,8 +75,8 @@ spec:
           capabilities:
             drop: [ALL]
       image:
-        repository: jacob.pub/docker.io/natsio/prometheus-nats-exporter
-        tag: 0.20.3@sha256:4b8ddc1c86fec360b5cd3d5e1fbc6fb52bdafd5805bba3901cc52926538af255
+        repository: jacob.pub/ghcr.io/usa-reddragon/prometheus-nats-exporter-patched
+        tag: 0.20.3@sha256:e6a774d3e23fc689248b9173f0da48572c30d9dbf9a36ce77d1d4c5dcc6cd96b
       podMonitor:
         enabled: true
     natsBox:
