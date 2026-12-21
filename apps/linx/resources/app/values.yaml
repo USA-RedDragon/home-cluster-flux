@@ -19,8 +19,8 @@ controllers:
     containers:
       linx: &app
         image:
-          repository: jacob.pub/ghcr.io/gabe565/linx-server
-          tag: beta@sha256:4de095b8760eec80b3ae01623a3fbe21f9410b3c3976577f71ab98de209efbeb
+          repository: jacob.pub/ghcr.io/usa-reddragon/linx-server-patched
+          tag: main@sha256:95a210bfbe1f947ef7e181a753eb9e5cdfea9ec82d4f14584bf1a0cec2a7a791
           pullPolicy: IfNotPresent
         resources:
           requests: {}
