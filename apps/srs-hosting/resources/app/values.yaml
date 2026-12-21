@@ -10,7 +10,7 @@ controllers:
       srs-hosting:
         image:
           repository: jacob.pub/ghcr.io/srs-hosting/platform
-          tag: v0.0.16@sha256:106988760b8aa15987daf61120dbac00305610f1ad6982e6cd1a37dfb3555084
+          tag: v0.0.17@sha256:2a154cd3a39af566c862bb1f7bf51fb4eae26ad66996806cd6d92f431d449494
         env:
           - name: METRICS_ENABLED
             value: "true"
