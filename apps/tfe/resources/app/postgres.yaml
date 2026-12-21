@@ -5,7 +5,7 @@ metadata:
   namespace: tfe
 spec:
   instances: 3
-  imageName: jacob.pub/ghcr.io/cloudnative-pg/postgresql:16.9-22@sha256:cca50a94e2da46ddcaefb23260c805ed3b466763bd2a25e1617410176d5fd0ab
+  imageName: jacob.pub/ghcr.io/cloudnative-pg/postgresql:16.16-system-bookworm@sha256:dd8bfe388482515e05c868a93f6915fedb553fde20c86e736ab2833666c9f3a2
   enableSuperuserAccess: true
   bootstrap:
     initdb:
