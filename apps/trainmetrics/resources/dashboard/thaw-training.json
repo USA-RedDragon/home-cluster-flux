@@ -23,8 +23,8 @@
           "type": "grafana-postgresql-datasource",
           "uid": "trainmetrics"
         },
-        "query": "SELECT DISTINCT lane FROM runs ORDER BY lane",
-        "definition": "SELECT DISTINCT lane FROM runs ORDER BY lane",
+        "query": "SELECT DISTINCT COALESCE(group_name,'unassigned') AS lane FROM runs ORDER BY lane",
+        "definition": "SELECT DISTINCT COALESCE(group_name,'unassigned') AS lane FROM runs ORDER BY lane",
         "refresh": 1,
         "sort": 0,
         "multi": true,
@@ -48,8 +48,8 @@
           "type": "grafana-postgresql-datasource",
           "uid": "trainmetrics"
         },
-        "query": "SELECT name || ' #' || id AS __text, id::text AS __value FROM runs WHERE lane IN (${lane:sqlstring}) ORDER BY started DESC NULLS LAST, id DESC",
-        "definition": "SELECT name || ' #' || id AS __text, id::text AS __value FROM runs WHERE lane IN (${lane:sqlstring}) ORDER BY started DESC NULLS LAST, id DESC",
+        "query": "SELECT name || ' #' || id AS __text, id::text AS __value FROM runs WHERE COALESCE(group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY started DESC NULLS LAST, id DESC",
+        "definition": "SELECT name || ' #' || id AS __text, id::text AS __value FROM runs WHERE COALESCE(group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY started DESC NULLS LAST, id DESC",
         "refresh": 1,
         "sort": 0,
         "multi": true,
@@ -90,8 +90,8 @@
           "type": "grafana-postgresql-datasource",
           "uid": "trainmetrics"
         },
-        "query": "SELECT DISTINCT COALESCE(NULLIF(r.host,''),'unassigned') FROM runs r WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})",
-        "definition": "SELECT DISTINCT COALESCE(NULLIF(r.host,''),'unassigned') FROM runs r WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})",
+        "query": "SELECT DISTINCT COALESCE(NULLIF(r.host,''),'unassigned') FROM runs r WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})",
+        "definition": "SELECT DISTINCT COALESCE(NULLIF(r.host,''),'unassigned') FROM runs r WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})",
         "refresh": 1,
         "sort": 0,
         "multi": true,
@@ -143,7 +143,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'League/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'League/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -245,7 +245,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-nexto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-nexto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -347,7 +347,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-necto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-necto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -449,7 +449,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Policy Entropy')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Policy Entropy')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -531,7 +531,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Entropy Coef')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Entropy Coef')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -613,7 +613,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Overall Steps/Second')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'Overall Steps/Second')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -695,7 +695,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'BC/Held-out/Accuracy')\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'BC/Held-out/Accuracy')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -797,7 +797,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = ${metric:sqlstring})\n    AND r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = ${metric:sqlstring})\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -892,7 +892,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "SELECT r.name AS \"Run\", e.step, e.opponent, e.mode, e.score, e.lo, e.hi, e.games, e.details->>'ci' AS interval_method\nFROM evals e JOIN runs r ON r.id = e.run_id WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring}) ORDER BY e.step DESC, r.name, e.opponent, e.mode LIMIT 2000"
+          "rawSql": "SELECT r.name AS \"Run\", e.step,\n       COALESCE(e.details->>'opponent', e.details#>>'{context,opponent}', e.name) AS opponent,\n       COALESCE(e.details->>'mode', CASE\n         WHEN starts_with(e.name, (e.details#>>'{context,opponent}') || '/') THEN substr(e.name, length(e.details#>>'{context,opponent}') + 2)\n         WHEN e.details ? 'opponent' OR e.details#>>'{context,opponent}' IS NOT NULL THEN e.name\n       END) AS mode,\n       e.value AS score, e.lo, e.hi, e.n AS games, e.details->>'ci' AS interval_method\nFROM evals e JOIN runs r ON r.id = e.run_id WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY e.step DESC, r.name, opponent, mode LIMIT 2000"
         }
       ],
       "fieldConfig": {
@@ -1047,7 +1047,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "SELECT r.name AS \"Run\", r.id AS \"ID\", r.host, r.lane, r.started FROM runs r WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring}) ORDER BY r.started DESC NULLS LAST"
+          "rawSql": "SELECT r.name AS \"Run\", r.id AS \"ID\", r.host, COALESCE(r.group_name,'unassigned') AS lane, r.started FROM runs r WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY r.started DESC NULLS LAST"
         }
       ],
       "fieldConfig": {
@@ -1104,7 +1104,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "SELECT r.name AS \"Run\", a.step, a.kind, a.uri, a.bytes, a.created, a.sha256 FROM artifacts a JOIN runs r ON r.id = a.run_id WHERE r.id IN (${runs:sqlstring}) AND r.lane IN (${lane:sqlstring}) ORDER BY a.created DESC LIMIT 1000"
+          "rawSql": "SELECT r.name AS \"Run\", a.step, a.kind, a.uri, a.bytes, a.created, a.sha256 FROM artifacts a JOIN runs r ON r.id = a.run_id WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY a.created DESC LIMIT 1000"
         }
       ],
       "fieldConfig": {

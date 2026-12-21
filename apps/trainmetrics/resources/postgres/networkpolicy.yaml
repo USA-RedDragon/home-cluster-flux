@@ -30,3 +30,25 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: trainsink-ingress
+  namespace: trainmetrics
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: postgresql
+      cnpg.io/instanceRole: primary
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: trainmetrics
+            app.kubernetes.io/controller: trainsink
+            app.kubernetes.io/instance: trainsink
+            app.kubernetes.io/name: trainsink
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

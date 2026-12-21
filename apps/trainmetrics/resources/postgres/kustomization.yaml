@@ -9,5 +9,10 @@ configMapGenerator:
   - name: trainmetrics-schema
     files:
       - 001.sql
+      - 002.sql
+      - 003.sql
+      - 004.sql
+      - 005.sql
+      - 006.sql
     options:
       disableNameSuffixHash: true

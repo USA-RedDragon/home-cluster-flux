@@ -1896,8 +1896,8 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
   </tr>
   <tr>
     <td>trainmetrics</td>
-    <td></td>
-    <td></td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/trainmetrics/resources/trainsink/helm.yaml">trainsink</a></td>
     <td><a href="apps/trainmetrics/resources/postgres/postgres.yaml">postgresql</a></td>
   </tr>
 </table>

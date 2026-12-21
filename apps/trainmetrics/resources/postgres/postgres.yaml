@@ -19,6 +19,16 @@ spec:
         configMapRefs:
           - name: trainmetrics-schema
             key: 001.sql
+          - name: trainmetrics-schema
+            key: 002.sql
+          - name: trainmetrics-schema
+            key: 003.sql
+          - name: trainmetrics-schema
+            key: 004.sql
+          - name: trainmetrics-schema
+            key: 005.sql
+          - name: trainmetrics-schema
+            key: 006.sql
   managed:
     roles:
       - name: trainmetrics_reader
