@@ -16,7 +16,7 @@ controllers:
       mindustry:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/mindustry
-          tag: v146@sha256:9a7166a7a479cfa13f1a211d28a1ca73fce75ffc3c3bef2e93aab638fc4c8d32
+          tag: v146@sha256:9e1d2760b70277db0782f4895693914de5808d9e7283f1a8610d61adc1f44a39
           pullPolicy: IfNotPresent
         command:
           - /bin/ash
