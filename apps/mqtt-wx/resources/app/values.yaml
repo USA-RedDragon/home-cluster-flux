@@ -15,7 +15,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/mqtt-wx
-          tag: main@sha256:b69fd2c81e7be661eaf875168ef98785ed935f27a42e4230de03ba9fdab3504f
+          tag: main@sha256:b1d16e88a130c73d28a6f0ddc47791bb9c185b36875a1617ca75dae2272f944a
           pullPolicy: IfNotPresent
         envFrom:
         - secretRef:
