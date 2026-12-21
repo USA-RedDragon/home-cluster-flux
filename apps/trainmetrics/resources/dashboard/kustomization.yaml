@@ -5,6 +5,7 @@ configMapGenerator:
   - name: thaw-training-dashboard
     files:
       - thaw-training.json
+      - optuna-sweeps.json
     options:
       disableNameSuffixHash: true
       labels:

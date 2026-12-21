@@ -1,0 +1,476 @@
+{
+  "uid": "optuna-sweeps",
+  "title": "Optuna sweeps",
+  "tags": [
+    "training",
+    "optuna"
+  ],
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "timezone": "utc",
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "show_tests",
+        "label": "Show test studies",
+        "type": "custom",
+        "query": "No,Yes",
+        "current": {
+          "text": "No",
+          "value": "No"
+        },
+        "options": [
+          {
+            "text": "No",
+            "value": "No",
+            "selected": true
+          },
+          {
+            "text": "Yes",
+            "value": "Yes",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "allowCustomValue": false
+      },
+      {
+        "name": "study",
+        "label": "Study",
+        "type": "query",
+        "query": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n))\nSELECT study_name AS __text, study_id::text AS __value FROM visible\nUNION ALL\nSELECT 'No studies. Try showing test studies.', '-1' WHERE NOT EXISTS (SELECT FROM visible)\nORDER BY 1",
+        "definition": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n))\nSELECT study_name AS __text, study_id::text AS __value FROM visible\nUNION ALL\nSELECT 'No studies. Try showing test studies.', '-1' WHERE NOT EXISTS (SELECT FROM visible)\nORDER BY 1",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "optuna"
+        },
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": [],
+        "hide": 0,
+        "allowCustomValue": false,
+        "sort": 0,
+        "regex": ""
+      },
+      {
+        "name": "parameter",
+        "label": "Parameters",
+        "type": "query",
+        "query": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n), names AS (\n  SELECT DISTINCT p.param_name FROM selected JOIN public.trial_params p USING (trial_id)\n)\nSELECT param_name AS __text, param_name AS __value FROM names\nUNION ALL SELECT 'No parameters', '' WHERE NOT EXISTS (SELECT FROM names)\nORDER BY 1",
+        "definition": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n), names AS (\n  SELECT DISTINCT p.param_name FROM selected JOIN public.trial_params p USING (trial_id)\n)\nSELECT param_name AS __text, param_name AS __value FROM names\nUNION ALL SELECT 'No parameters', '' WHERE NOT EXISTS (SELECT FROM names)\nORDER BY 1",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "optuna"
+        },
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "allowCustomValue": false,
+        "sort": 0,
+        "regex": ""
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Trial counts",
+      "id": 1,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "optuna"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "optuna"
+          },
+          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n)\nSELECT count(*) AS \"Trials\",\n       count(*) FILTER (WHERE state = 'COMPLETE') AS \"Completed\",\n       count(*) FILTER (WHERE state = 'PRUNED') AS \"Pruned\",\n       count(*) FILTER (WHERE state = 'FAIL') AS \"Failed\"\nFROM selected HAVING count(*) > 0"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pruned"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "type": "trend",
+      "title": "Objective by trial",
+      "id": 2,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "optuna"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "description": "Only completed trials with a finite value count toward the best score. The line follows the study’s goal: higher or lower. For studies with several objectives, this page uses the first.",
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "optuna"
+          },
+          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n), scores AS (\n  SELECT t.number, d.direction, CASE WHEN t.state = 'COMPLETE' AND v.value_type = 'FINITE' THEN v.value END AS score\n  FROM selected t\nLEFT JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\n  JOIN public.study_directions d ON d.study_id = t.study_id AND d.objective = 0\n)\nSELECT number AS \"Trial\", score AS \"Objective\",\n       CASE WHEN direction = 'MINIMIZE' THEN min(score) OVER w\n            WHEN direction = 'MAXIMIZE' THEN max(score) OVER w END AS \"Best so far\"\nFROM scores\nWINDOW w AS (ORDER BY number ROWS UNBOUNDED PRECEDING)\nUNION ALL SELECT NULL::int, NULL::float8, NULL::float8 WHERE NOT EXISTS (SELECT FROM scores)\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "showPoints": "always",
+            "pointSize": 9,
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "axisLabel": "Objective"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Best so far"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineInterpolation",
+                "value": "stepAfter"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trial"
+            },
+            "properties": [
+              {
+                "id": "custom.axisLabel",
+                "value": "Trial"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Trial",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Trials",
+      "id": 3,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "optuna"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 7
+      },
+      "description": "Pruned trials may show their last reported value. Running trials show elapsed time. Scroll across the table for parameters on a phone.",
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "optuna"
+          },
+          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n)\nSELECT t.number AS \"Trial\",\n       CASE t.state WHEN 'FAIL' THEN 'Failed' WHEN 'COMPLETE' THEN 'Completed' ELSE initcap(t.state::text) END AS \"State\",\n       CASE WHEN v.value_type = 'FINITE' THEN v.value END AS \"Value\",\n       extract(epoch FROM (coalesce(t.datetime_complete, CASE WHEN t.state = 'RUNNING' THEN localtimestamp END) - t.datetime_start))::float8 AS \"Duration\",\n       (SELECT string_agg(p.param_name || ' = ' || (CASE WHEN p.distribution_json::jsonb->>'name' = 'CategoricalDistribution'\n      THEN p.distribution_json::jsonb->'attributes'->'choices'->(p.param_value::int)\n      ELSE to_jsonb(p.param_value) END)::text, ', ' ORDER BY p.param_name)\n        FROM public.trial_params p WHERE p.trial_id = t.trial_id) AS \"Parameters\"\nFROM selected t\nLEFT JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\nORDER BY t.number DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "-"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trial"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 52
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.width",
+                "value": 108
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Parameters"
+            },
+            "properties": [
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Parameter: ${parameter:text}",
+      "id": 4,
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "optuna"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 9
+      },
+      "description": "Each bar shows one completed trial. Labels show the setting and trial number. Numeric settings are sorted from low to high. Categories follow the order in the study.",
+      "targets": [
+        {
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "optuna"
+          },
+          "rawSql": "WITH visible AS (SELECT s.study_id, s.study_name\nFROM public.studies s\nWHERE ${show_tests:sqlstring} = 'Yes' OR NOT EXISTS (\n  SELECT 1 FROM public.study_user_attributes a\n  WHERE a.study_id = s.study_id AND a.key = 'test' AND a.value_json::jsonb = 'true'::jsonb\n)),\nselected AS (\n  SELECT t.* FROM public.trials t JOIN visible s USING (study_id)\n  WHERE s.study_id::text = ${study:sqlstring}\n)\nSELECT (CASE WHEN p.distribution_json::jsonb->>'name' = 'CategoricalDistribution'\n      THEN p.distribution_json::jsonb->'attributes'->'choices'->(p.param_value::int)\n      ELSE to_jsonb(p.param_value) END)::text || '  ·  #' || t.number AS \"Setting and trial\",\n       v.value AS \"Objective\"\nFROM selected t\nJOIN public.trial_params p USING (trial_id)\nLEFT JOIN public.trial_values v ON v.trial_id = t.trial_id AND v.objective = 0\nWHERE p.param_name IN (${parameter:sqlstring}) AND t.state = 'COMPLETE' AND v.value_type = 'FINITE'\nORDER BY p.param_value, t.number"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "custom": {
+            "axisLabel": "Objective",
+            "fillOpacity": 78
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "Setting and trial",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        },
+        "groupWidth": 0.75,
+        "barWidth": 0.8,
+        "xTickLabelRotation": 0
+      },
+      "repeat": "parameter",
+      "repeatDirection": "h",
+      "maxPerRow": 2
+    }
+  ],
+  "description": "Compare completed trials and see which settings were tried. Counts and charts cover the whole study."
+}
