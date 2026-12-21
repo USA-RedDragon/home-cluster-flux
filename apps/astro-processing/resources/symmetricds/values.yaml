@@ -29,7 +29,7 @@ controllers:
       clear-stale-hosts:
         image:
           repository: jacob.pub/ghcr.io/cloudnative-pg/postgresql
-          tag: "17.5-22@sha256:b1deeed2aa998b2f381e39c5cadb9ec06127708c8bd62965743af19abf21628f"
+          tag: "17.12-system-bookworm@sha256:8ccbe253edf658d06d2e3c52f3a9921058d4a3c45a69f2ec5ca2aeab708761ae"
         command:
           - psql
           - -v
