@@ -958,7 +958,7 @@ grafana:
   image:
     registry: jacob.pub
     repository: docker.io/grafana/grafana
-    tag: 13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+    tag: 13.3.3-ubuntu@sha256:6420751db9c50fd5e2a4a9b889094b385f1e9622e0de8c0d3531dc5ca2602da0
 
   downloadDashboardsImage:
     registry: jacob.pub
