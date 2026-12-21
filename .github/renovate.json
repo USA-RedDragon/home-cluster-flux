@@ -349,6 +349,21 @@
             "automerge": true
         },
         {
+            "description": "Do not restart Path of Titans for an unattended image rebuild; digest changes require a zero-player rollout window",
+            "matchDatasources": [
+                "docker"
+            ],
+            "matchPackageNames": [
+                "/(^|\\/)ghcr\\.io/srs-hosting/path-of-titans$/"
+            ],
+            "matchUpdateTypes": [
+                "digest",
+                "pinDigest"
+            ],
+            "dependencyDashboardApproval": true,
+            "automerge": false
+        },
+        {
             "description": "sdr-enthusiasts tags are <variant>-build-<n>, e.g. telegraf-build-845; docker versioning rejects them",
             "matchDatasources": [
                 "docker"
