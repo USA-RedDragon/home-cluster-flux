@@ -22,7 +22,7 @@ controllers:
       rdio-scanner:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/rdio-scanner
-          tag: v7.2.30@sha256:93c610aafb9a94eada4e4d1d3b8c1d0bef91675dcdc56e80339099d841885794
+          tag: v7.2.31@sha256:9305c9aca4d2a036a3f4ab516bc539acd98b0fbd14a8720c7f1e2c3fecf56b96
           pullPolicy: IfNotPresent
         securityContext:
           readOnlyRootFilesystem: true
