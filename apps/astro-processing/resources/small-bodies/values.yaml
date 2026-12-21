@@ -19,7 +19,7 @@ controllers:
       app:
         image: &image
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-small-bodies
-          tag: "beta@sha256:4b2de72012ae91f7fb3ccb12cd47fa3419e6c2f7e050d3e0e068f2a089e146df"
+          tag: "beta@sha256:34277faf55be40e97be8d35d9768cf552d8aff888f522de61ec1505720e19f99"
         args: ["serve"]
         env: &env
           S3_ENDPOINT: minio.minio.svc:9000

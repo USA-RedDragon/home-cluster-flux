@@ -45,7 +45,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-stacker
-          tag: "beta@sha256:3b400ca1a36efcbbca3e27826917a62b0cce7023b177eee0eabec18bf5fd6b35"
+          tag: "beta@sha256:3d0268b9c69e98e8895d149dafadb9d5e979c19001b9bd0e86540bbd8ca991ba"
         command: ["/astro-stacker"]
         args: ["vet", "--budget", "3h"]
         envFrom:
@@ -161,7 +161,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-tess
-          tag: "beta@sha256:d09267e0d2226e7a611d0b0fa475c87a08f58ab20e263ce9a03e46383dd155d6"
+          tag: "beta@sha256:0602923eae9b11d10a4ec1fe3d6bac595a4f795c0215634cac3d685fcab3afe1"
         args: ["--work", "/work", "--max-minutes", "50", "--stop-minutes", "80", "--field-mag", "-1"]
         env:
           S3_ENDPOINT: minio.minio.svc:9000
