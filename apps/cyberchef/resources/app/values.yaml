@@ -9,8 +9,8 @@ controllers:
     containers:
       cyberchef:
         image:
-          repository: jacob.pub/ghcr.io/gchq/cyberchef
-          tag: 11.5.0@sha256:f04a39926344faf8e4cbbc8c92fb125d2b466f9be62db09aff23c7c406101a51
+          repository: jacob.pub/ghcr.io/usa-reddragon/cyberchef-patched
+          tag: main@sha256:8350c06c7b00195bb038067b17e0a960f78abc292c0ca1a94e6a411c730dcea5
           pullPolicy: IfNotPresent
         resources:
           limits:
