@@ -19,6 +19,8 @@ jobs:
       pull-requests: write
     env:
       KYVERNO_VERSION: v1.19.2
+      # Includes the changed-only fix for ConfigMaps emitted by dependency Kustomizations.
+      FLATE_REV: 764db90413767154ab95dd260969be2e3af2ae50
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,15 +34,15 @@ jobs:
           cache: false
 
       - name: Setup flate
-        run: go install github.com/home-operations/flate/cmd/flate@ff32c0becff81024e2f2ba6b81a6c53889936fd5
+        run: go install "github.com/home-operations/flate/cmd/flate@${FLATE_REV}"
 
       - name: Cache flate
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/flate
-          key: ${{ runner.os }}-flate-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ runner.os }}-kyverno-flate-${{ env.FLATE_REV }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys:
-            ${{ runner.os }}-flate-
+            ${{ runner.os }}-kyverno-flate-${{ env.FLATE_REV }}-
 
       - name: Render Changed Resources
         env:
