@@ -23,7 +23,7 @@ controllers:
       wireguard:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/wireguard
-          tag: main@sha256:1fca4f1fc917a46e1443dffc1201ed9f516e12fb29dba9471e74762834901cc6
+          tag: main@sha256:ef05133aebdb62af61031d8cbf08712625592ad1508e39cdbcf4cac50915f5f7
           pullPolicy: IfNotPresent
         command:
           - /bin/sh
