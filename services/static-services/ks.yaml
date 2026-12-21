@@ -8,6 +8,10 @@ spec:
   targetNamespace: static-services
   path: ./services/static-services/resources
   prune: true
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: training-streams
   sourceRef:
     kind: GitRepository
     namespace: flux-system

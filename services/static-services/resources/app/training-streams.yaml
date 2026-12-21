@@ -1,0 +1,55 @@
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: training-streams
+  namespace: static-services
+  labels:
+    kubernetes.io/service-name: training-streams
+    endpointslice.kubernetes.io/managed-by: cluster-admins
+addressType: IPv4
+endpoints:
+  - addresses:
+      - "${TRAINING_STREAMS_IPV4}"
+    conditions:
+      ready: true
+ports:
+  - name: http
+    port: 8888
+    protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: training-streams
+  namespace: static-services
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8888
+      protocol: TCP
+      targetPort: 8888
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: training-streams
+  namespace: static-services
+spec:
+  hostnames:
+    - streams.mcswain.dev
+  parentRefs:
+    - name: internal
+      namespace: envoy-gateway-system
+      sectionName: https
+  rules:
+    - matches:
+        - method: GET
+          path:
+            type: RegularExpression
+            value: '^/f10-[a-z0-9-]+/[A-Za-z0-9_.-]*$'
+      backendRefs:
+        - name: training-streams
+          port: 8888
+      timeouts:
+        request: 60s
