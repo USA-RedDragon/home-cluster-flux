@@ -1,0 +1,61 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: kromgo-legacy-badges
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kromgo
+  lua:
+    - type: Inline
+      inline: |
+        -- Preserve the published kashalls/kromgo badge URLs and Shields JSON default.
+        -- Only aliases for the original eleven metrics are translated.
+        local ids = {
+          ["Nodes"] = "nodes",
+          ["Pods"] = "pods",
+          ["CPU"] = "cpu",
+          ["Total CPUs"] = "total_cpus",
+          ["Memory"] = "memory",
+          ["Total Memory"] = "total_memory",
+          ["Disk Latency"] = "disk_latency",
+          ["Disk Throughput"] = "disk_throughput",
+          ["Disk Capacity"] = "disk_capacity",
+          ["Disk Reserved"] = "disk_reserved",
+          ["Disk Usage"] = "disk_usage",
+        }
+        local function unescape(value, form)
+          if form then value = value:gsub("%+", " ") end
+          return (value:gsub("%%(%x%x)", function(byte)
+            return string.char(tonumber(byte, 16))
+          end))
+        end
+        function envoy_on_request(handle)
+          local headers = handle:headers()
+          local uri = headers:get(":path") or ""
+          local path, query = uri:match("^([^?]*)%??(.*)$")
+          local metric = unescape(path:sub(2), false)
+          if metric ~= "query" and not ids[metric] then return end
+          local params, forwarded = {}, {}
+          for entry in query:gmatch("[^&]+") do
+            local key, value = entry:match("^([^=]*)=?(.*)$")
+            key = unescape(key, true)
+            if params[key] == nil then params[key] = unescape(value, true) end
+            if key ~= "format" and key ~= "metric" then
+              forwarded[#forwarded + 1] = entry
+            end
+          end
+          if metric == "query" then metric = params.metric end
+          local id = ids[metric]
+          if not id then return end
+          local format = params.format
+          if format == nil or format == "" or format == "json" then
+            forwarded[#forwarded + 1] = "format=shields"
+          elseif format == "badge" then
+            forwarded[#forwarded + 1] = "format=badge"
+          else
+            return
+          end
+          headers:replace(":path", "/badges/" .. id .. "?" .. table.concat(forwarded, "&"))
+        end

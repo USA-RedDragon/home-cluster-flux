@@ -9,8 +9,8 @@ controllers:
     containers:
       kromgo:
         image:
-          repository: jacob.pub/ghcr.io/kashalls/kromgo
-          tag: v0.10.0@sha256:965ecc92d68dc1a4a969397855367bbc70da03227a941ea607b73bb7e0b78fd6
+          repository: jacob.pub/ghcr.io/home-operations/kromgo
+          tag: 0.16.4@sha256:f55f7b5590a394e3ea47f5debf8c75e01898c3f915331aa28568b6fd8d426310
           pullPolicy: IfNotPresent
         resources:
           limits:
@@ -21,16 +21,26 @@ controllers:
         probes:
           liveness:
             enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8080
           readiness:
             enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /readyz
+                port: 8080
           startup:
             enabled: true
         env:
-          - name: PROMETHEUS_URL
+          - name: KROMGO_PROMETHEUS_URL
             value: http://prometheus-stack-kube-prom-prometheus.monitoring.svc.cluster.local:9090
-          - name: SERVER_HOST
+          - name: KROMGO_SERVER_HOST
             value: 0.0.0.0
-          - name: HEALTH_HOST
+          - name: KROMGO_METRICS_HOST
             value: 0.0.0.0
 
 service:
@@ -44,59 +54,70 @@ configMaps:
   config:
     data:
       config.yaml: |
-        metrics:
-          - name: Nodes
+        cache:
+          enabled: false
+        defaults:
+          badge:
+            font: verdana
+        badges:
+          - id: nodes
+            title: Nodes
             query: count(count by(node) (kube_node_status_condition{condition="Ready"}))
+            valueExpr: 'humanizeFloat(result)'
 
-          - name: Pods
+          - id: pods
+            title: Pods
             query: sum(kube_pod_status_phase{phase="Running"})
+            valueExpr: 'humanizeFloat(result)'
 
-          - name: CPU
+          - id: cpu
+            title: CPU
             query: round(sum(avg(instance:node_cpu_utilisation:rate5m)*100), 0.1)
-            suffix: "%"
-            colors:
-              - { color: "green", min: 0, max: 20 }
-              - { color: "orange", min: 21, max: 30 }
-              - { color: "red", min: 31, max: 9999 }
+            valueExpr: 'humanizeFloat(result) + "%"'
+            colorExpr: 'result >= 31.0 && result <= 9999.0 ? "red" : result >= 21.0 && result <= 30.0 ? "orange" : result >= 0.0 && result <= 20.0 ? "green" : ""'
 
-          - name: Total CPUs
+          - id: total_cpus
+            title: Total CPUs
             query: sum(instance:node_num_cpu:sum{})
+            valueExpr: 'humanizeFloat(result)'
 
-          - name: Memory
+          - id: memory
+            title: Memory
             query: round(sum(node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes) * 100, 0.1)
-            suffix: "%"
-            colors:
-              - { color: green, min: 0, max: 55 }
-              - { color: orange, min: 56, max: 75 }
-              - { color: red, min: 76, max: 9999 }
+            valueExpr: 'humanizeFloat(result) + "%"'
+            colorExpr: 'result >= 76.0 && result <= 9999.0 ? "red" : result >= 56.0 && result <= 75.0 ? "orange" : result >= 0.0 && result <= 55.0 ? "green" : ""'
 
-          - name: Total Memory
+          - id: total_memory
+            title: Total Memory
             query: round(sum(node_memory_MemTotal_bytes)/1024/1024/1024, 0.1)
-            suffix: "GiB"
+            valueExpr: 'humanizeFloat(result) + "GiB"'
 
-          - name: Disk Latency
+          - id: disk_latency
+            title: Disk Latency
             query: round(((avg(longhorn_volume_write_latency{})+avg(longhorn_volume_read_latency{}))/2)/1000000, 0.1)
-            suffix: "ms"
+            valueExpr: 'humanizeFloat(result) + "ms"'
 
-          - name: Disk Throughput
+          - id: disk_throughput
+            title: Disk Throughput
             query: round(((avg(longhorn_volume_write_throughput{})+avg(longhorn_volume_read_throughput{}))/2)/1024/1024, 0.1)
-            suffix: "MiB/s"
+            valueExpr: 'humanizeFloat(result) + "MiB/s"'
 
-          - name: Disk Capacity
+          - id: disk_capacity
+            title: Disk Capacity
             query: round(sum(longhorn_node_storage_capacity_bytes{})/1024/1024/1024/1024, 0.1)
-            suffix: "TiB"
+            valueExpr: 'humanizeFloat(result) + "TiB"'
 
-          - name: Disk Reserved
+          - id: disk_reserved
+            title: Disk Reserved
             query: round(sum(longhorn_node_storage_reservation_bytes{})/1024/1024/1024/1024, 0.1)
-            suffix: "TiB"
+            valueExpr: 'humanizeFloat(result) + "TiB"'
 
-          - name: Disk Usage
+          - id: disk_usage
+            title: Disk Usage
             query: round((sum(longhorn_node_storage_reservation_bytes{} + longhorn_node_storage_usage_bytes) / sum(longhorn_node_storage_capacity_bytes))*100, 0.1)
-            colors:
-              - { color: green, min: 0, max: 55 }
-              - { color: orange, min: 56, max: 75 }
-              - { color: red, min: 76, max: 9999 }
-            suffix: "%"
+            valueExpr: 'humanizeFloat(result) + "%"'
+            colorExpr: 'result >= 76.0 && result <= 9999.0 ? "red" : result >= 56.0 && result <= 75.0 ? "orange" : result >= 0.0 && result <= 55.0 ? "green" : ""'
+
 
 persistence:
   config:
@@ -106,7 +127,7 @@ persistence:
     advancedMounts:
       kromgo:
         kromgo:
-          - path: /kromgo/config.yaml
+          - path: /config/config.yaml
             subPath: config.yaml
 
 route:
