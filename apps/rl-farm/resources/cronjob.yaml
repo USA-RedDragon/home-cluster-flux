@@ -27,6 +27,14 @@ spec:
           priorityClassName: batch
           nodeSelector:
             kubernetes.io/arch: amd64
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: kubernetes.io/hostname
+                        operator: NotIn
+                        values: [alpha]
           automountServiceAccountToken: false
           enableServiceLinks: false
           terminationGracePeriodSeconds: 20
@@ -74,11 +82,11 @@ spec:
               resources:
                 requests:
                   cpu: 250m
-                  memory: 2Gi
+                  memory: 4Gi
                   ephemeral-storage: 256Mi
                 limits:
                   cpu: "1"
-                  memory: 2Gi
+                  memory: 4Gi
                   ephemeral-storage: 2Gi
               volumeMounts:
                 - {name: scratch, mountPath: /w}
