@@ -2,7 +2,7 @@
   "title": "Thaw training",
   "uid": "thaw-training",
   "schemaVersion": 40,
-  "version": 3,
+  "version": 4,
   "editable": true,
   "tags": [
     "training"
@@ -17,7 +17,7 @@
     "list": [
       {
         "name": "lane",
-        "label": "Lane",
+        "label": "Group",
         "type": "query",
         "datasource": {
           "type": "grafana-postgresql-datasource",
@@ -122,7 +122,7 @@
     {
       "type": "marcusolsson-dynamictext-panel",
       "title": "Live training",
-      "description": "Choose one run to watch its live stream on the private network.",
+      "description": "Shows the first selected run with a stream and a training update in the last 30 minutes. This allows for delayed imports. The window will be shortened once runs send updates directly.",
       "pluginVersion": "6.3.1",
       "id": 20,
       "gridPos": {
@@ -144,14 +144,14 @@
           },
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH selected AS (\n  SELECT name, COALESCE(NULLIF(params->>'stream', ''),\n    regexp_replace(name, '^f10-(team|solo)-open-(pilot[0-9]+[a-z]*)$', 'f10-\\2')) AS stream\n  FROM runs\n  WHERE id IN (${runs:sqlstring}) AND COALESCE(group_name,'unassigned') IN (${lane:sqlstring})\n)\nSELECT CASE WHEN count(*) = 1 AND min(stream) ~ '^f10-[a-z0-9-]+$' THEN min(stream) END AS stream\nFROM selected\n"
+          "rawSql": "WITH selected AS (\n  SELECT s.pos, r.name, COALESCE(NULLIF(r.params->>'stream', ''),\n    regexp_replace(r.name, '^f10-(team|solo)-open-(pilot[0-9]+[a-z]*)$', 'f10-\\2')) AS stream\n  FROM unnest(ARRAY[${runs:sqlstring}]::text[]) WITH ORDINALITY AS s(run_id, pos)\n  JOIN runs r ON r.id::text = s.run_id\n  WHERE COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n    AND r.last_point_at BETWEEN now() - interval '30 minutes' AND now()\n), candidates AS (\n  SELECT DISTINCT ON (stream) pos, name, stream FROM selected\n  WHERE stream ~ '^f10-[a-z0-9-]+$'\n  ORDER BY stream, pos\n)\nSELECT COALESCE(json_agg(json_build_object('name', name, 'stream', stream)\n                         ORDER BY pos)::text, '[]') AS candidates\nFROM candidates"
         }
       ],
       "options": {
         "renderMode": "everyRow",
         "content": "<div></div>",
-        "defaultContent": "",
-        "afterRender": "const host = context.element;\nconst stream = context.data.stream;\nif (!/^f10-[a-z0-9-]+$/.test(stream)) {\n  host.replaceChildren();\n  return;\n}\nconst url = 'https://streams.mcswain.dev/' + stream + '/';\nconst tile = host.closest('.react-grid-item');\nconst panel = host.closest('section');\n// Grafana stacks tiles in normal flow on phones. Only shrink that layout.\nconst fit = () => {\n  if (!tile || !panel) return;\n  const stacked = getComputedStyle(tile).position === 'static';\n  const frame = host.querySelector('iframe');\n  if (frame) frame.style.height = stacked ? 'auto' : '350px';\n  const videoWidth = host.clientWidth - 16;\n  const cap = stacked ? Math.ceil(Math.min(350, videoWidth * 9 / 16) + 58) + 'px' : '';\n  tile.style.maxHeight = panel.style.maxHeight = cap;\n};\nconst observer = new ResizeObserver(fit);\nobserver.observe(host);\nfit();\nconst cleanup = () => {\n  observer.disconnect();\n  if (tile && panel) tile.style.maxHeight = panel.style.maxHeight = '';\n};\nif (host.querySelector('iframe')?.src === url) return cleanup;\nhost.replaceChildren();\nconst probe = new AbortController();\nconst timeout = setTimeout(() => probe.abort(), 6000);\nfetch(url, {signal: probe.signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error'})\n  .then(response => {\n    if (!response.ok || probe.signal.aborted || !host.isConnected) return;\n    const frame = document.createElement('iframe');\n    frame.title = 'Live training: ' + stream;\n    frame.allow = 'autoplay; fullscreen';\n    frame.referrerPolicy = 'no-referrer';\n    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');\n    frame.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;max-height:350px;border:0';\n    frame.src = url;\n    host.replaceChildren(frame);\n    fit();\n  })\n  .catch(() => {})\n  .finally(() => clearTimeout(timeout));\nreturn () => { clearTimeout(timeout); probe.abort(); cleanup(); };",
+        "defaultContent": "No live stream for the selected runs.",
+        "afterRender": "const host = context.element;\nconst data = context.data.candidates;\nconst runs = (typeof data === 'string' ? JSON.parse(data) : data || [])\n  .filter(run => typeof run.stream === 'string' && /^f10-[a-z0-9-]+$/.test(run.stream));\nconst empty = runs.length ? 'No live stream for the selected runs.' : 'No live stream with training updates in the last 30 minutes.';\nconst unreachable = 'Cannot reach the stream server. Check your private network connection.';\nconst origin = 'https://streams.mcswain.dev/';\nconst url = run => origin + run.stream + '/';\nconst tile = host.closest('.react-grid-item');\nconst panel = host.closest('section');\n// Grafana stacks tiles in normal flow on phones. Only shrink that layout.\nconst fit = () => {\n  if (!tile || !panel) return;\n  const stacked = getComputedStyle(tile).position === 'static';\n  const frame = host.querySelector('iframe');\n  if (frame) frame.style.height = stacked ? 'auto' : '320px';\n  const video = frame ? Math.min(320, (host.clientWidth - 16) * 9 / 16) : 36;\n  const cap = stacked ? Math.ceil(video + 88) + 'px' : '';\n  tile.style.maxHeight = panel.style.maxHeight = cap;\n};\nconst observer = new ResizeObserver(fit);\nobserver.observe(host);\nconst controller = new AbortController();\nconst {signal} = controller;\nconst old = host.querySelector('iframe');\nconst suffix = document.createElement('span');\n// On phones Grafana replaces the heading after it measures the panel.\nfunction label() {\n  const title = panel?.querySelector('h2[title=\"Live training\"]');\n  if (title && suffix.parentNode !== title) title.append(suffix);\n  return title;\n}\nconst titles = new MutationObserver(label);\nif (!old || !runs.some(run => url(run) === old.src)) {\n  host.textContent = runs.length ? 'Checking for live video...' : empty;\n}\nfit();\nfunction show(run) {\n  const title = 'Live training: ' + run.name;\n  suffix.textContent = ': ' + run.name;\n  const titleNode = label();\n  if (panel) titles.observe(panel, {childList:true, subtree:true});\n  if (old?.src === url(run) && old.title === title) return;\n  const heading = document.createElement('h3');\n  heading.textContent = run.name;\n  heading.style.cssText = 'font-size:14px;font-weight:600;margin:0 0 6px;overflow-wrap:anywhere';\n  const frame = document.createElement('iframe');\n  frame.title = title;\n  frame.allow = 'autoplay; fullscreen';\n  frame.referrerPolicy = 'no-referrer';\n  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');\n  frame.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;max-height:320px;border:0';\n  frame.src = url(run);\n  if (titleNode) host.replaceChildren(frame);\n  else host.replaceChildren(heading, frame);\n  fit();\n}\n// The player page loads for offline streams too. MediaMTX redirects playlist\n// requests through a cookie check before returning the master or a 404.\nasync function select() {\n  let failed = false;\n  for (const run of runs) {\n    if (signal.aborted || !host.isConnected) return;\n    try {\n      const playlist = url(run) + 'index.m3u8';\n      const response = await fetch(playlist, {signal, credentials: 'omit',\n        referrerPolicy: 'no-referrer', cache: 'no-store'});\n      if (response.status === 404) continue;\n      if (response.ok && response.url.split('?')[0] === playlist &&\n          (await response.text()).startsWith('#EXTM3U')) {\n        if (!signal.aborted && host.isConnected) show(run);\n        return;\n      }\n      failed = true;\n    } catch {\n      // The same private host serves all runs. Avoid retrying a network outage.\n      failed = true;\n      break;\n    }\n  }\n  if (!signal.aborted && host.isConnected) {\n    host.textContent = failed ? unreachable : empty;\n    fit();\n  }\n}\nconst timeout = setTimeout(() => {\n  controller.abort();\n  if (host.isConnected) { host.textContent = unreachable; fit(); }\n}, 8000);\nselect().finally(() => clearTimeout(timeout));\nreturn () => {\n  clearTimeout(timeout);\n  controller.abort();\n  titles.disconnect();\n  suffix.remove();\n  observer.disconnect();\n  if (tile && panel) tile.style.maxHeight = panel.style.maxHeight = '';\n};",
         "editors": [
           "afterRender"
         ],
@@ -182,7 +182,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'League/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH selected AS (\n  SELECT id, name FROM runs\n  WHERE id IN (${runs:sqlstring}) AND COALESCE(group_name,'unassigned') IN (${lane:sqlstring})\n), counts AS (\n  SELECT run_id, step, round(rate * games) AS wins, games\n  FROM (\n    SELECT p.run_id, p.step,\n         max(p.value) FILTER (WHERE m.name = 'League/Win Rate') AS rate,\n         round(max(p.value) FILTER (WHERE m.name = 'League/Episodes') *\n              (1 - max(p.value) FILTER (WHERE m.name = 'League/Draw Rate'))) AS games\n    FROM points p JOIN metrics m ON m.id = p.metric_id\n    JOIN selected r ON r.id = p.run_id\n    WHERE m.name IN ('League/Win Rate', 'League/Episodes', 'League/Draw Rate')\n    GROUP BY p.run_id, p.step\n  ) AS recorded\n), by_step AS (\n  SELECT run_id, step, sum(wins) AS wins, sum(games) AS games\n  FROM counts WHERE games > 0 AND wins BETWEEN 0 AND games\n  GROUP BY run_id, step\n), samples AS (\n  SELECT run_id, step, sum(wins) OVER w / sum(games) OVER w AS value,\n         ntile(1200) OVER (PARTITION BY run_id ORDER BY step) AS bin\n  FROM by_step\n  WINDOW w AS (PARTITION BY run_id ORDER BY step ROWS BETWEEN 49 PRECEDING AND CURRENT ROW)\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(replace(r.name,'f10-team-open-',''),'f10-solo-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN selected r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -196,7 +196,7 @@
             "showPoints": "auto",
             "pointSize": 4,
             "spanNulls": true,
-            "fillOpacity": 4
+            "fillOpacity": 0
           }
         },
         "overrides": [
@@ -247,7 +247,7 @@
           "sort": "desc"
         }
       },
-      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "description": "Wins divided by games over the last 50 iterations with recorded results, or fewer at the start. League games that ended in a draw do not count. Iterations without game counts are skipped.",
       "transformations": [
         {
           "id": "groupingToMatrix",
@@ -284,7 +284,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-nexto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH selected AS (\n  SELECT id, name FROM runs\n  WHERE id IN (${runs:sqlstring}) AND COALESCE(group_name,'unassigned') IN (${lane:sqlstring})\n), counts AS (\n  SELECT p.run_id, p.step,\n         max(p.value) FILTER (WHERE m.name LIKE '%/Goals For') AS wins,\n         max(p.value) FILTER (WHERE m.name LIKE '%/Episodes') AS games\n  FROM points p JOIN metrics m ON m.id = p.metric_id\n  JOIN selected r ON r.id = p.run_id\n  WHERE m.name IN ('External/nexto/Goals For', 'External/nexto/Episodes',\n                   'External/league-nexto/Goals For', 'External/league-nexto/Episodes')\n  GROUP BY p.run_id, p.step, split_part(m.name, '/', 2)\n), by_step AS (\n  SELECT run_id, step, sum(wins) AS wins, sum(games) AS games\n  FROM counts WHERE games > 0 AND wins BETWEEN 0 AND games\n  GROUP BY run_id, step\n), samples AS (\n  SELECT run_id, step, sum(wins) OVER w / sum(games) OVER w AS value,\n         ntile(1200) OVER (PARTITION BY run_id ORDER BY step) AS bin\n  FROM by_step\n  WINDOW w AS (PARTITION BY run_id ORDER BY step ROWS BETWEEN 49 PRECEDING AND CURRENT ROW)\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(replace(r.name,'f10-team-open-',''),'f10-solo-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN selected r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -298,7 +298,7 @@
             "showPoints": "auto",
             "pointSize": 4,
             "spanNulls": true,
-            "fillOpacity": 4
+            "fillOpacity": 0
           }
         },
         "overrides": [
@@ -349,7 +349,7 @@
           "sort": "desc"
         }
       },
-      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "description": "Wins divided by games over the last 50 iterations with recorded results, or fewer at the start. Includes both scheduled and league games against Nexto. Draws count as games but not wins. Iterations without game counts are skipped.",
       "transformations": [
         {
           "id": "groupingToMatrix",
@@ -386,7 +386,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'External/league-necto/Win Rate')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH selected AS (\n  SELECT id, name FROM runs\n  WHERE id IN (${runs:sqlstring}) AND COALESCE(group_name,'unassigned') IN (${lane:sqlstring})\n), counts AS (\n  SELECT p.run_id, p.step,\n         max(p.value) FILTER (WHERE m.name LIKE '%/Goals For') AS wins,\n         max(p.value) FILTER (WHERE m.name LIKE '%/Episodes') AS games\n  FROM points p JOIN metrics m ON m.id = p.metric_id\n  JOIN selected r ON r.id = p.run_id\n  WHERE m.name IN ('External/necto/Goals For', 'External/necto/Episodes',\n                   'External/league-necto/Goals For', 'External/league-necto/Episodes')\n  GROUP BY p.run_id, p.step, split_part(m.name, '/', 2)\n), by_step AS (\n  SELECT run_id, step, sum(wins) AS wins, sum(games) AS games\n  FROM counts WHERE games > 0 AND wins BETWEEN 0 AND games\n  GROUP BY run_id, step\n), samples AS (\n  SELECT run_id, step, sum(wins) OVER w / sum(games) OVER w AS value,\n         ntile(1200) OVER (PARTITION BY run_id ORDER BY step) AS bin\n  FROM by_step\n  WINDOW w AS (PARTITION BY run_id ORDER BY step ROWS BETWEEN 49 PRECEDING AND CURRENT ROW)\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(replace(r.name,'f10-team-open-',''),'f10-solo-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN selected r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
@@ -400,7 +400,7 @@
             "showPoints": "auto",
             "pointSize": 4,
             "spanNulls": true,
-            "fillOpacity": 4
+            "fillOpacity": 0
           }
         },
         "overrides": [
@@ -451,7 +451,7 @@
           "sort": "desc"
         }
       },
-      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "description": "Wins divided by games over the last 50 iterations with recorded results, or fewer at the start. Includes league and scheduled games against Necto, not the Necto Fast variant. Draws count as games but not wins. Iterations without game counts are skipped.",
       "transformations": [
         {
           "id": "groupingToMatrix",
@@ -711,7 +711,7 @@
       ]
     },
     {
-      "type": "trend",
+      "type": "xychart",
       "title": "Accuracy on held-out examples",
       "id": 8,
       "gridPos": {
@@ -734,28 +734,25 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'BC/Held-out/Accuracy')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nUNION ALL\nSELECT NULL::bigint, 'Not recorded for these runs', NULL::double precision WHERE NOT EXISTS (SELECT FROM bounds)\nORDER BY 1, 2"
+          "rawSql": "WITH samples AS (\n  SELECT p.step, p.value, p.run_id,\n         ntile(1200) OVER (PARTITION BY p.run_id ORDER BY p.step) AS bin\n  FROM points p JOIN runs r ON r.id = p.run_id\n  WHERE p.metric_id = (SELECT id FROM metrics WHERE name = 'BC/Held-out/Accuracy')\n    AND r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n), bounds AS (\n  SELECT *, min(value) OVER w AS low, max(value) OVER w AS high,\n         min(step) OVER w AS first_step, max(step) OVER w AS last_step\n  FROM samples WINDOW w AS (PARTITION BY run_id, bin)\n)\nSELECT b.step AS \"Step\", replace(r.name,'f10-team-open-','') || ' #' || r.id AS \"Run\", b.value AS \"Value\"\nFROM bounds b JOIN runs r ON r.id = b.run_id\nWHERE b.step IN (first_step,last_step) OR (low <> high AND b.value IN (low,high))\nORDER BY 1, 2"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic-by-name"
+            "mode": "palette-classic"
           },
           "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "showPoints": "auto",
-            "pointSize": 4,
-            "spanNulls": true,
-            "fillOpacity": 4
-          }
+            "show": "lines",
+            "lineWidth": 2
+          },
+          "noValue": "Not recorded for these runs"
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Step\\Run"
+              "options": "Step"
             },
             "properties": [
               {
@@ -766,8 +763,8 @@
           },
           {
             "matcher": {
-              "id": "byRegexp",
-              "options": "/ #[0-9]+$/"
+              "id": "byName",
+              "options": "Value"
             },
             "properties": [
               {
@@ -781,13 +778,16 @@
               {
                 "id": "max",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "${__field.labels.Run}"
               }
             ]
           }
         ]
       },
       "options": {
-        "xField": "Step\\Run",
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -795,19 +795,32 @@
           "calcs": []
         },
         "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+          "mode": "single"
+        },
+        "mapping": "auto",
+        "series": [
+          {
+            "x": {
+              "matcher": {
+                "id": "byName",
+                "options": "Step"
+              }
+            }
+          }
+        ]
       },
-      "description": "Numeric training step. Large runs retain the endpoints and extrema of each of 1,200 ordered buckets. Missing metrics are left blank.",
+      "description": "Accuracy by training step. Only runs that recorded accuracy on held-out examples appear here.",
       "transformations": [
         {
-          "id": "groupingToMatrix",
+          "id": "partitionByValues",
           "options": {
-            "columnField": "Run",
-            "rowField": "Step",
-            "valueField": "Value",
-            "emptyValue": "null"
+            "fields": [
+              "Run"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
           }
         }
       ]
@@ -909,7 +922,7 @@
     },
     {
       "type": "table",
-      "title": "Evaluations",
+      "title": "Evaluations: measurements",
       "id": 11,
       "gridPos": {
         "x": 0,
@@ -931,11 +944,15 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "SELECT r.name AS \"Run\", e.step,\n       COALESCE(e.details->>'opponent', e.details#>>'{context,opponent}', e.name) AS opponent,\n       COALESCE(e.details->>'mode', CASE\n         WHEN starts_with(e.name, (e.details#>>'{context,opponent}') || '/') THEN substr(e.name, length(e.details#>>'{context,opponent}') + 2)\n         WHEN e.details ? 'opponent' OR e.details#>>'{context,opponent}' IS NOT NULL THEN e.name\n       END) AS mode,\n       e.value AS score, e.lo, e.hi, e.n AS games, e.details->>'ci' AS interval_method\nFROM evals e JOIN runs r ON r.id = e.run_id WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY e.step DESC, r.name, opponent, mode LIMIT 2000"
+          "rawSql": "WITH selected AS (\n  SELECT r.name AS run, e.step, e.name, e.value, e.lo, e.hi, e.n,\n         e.name ~* '(^|/)win[ _-]?rate($|/)' OR e.name = 'scorecard/h2h/score'\n         OR starts_with(e.name, 'screen:') OR e.name LIKE 'sweep/%/vs/%'\n         OR starts_with(e.name, COALESCE(e.details->>'opponent', e.details#>>'{context,opponent}') || '/') IS TRUE AS is_match\n  FROM evals e JOIN runs r ON r.id = e.run_id\n  WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n)\nSELECT run AS \"Run\", CASE WHEN starts_with(name, 'Rating/soccar/') THEN split_part(name, '/', 3) || ' rating' ELSE name END AS \"Measurement\",\n       value AS \"Value\", step AS \"Step\"\nFROM selected WHERE NOT is_match\nORDER BY step DESC, run, name LIMIT 2000"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "wrapText": true
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -945,50 +962,137 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 235
+                "value": 172
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "step"
+              "options": "Measurement"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 135
+                "value": 152
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "opponent"
+              "options": "Value"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 3
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 255
+                "value": 140
               }
             ]
+          }
+        ]
+      },
+      "options": {},
+      "description": "Latest 2,000 results by training step. Ratings are in points. Other measurements use their recorded units."
+    },
+    {
+      "type": "table",
+      "title": "Evaluations: match results",
+      "id": 21,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
           },
+          "format": "table",
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "WITH selected AS (\n  SELECT r.name AS run, e.step, e.name, e.value, e.lo, e.hi, e.n,\n         e.name ~* '(^|/)win[ _-]?rate($|/)' OR e.name = 'scorecard/h2h/score'\n         OR starts_with(e.name, 'screen:') OR e.name LIKE 'sweep/%/vs/%'\n         OR starts_with(e.name, COALESCE(e.details->>'opponent', e.details#>>'{context,opponent}') || '/') IS TRUE AS is_match\n  FROM evals e JOIN runs r ON r.id = e.run_id\n  WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n)\nSELECT run AS \"Run\", value AS \"Score\",\n       CASE WHEN lo IS NOT NULL AND hi IS NOT NULL THEN\n         round((lo * 100)::numeric, 1) || '% to ' || round((hi * 100)::numeric, 1) || '%'\n       END AS \"Interval\", n AS \"Games\", step AS \"Step\",\n       replace(replace(replace(name, 'screen:', ''), 'ext:', ''), '/', ' / ') AS \"Match\"\nFROM selected WHERE is_match\nORDER BY step DESC, run, name LIMIT 2000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "wrapText": true
+          }
+        },
+        "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "mode"
+              "options": "Run"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 280
+                "value": 172
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "games"
+              "options": "Score"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Interval"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 155
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Games"
             },
             "properties": [
               {
@@ -1000,67 +1104,19 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "score"
+              "options": "Step"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 95
-              },
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "lo"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 95
-              },
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "hi"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 95
-              },
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 1
+                "value": 120
               }
             ]
           }
         ]
       },
       "options": {},
-      "description": "Latest 2,000 records by training step, not date. Screen score counts each draw as a half. Confidence interval and games appear only when available."
+      "description": "Latest 2,000 results by training step. Scores count draws as half a win. Intervals and game counts appear when recorded."
     },
     {
       "type": "table",
@@ -1068,8 +1124,8 @@
       "id": 12,
       "gridPos": {
         "x": 0,
-        "y": 38,
-        "w": 10,
+        "y": 47,
+        "w": 24,
         "h": 8
       },
       "datasource": {
@@ -1086,11 +1142,15 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "SELECT r.name AS \"Run\", r.id AS \"ID\", r.host, COALESCE(r.group_name,'unassigned') AS lane, r.started FROM runs r WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY r.started DESC NULLS LAST"
+          "rawSql": "SELECT r.name AS \"Run\", r.id AS \"ID\", r.host, COALESCE(r.group_name,'unassigned') AS \"Group\", r.started FROM runs r WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY r.started DESC NULLS LAST"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "wrapText": true
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -1124,9 +1184,9 @@
       "title": "Saved files",
       "id": 13,
       "gridPos": {
-        "x": 10,
-        "y": 38,
-        "w": 14,
+        "x": 0,
+        "y": 55,
+        "w": 24,
         "h": 8
       },
       "datasource": {
@@ -1143,14 +1203,136 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "SELECT r.name AS \"Run\", a.step, a.kind, a.uri, a.bytes, a.created, a.sha256 FROM artifacts a JOIN runs r ON r.id = a.run_id WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring}) ORDER BY a.created DESC LIMIT 1000"
+          "rawSql": "WITH files AS (\n  SELECT a.run_id, r.name AS run, a.step, a.kind, a.bytes, a.created, a.uri, a.sha256,\n         CASE WHEN a.uri LIKE 's3://%' THEN\n           regexp_replace(regexp_replace(a.uri, '^.*/', ''), '^[0-9a-f]{20}-.*-', '')\n         ELSE regexp_replace(a.uri, '^.*/', '') END AS filename,\n         CASE WHEN a.uri LIKE 's3://%' THEN 'MinIO'\n              WHEN a.uri LIKE 'file://%' THEN 'Local'\n              ELSE split_part(a.uri, ':', 1) END AS location\n  FROM artifacts a JOIN runs r ON r.id = a.run_id\n  WHERE r.id IN (${runs:sqlstring}) AND COALESCE(r.group_name,'unassigned') IN (${lane:sqlstring})\n    AND NOT (a.kind = 'sidecar' AND a.step = -1)\n), preferred AS (\n  SELECT DISTINCT ON (run_id, step, filename) * FROM files\n  ORDER BY run_id, step, filename, (location = 'MinIO') DESC, created DESC, uri\n)\nSELECT run AS \"Run\", filename AS \"File\", location AS \"Location\", step AS \"Step\",\n       kind AS \"Type\", bytes AS \"Size\", created AS \"Saved\", uri AS \"URI\", left(sha256, 12) AS \"SHA-256\"\nFROM preferred\nORDER BY step DESC, run, kind, filename LIMIT 1000"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "custom": {
+            "wrapText": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Run"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 168
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "File"
+            },
+            "properties": [
+              {
+                "id": "custom.tooltip.field",
+                "value": "URI"
+              },
+              {
+                "id": "custom.width",
+                "value": 168
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "URI"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Step"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Saved"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SHA-256"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 145
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Location"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          }
+        ]
       },
-      "options": {}
+      "options": {},
+      "description": "Files at the highest training steps first. When both copies exist, only the MinIO copy is shown. Hover over a file name for its full location. SHA-256 shows the first 12 characters."
     },
     {
       "type": "row",
@@ -1160,7 +1342,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 63,
         "w": 24,
         "h": 1
       }
@@ -1171,7 +1353,7 @@
       "id": 15,
       "gridPos": {
         "x": 0,
-        "y": 47,
+        "y": 64,
         "w": 8,
         "h": 8
       },
@@ -1187,7 +1369,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_UTIL{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_UTIL{exported_pod=~`${hosts:regex}`})",
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_UTIL_RATIO{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_UTIL_RATIO{exported_pod=~`${hosts:regex}`}) * 100 or max by (hostname, gpu) (DCGM_FI_DEV_GPU_UTIL{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_UTIL{exported_pod=~`${hosts:regex}`})",
           "legendFormat": "{{hostname}} GPU {{gpu}}",
           "range": true
         },
@@ -1216,7 +1398,7 @@
       "id": 16,
       "gridPos": {
         "x": 8,
-        "y": 47,
+        "y": 64,
         "w": 8,
         "h": 8
       },
@@ -1232,7 +1414,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_TEMP{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_TEMP{exported_pod=~`${hosts:regex}`})",
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_GPU_TEMP_CELSIUS{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_TEMP_CELSIUS{exported_pod=~`${hosts:regex}`}) or max by (hostname, gpu) (DCGM_FI_DEV_GPU_TEMP{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_GPU_TEMP{exported_pod=~`${hosts:regex}`})",
           "legendFormat": "{{hostname}} GPU {{gpu}}",
           "range": true
         },
@@ -1261,7 +1443,7 @@
       "id": 17,
       "gridPos": {
         "x": 16,
-        "y": 47,
+        "y": 64,
         "w": 8,
         "h": 8
       },
@@ -1306,7 +1488,7 @@
       "id": 18,
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 72,
         "w": 12,
         "h": 8
       },
@@ -1322,7 +1504,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_FB_USED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED{exported_pod=~`${hosts:regex}`}) * 1048576",
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_FB_USED_BYTES{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED_BYTES{exported_pod=~`${hosts:regex}`}) or max by (hostname, gpu) (DCGM_FI_DEV_FB_USED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED{exported_pod=~`${hosts:regex}`}) * 1048576",
           "legendFormat": "{{hostname}} GPU {{gpu}}",
           "range": true
         },
@@ -1351,7 +1533,7 @@
       "id": 19,
       "gridPos": {
         "x": 12,
-        "y": 55,
+        "y": 72,
         "w": 12,
         "h": 8
       },
@@ -1367,7 +1549,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_FB_USED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED{exported_pod=~`${hosts:regex}`}) * 1048576 + max by (hostname, gpu) (DCGM_FI_DEV_FB_FREE{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_FREE{exported_pod=~`${hosts:regex}`}) * 1048576",
+          "expr": "max by (hostname, gpu) (DCGM_FI_DEV_FB_CAPACITY_BYTES{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_CAPACITY_BYTES{exported_pod=~`${hosts:regex}`}) or (max by (hostname, gpu) (DCGM_FI_DEV_FB_USED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_USED{exported_pod=~`${hosts:regex}`}) + max by (hostname, gpu) (DCGM_FI_DEV_FB_FREE{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_FREE{exported_pod=~`${hosts:regex}`}) + max by (hostname, gpu) (DCGM_FI_DEV_FB_RESERVED{hostname=~`${hosts:regex}`} or DCGM_FI_DEV_FB_RESERVED{exported_pod=~`${hosts:regex}`})) * 1048576",
           "legendFormat": "{{hostname}} GPU {{gpu}}",
           "range": true
         },
