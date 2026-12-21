@@ -2,7 +2,7 @@
   "title": "Thaw training",
   "uid": "thaw-training",
   "schemaVersion": 40,
-  "version": 2,
+  "version": 3,
   "editable": true,
   "tags": [
     "training"
@@ -109,7 +109,7 @@
     {
       "type": "row",
       "id": 1,
-      "title": "Training  /  total timesteps or native BC step",
+      "title": "Training progress",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -120,14 +120,53 @@
       }
     },
     {
-      "type": "trend",
-      "title": "League/Win Rate",
-      "id": 2,
+      "type": "marcusolsson-dynamictext-panel",
+      "title": "Live training",
+      "description": "Choose one run to watch its live stream on the private network.",
+      "pluginVersion": "6.3.1",
+      "id": 20,
       "gridPos": {
         "x": 0,
         "y": 1,
+        "w": 12,
+        "h": 11
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "trainmetrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "trainmetrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH selected AS (\n  SELECT name, COALESCE(NULLIF(params->>'stream', ''),\n    regexp_replace(name, '^f10-(team|solo)-open-(pilot[0-9]+[a-z]*)$', 'f10-\\2')) AS stream\n  FROM runs\n  WHERE id IN (${runs:sqlstring}) AND COALESCE(group_name,'unassigned') IN (${lane:sqlstring})\n)\nSELECT CASE WHEN count(*) = 1 AND min(stream) ~ '^f10-[a-z0-9-]+$' THEN min(stream) END AS stream\nFROM selected\n"
+        }
+      ],
+      "options": {
+        "renderMode": "everyRow",
+        "content": "<div></div>",
+        "defaultContent": "",
+        "afterRender": "const host = context.element;\nconst stream = context.data.stream;\nif (!/^f10-[a-z0-9-]+$/.test(stream)) {\n  host.replaceChildren();\n  return;\n}\nconst url = 'https://streams.mcswain.dev/' + stream + '/';\nif (host.querySelector('iframe')?.src === url) return;\nhost.replaceChildren();\nconst probe = new AbortController();\nconst timeout = setTimeout(() => probe.abort(), 6000);\nfetch(url, {signal: probe.signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error'})\n  .then(response => {\n    if (!response.ok || probe.signal.aborted || !host.isConnected) return;\n    const frame = document.createElement('iframe');\n    frame.title = 'Live training: ' + stream;\n    frame.allow = 'autoplay; fullscreen';\n    frame.referrerPolicy = 'no-referrer';\n    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');\n    frame.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;max-height:360px;border:0';\n    frame.src = url;\n    host.replaceChildren(frame);\n  })\n  .catch(() => {})\n  .finally(() => clearTimeout(timeout));\nreturn () => { clearTimeout(timeout); probe.abort(); };\n",
+        "editors": [
+          "afterRender"
+        ],
+        "wrap": false
+      }
+    },
+    {
+      "type": "trend",
+      "title": "League win rate",
+      "id": 2,
+      "gridPos": {
+        "x": 12,
+        "y": 1,
         "w": 6,
-        "h": 8
+        "h": 11
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -223,13 +262,13 @@
     },
     {
       "type": "trend",
-      "title": "External/league-nexto/Win Rate",
+      "title": "Win rate against Nexto",
       "id": 3,
       "gridPos": {
-        "x": 6,
+        "x": 18,
         "y": 1,
         "w": 6,
-        "h": 8
+        "h": 11
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -325,12 +364,12 @@
     },
     {
       "type": "trend",
-      "title": "External/league-necto/Win Rate",
+      "title": "Win rate against Necto",
       "id": 4,
       "gridPos": {
-        "x": 12,
-        "y": 1,
-        "w": 6,
+        "x": 0,
+        "y": 12,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -427,12 +466,12 @@
     },
     {
       "type": "trend",
-      "title": "Policy Entropy",
+      "title": "Action uncertainty",
       "id": 5,
       "gridPos": {
-        "x": 18,
-        "y": 1,
-        "w": 6,
+        "x": 8,
+        "y": 12,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -509,12 +548,12 @@
     },
     {
       "type": "trend",
-      "title": "Entropy Coef",
+      "title": "Exploration weight",
       "id": 6,
       "gridPos": {
-        "x": 0,
-        "y": 9,
-        "w": 6,
+        "x": 16,
+        "y": 12,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -591,12 +630,12 @@
     },
     {
       "type": "trend",
-      "title": "Overall Steps/Second",
+      "title": "Training steps per second",
       "id": 7,
       "gridPos": {
-        "x": 6,
-        "y": 9,
-        "w": 6,
+        "x": 0,
+        "y": 20,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -673,12 +712,12 @@
     },
     {
       "type": "trend",
-      "title": "BC/Held-out/Accuracy",
+      "title": "Accuracy on held-out examples",
       "id": 8,
       "gridPos": {
-        "x": 12,
-        "y": 9,
-        "w": 6,
+        "x": 8,
+        "y": 20,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -778,9 +817,9 @@
       "title": "$metric",
       "id": 9,
       "gridPos": {
-        "x": 18,
-        "y": 9,
-        "w": 6,
+        "x": 16,
+        "y": 20,
+        "w": 8,
         "h": 8
       },
       "datasource": {
@@ -858,12 +897,12 @@
     {
       "type": "row",
       "id": 10,
-      "title": "Evaluation and lineage",
+      "title": "Evaluations and runs",
       "collapsed": false,
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 17,
+        "y": 28,
         "w": 24,
         "h": 1
       }
@@ -874,7 +913,7 @@
       "id": 11,
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 29,
         "w": 24,
         "h": 9
       },
@@ -1025,11 +1064,11 @@
     },
     {
       "type": "table",
-      "title": "Runs  /  select a run for Loki logs",
+      "title": "Runs and logs",
       "id": 12,
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 38,
         "w": 10,
         "h": 8
       },
@@ -1082,11 +1121,11 @@
     },
     {
       "type": "table",
-      "title": "Artifacts  /  object references",
+      "title": "Saved files",
       "id": 13,
       "gridPos": {
         "x": 10,
-        "y": 27,
+        "y": 38,
         "w": 14,
         "h": 8
       },
@@ -1116,12 +1155,12 @@
     {
       "type": "row",
       "id": 14,
-      "title": "Host telemetry  /  wall clock, not training step",
+      "title": "Hardware over time",
       "collapsed": false,
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 46,
         "w": 24,
         "h": 1
       }
@@ -1132,7 +1171,7 @@
       "id": 15,
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 47,
         "w": 8,
         "h": 8
       },
@@ -1177,7 +1216,7 @@
       "id": 16,
       "gridPos": {
         "x": 8,
-        "y": 36,
+        "y": 47,
         "w": 8,
         "h": 8
       },
@@ -1222,7 +1261,7 @@
       "id": 17,
       "gridPos": {
         "x": 16,
-        "y": 36,
+        "y": 47,
         "w": 8,
         "h": 8
       },
@@ -1267,7 +1306,7 @@
       "id": 18,
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 55,
         "w": 12,
         "h": 8
       },
@@ -1312,7 +1351,7 @@
       "id": 19,
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 55,
         "w": 12,
         "h": 8
       },
