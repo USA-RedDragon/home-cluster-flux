@@ -13,7 +13,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/hertzg/rtl_433_docker
-          tag: 24.10-alpine@sha256:69a1e943bb7d73878a31a917e2ec141d18301447ee5c207f41f5b2b14bcc8b71
+          tag: 25.12-alpine@sha256:54e35ec079e9b86ef74fba1de5ea2f8fd0296b4af256f8b91497ef2889d0f8c4
           pullPolicy: IfNotPresent
         args:
         - -c
