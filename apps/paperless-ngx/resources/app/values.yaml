@@ -145,8 +145,8 @@ controllers:
             memory: 1Gi
       gotenberg:
         image:
-          repository: jacob.pub/ghcr.io/usa-reddragon/gotenberg-patched
-          tag: main@sha256:3111981d45ade5129a14555f4fca54429eb39d5ab2cdfc6d8853fbea0a36947c
+          repository: jacob.pub/ghcr.io/usa-reddragon/gotenberg
+          tag: main@sha256:59cebd6c0981d6813a394a5319df1ca164f55cf3c94abc08e815d4d885484deb
           pullPolicy: IfNotPresent
         command:
           - gotenberg
