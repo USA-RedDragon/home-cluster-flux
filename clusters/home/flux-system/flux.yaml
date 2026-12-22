@@ -28,6 +28,10 @@ spec:
   sourceRef:
     kind: OCIRepository
     name: flux-manifests
+  images:
+    - name: ghcr.io/fluxcd/notification-controller
+      newName: ghcr.io/usa-reddragon/notification-controller-patched
+      newTag: main@sha256:50b5e48369424bbac8f57d111fd9ad3c6608ec2906a8d60c0072024e2ca79354
   patches:
     - patch: |
         - op: add
