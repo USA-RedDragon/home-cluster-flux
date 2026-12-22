@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hermes-gateway-cpu
+spec:
+  groups:
+    - name: hermes-gateway
+      rules:
+        # Budget: the gateway never sustains more than 200m for any task. A rollout's
+        #   handover burst is shorter than the window
+        - alert: HermesGatewayCPUOverBudget
+          expr: |
+            sum by (namespace) (rate(container_cpu_usage_seconds_total{namespace=~"hermes|hermes-kittykat", container="gateway"}[15m])) > 0.2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hermes gateway in {{ $labels.namespace }} is over its 200m CPU budget"
+            description: "The gateway has averaged {{ $value | humanize }} cores for 15 minutes; the budget is 0.2."
