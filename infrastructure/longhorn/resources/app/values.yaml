@@ -55,9 +55,9 @@ defaultSettings:
   guaranteedInstanceManagerCPU: '{"v1":"6","v2":"31"}'
   offlineReplicaRebuilding: false
   orphanResourceAutoDeletion: replica-data;instance
-  concurrentAutomaticEngineUpgradePerNodeLimit: 0
-  replicaAutoBalance: disabled
-  replicaReplenishmentWaitInterval: 1800
+  concurrentAutomaticEngineUpgradePerNodeLimit: 3
+  replicaAutoBalance: best-effort
+  replicaReplenishmentWaitInterval: 600
   concurrentReplicaRebuildPerNodeLimit: 10
   # true can attach a detached volume to a cordoned node
   allowRecurringJobWhileVolumeDetached: false
@@ -70,9 +70,6 @@ defaultBackupStore:
   backupTargetCredentialSecret: minio
   pollInterval: 3600
 longhornManager:
-  updateStrategy:
-    rollingUpdate:
-      maxUnavailable: "100%"
   priorityClass: longhorn-critical
   tolerations:
     - key: node-role.kubernetes.io/control-plane

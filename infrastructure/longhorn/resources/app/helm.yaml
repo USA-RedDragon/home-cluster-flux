@@ -27,10 +27,6 @@ spec:
       version: 1.13.0
   interval: 60m0s
   maxHistory: 2
-  timeout: 15m
-  upgrade:
-    # Eight serial managers take two minutes of readiness plus shutdown/startup per node.
-    timeout: 25m
   driftDetection:
     mode: enabled
   valuesFrom:
@@ -54,7 +50,6 @@ spec:
                 name: longhorn-manager
                 namespace: longhorn-system
               spec:
-                minReadySeconds: 0
                 template:
                   spec:
                     containers:
