@@ -1,5 +1,9 @@
 image:
   longhorn:
+    shareManager:
+      registry: jacob.pub/ghcr.io
+      repository: usa-reddragon/longhorn-share-manager
+      tag: "main@sha256:058f2e5e4db2d937135ba1523860eb92e93f87e3c6f0851a0f4d862c1be9d963"
     ui:
       registry: jacob.pub/docker.io
       tag: "v1.13.1@sha256:9fd7f90c9fbd2720b7ca8787833a10199271edae51b2cb4c8efd8e45daa87c97"
