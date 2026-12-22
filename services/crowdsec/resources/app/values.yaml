@@ -2,8 +2,8 @@
 container_runtime: containerd
 
 image:
-  repository: jacob.pub/ghcr.io/usa-reddragon/crowdsec-patched
-  tag: v1.8.3@sha256:db1588688b360994163359b12a4bc255e75b37bcb785e56736aef3d603618d98
+  repository: jacob.pub/ghcr.io/usa-reddragon/crowdsec
+  tag: v1.8.3@sha256:9f03b9007111800f2d2b3b1472129ecec5d40dbd0fab3091b6b31bbadb66f39e
   kubectl:
     repository: jacob.pub/docker.io/alpine/kubectl
     tag: 1.37.1@sha256:b57b3bd3cd9f4f02dd444281857126aa78efa4b7b7e6ec57579dd927bf146fc3
