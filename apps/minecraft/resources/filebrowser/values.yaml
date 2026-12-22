@@ -34,8 +34,8 @@ controllers:
     containers:
       filebrowser:
         image:
-          repository: jacob.pub/docker.io/filebrowser/filebrowser
-          tag: v2.63.23@sha256:a469ea076d4a1b4b1d86a41d130f2f536cd9da996a2b1fb39c0d7635f9d89b9a
+          repository: jacob.pub/ghcr.io/usa-reddragon/filebrowser
+          tag: main@sha256:8449333304c3ae1eae95672865d90785c765d88851e5747734fef62206fe3d76
         args:
           - --database
           - /database/filebrowser.db
