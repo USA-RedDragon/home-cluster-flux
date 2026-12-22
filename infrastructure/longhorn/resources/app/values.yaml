@@ -51,6 +51,9 @@ defaultBackupStore:
   backupTargetCredentialSecret: minio
   pollInterval: 3600
 longhornManager:
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 1
   priorityClass: longhorn-critical
   tolerations:
     - key: node-role.kubernetes.io/control-plane
