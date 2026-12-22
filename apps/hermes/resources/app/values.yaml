@@ -225,7 +225,11 @@ controllers:
             /opt/hermes/.venv/bin/hermes plugins enable device || true
             # Claude subscriptions: Nous' plugin drives the claude CLI; claude-accounts (talaria-claude-pool, installed by the plugins container) adds
             #   one provider per account login in /opt/data/hermes/claude/<id> and the hub's sign-in and usage routes
-            [ -d /opt/data/hermes/plugins/claude-subscription-directsdk-experimental ] || /opt/hermes/.venv/bin/hermes plugins install claude-subscription-directsdk --yes-deps || echo "claude-subscription-directsdk install failed; continuing"
+            if [ -d /opt/data/hermes/plugins/claude-subscription-directsdk-experimental ]; then
+              /opt/hermes/.venv/bin/hermes plugins update claude-subscription-directsdk-experimental </dev/null || echo "claude-subscription-directsdk update failed; keeping the installed version"
+            else
+              /opt/hermes/.venv/bin/hermes plugins install claude-subscription-directsdk --yes-deps || echo "claude-subscription-directsdk install failed; continuing"
+            fi
             /opt/hermes/.venv/bin/hermes plugins enable claude-subscription-directsdk-experimental || true
             install -d -m 700 /opt/data/hermes/claude
             /opt/hermes/.venv/bin/hermes plugins enable claude-accounts || true
