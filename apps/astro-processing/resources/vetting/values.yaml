@@ -32,7 +32,6 @@ controllers:
   vet:
     type: cronjob
     cronjob:
-      suspend: true
       schedule: "17 * * * *"
       timeZone: Etc/UTC
       concurrencyPolicy: Forbid
@@ -117,7 +116,6 @@ controllers:
   tess:
     type: cronjob
     cronjob:
-      suspend: true
       schedule: "47 * * * *"
       timeZone: Etc/UTC
       concurrencyPolicy: Forbid
