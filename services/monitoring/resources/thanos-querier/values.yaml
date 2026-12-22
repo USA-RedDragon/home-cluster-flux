@@ -13,8 +13,8 @@ controllers:
     containers:
       app:
         image:
-          repository: jacob.pub/quay.io/thanos/thanos
-          tag: v0.42.5@sha256:0a546b98a8dd47735456ab389983675ee363d68127e334937a9fceeea10da5e7
+          repository: jacob.pub/ghcr.io/usa-reddragon/thanos
+          tag: sha-d6117eb@sha256:b3d4ac025ce01751b1327e495e5fa0e43816fba795dcb563d81605495192b933
           pullPolicy: IfNotPresent
         args:
         - query
