@@ -19,8 +19,8 @@ controllers:
     initContainers:
       init:
         image: &image
-          repository: jacob.pub/ghcr.io/usa-reddragon/aim
-          tag: 3.29.1@sha256:d5134ecafc825c845fbbe9e0abc5a2541fa93ed0644c3371f1295f1956508e73
+          repository: jacob.pub/docker.io/aimstack/aim
+          tag: 3.29.1@sha256:e74587a7e49610644a65830de3b14877dc899bf75196a16a0b25c359c5480635
           pullPolicy: IfNotPresent
         args:
           - init
