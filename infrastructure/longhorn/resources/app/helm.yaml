@@ -29,8 +29,8 @@ spec:
   maxHistory: 2
   timeout: 15m
   upgrade:
-    # Eight managers roll one at a time and must each stay Ready for two minutes.
-    timeout: 15m
+    # Eight serial managers take two minutes of readiness plus shutdown/startup per node.
+    timeout: 25m
   driftDetection:
     mode: enabled
   valuesFrom:
