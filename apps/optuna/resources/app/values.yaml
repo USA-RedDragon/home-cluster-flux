@@ -21,8 +21,8 @@ controllers:
     initContainers:
       schema:
         image: &image
-          repository: jacob.pub/ghcr.io/optuna/optuna-dashboard
-          tag: v0.21.0@sha256:b64bd33154185814d76aaab52ac175f2d409af79ba5b476a6df1af3b97a3b254
+          repository: jacob.pub/ghcr.io/usa-reddragon/optuna-dashboard
+          tag: v0.21.0@sha256:db5cdd00793826344a503eb7ad942f75df1bd7c79d285f3046d63242c1c5ada3
           pullPolicy: IfNotPresent
         command: ["python", "-c", "from optuna.cli import main; raise SystemExit(main())"]
         args:
