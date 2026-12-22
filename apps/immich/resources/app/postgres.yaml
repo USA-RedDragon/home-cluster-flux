@@ -9,7 +9,7 @@ spec:
       recurring-job.longhorn.io/source: enabled
       recurring-job.longhorn.io/trim: enabled
   instances: 3
-  imageName: jacob.pub/ghcr.io/tensorchord/cloudnative-vectorchord:17.11-1.1.1@sha256:bb7eb8442f76b1e74911f28585019a77022911f8cfa2ddcfb166ea6af85abd09
+  imageName: jacob.pub/ghcr.io/usa-reddragon/cloudnative-vectorchord:17.11-1.1.1@sha256:823ae5864bea6b5d9c6c2461ecfc9ecdc442e83ffffc40b098d6cef302e85aef
   enableSuperuserAccess: true
   bootstrap:
     initdb:
