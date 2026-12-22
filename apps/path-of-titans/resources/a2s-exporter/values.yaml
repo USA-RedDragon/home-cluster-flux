@@ -9,8 +9,8 @@ controllers:
     containers:
       a2s-exporter:
         image:
-          repository: jacob.pub/docker.io/armsnyder/a2s-exporter
-          tag: v0.4.0@sha256:76c98734c8e56f056d8f5f090601b3b8320a297c4e6f4acadbb153ffe219aaef
+          repository: jacob.pub/ghcr.io/usa-reddragon/a2s-exporter
+          tag: main@sha256:70cf76ea9e24ce1fbfe2ee434b945eaba0620baf9e6e2afa97388415e4ea7537
           pullPolicy: IfNotPresent
         env:
           - name: A2S_EXPORTER_QUERY_ADDRESS
