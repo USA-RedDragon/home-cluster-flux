@@ -4,6 +4,10 @@ image:
       registry: jacob.pub/docker.io
       tag: "v1.13.1@sha256:9fd7f90c9fbd2720b7ca8787833a10199271edae51b2cb4c8efd8e45daa87c97"
   csi:
+    resizer:
+      registry: jacob.pub/ghcr.io
+      repository: usa-reddragon/csi-resizer
+      tag: "main@sha256:a0dda7ab66687ae48f7e99fd76645eaf769eda51c2cac0fa28d05067e878bb4b"
     attacher:
       registry: jacob.pub/docker.io
       tag: "v4.13.1-20261210@sha256:636220028d0d9237af3e81d1d19d3ca2b2def1563b0619ade4f80437403a72c7"
