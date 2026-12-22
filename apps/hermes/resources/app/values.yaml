@@ -604,10 +604,8 @@ configMaps:
           # The /goal judge uses the smart-approval judge's model and route (approvals.smart_model below; YAML
           #   anchors only read forward, so the route is written out). Thinking off, like the approval judge
           goal_judge:
-            provider: custom
-            base_url: http://ollama-priority-proxy-judge.ollama-priority-proxy.svc.cluster.local:11434/v1
-            model: qwen3.6-35b-a3b-iq4xs
-            reasoning_effort: none
+            provider: openrouter
+            model: deepseek/deepseek-v4.1-flash-1214
           title_generation:
             provider: claude-pool
             model: claude-haiku-5-5
