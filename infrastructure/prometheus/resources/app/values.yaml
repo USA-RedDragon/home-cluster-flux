@@ -962,8 +962,8 @@ grafana:
 
   downloadDashboardsImage:
     registry: jacob.pub
-    repository: ghcr.io/usa-reddragon/curl-patched
-    tag: main@sha256:8a05b50345e37319d84d856669030a1a15a23cb8a487b0b862eaf132e8d0379f
+    repository: ghcr.io/usa-reddragon/curl
+    tag: main@sha256:c7cd1d79d97308db2b9d7c3189deb6b9446b2c16a73024e221ed7100ee985e71
 
   initChownData:
     image:
@@ -975,8 +975,8 @@ grafana:
     enabled: true
     image:
       registry: jacob.pub
-      repository: ghcr.io/usa-reddragon/grafana-image-renderer-patched
-      tag: main@sha256:1bfed83968b18703646d237197c97ff29aa78f54bc91285de31c9c284fa9b7ef
+      repository: ghcr.io/usa-reddragon/grafana-image-renderer
+      tag: main@sha256:703cc1eb4bf60f1c9b638b521899e6b4a76207542b1eb5555489dd1dad898691
     resources:
       requests:
         cpu: 10m
@@ -2920,8 +2920,8 @@ prometheusOperator:
   ##
   thanosImage:
     registry: jacob.pub
-    repository: quay.io/thanos/thanos
-    tag: v0.42.5@sha256:0a546b98a8dd47735456ab389983675ee363d68127e334937a9fceeea10da5e7
+    repository: ghcr.io/usa-reddragon/thanos
+    tag: sha-d6117eb@sha256:b3d4ac025ce01751b1327e495e5fa0e43816fba795dcb563d81605495192b933
 
   ## Set a Label Selector to filter watched prometheus and prometheusAgent
   ##
@@ -4372,8 +4372,8 @@ thanosRuler:
     ##
     image:
       registry: jacob.pub
-      repository: quay.io/thanos/thanos
-      tag: v0.42.5@sha256:0a546b98a8dd47735456ab389983675ee363d68127e334937a9fceeea10da5e7
+      repository: ghcr.io/usa-reddragon/thanos
+      tag: sha-d6117eb@sha256:b3d4ac025ce01751b1327e495e5fa0e43816fba795dcb563d81605495192b933
 
     ## Namespaces to be selected for PrometheusRules discovery.
     ## If nil, select own namespace. Namespaces to be selected for ServiceMonitor discovery.
