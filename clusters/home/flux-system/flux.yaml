@@ -38,6 +38,9 @@ spec:
     - name: ghcr.io/fluxcd/helm-controller
       newName: ghcr.io/usa-reddragon/helm-controller
       newTag: main@sha256:14be0435edcb2e326899474c92cd5c3a386ca12bfb634a294dded3ca4edecfd3
+    - name: ghcr.io/fluxcd/kustomize-controller
+      newName: ghcr.io/usa-reddragon/kustomize-controller
+      newTag: main@sha256:2f3d846028df5d8feb666612999f9c1e7cdc32571afa2ed9e5316f5619f5cf99
   patches:
     - patch: |
         - op: add
