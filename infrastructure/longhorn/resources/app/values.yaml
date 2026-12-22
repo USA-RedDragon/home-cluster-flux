@@ -43,6 +43,9 @@ defaultSettings:
   offlineReplicaRebuilding: false
   orphanResourceAutoDeletion: replica-data;instance
   concurrentAutomaticEngineUpgradePerNodeLimit: 3
+  # Keep temporary manager restarts from moving replicas during the rollout.
+  replicaAutoBalance: disabled
+  replicaReplenishmentWaitInterval: 1800
   concurrentReplicaRebuildPerNodeLimit: 10
   # true can attach a detached volume to a cordoned node
   allowRecurringJobWhileVolumeDetached: false
