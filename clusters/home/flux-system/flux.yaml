@@ -35,6 +35,9 @@ spec:
     - name: ghcr.io/fluxcd/source-watcher
       newName: ghcr.io/usa-reddragon/source-watcher
       newTag: main@sha256:41fe2f298f1cca7d4e24fadb812053f1dcebda6e4e21c78273d7c0ebcadb14e5
+    - name: ghcr.io/fluxcd/helm-controller
+      newName: ghcr.io/usa-reddragon/helm-controller
+      newTag: main@sha256:14be0435edcb2e326899474c92cd5c3a386ca12bfb634a294dded3ca4edecfd3
   patches:
     - patch: |
         - op: add
