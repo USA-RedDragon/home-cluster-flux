@@ -41,8 +41,8 @@ spec:
       name: webhook
       webhook:
         image:
-          repository: jacob.pub/ghcr.io/muhlba91/external-dns-provider-adguard
-          tag: v9.2.0@sha256:e16a2a4a0737a386a8d92c659e6d9369e6a2c33562c48ee0d9a78ba5b7f44037
+          repository: jacob.pub/ghcr.io/usa-reddragon/external-dns-provider-adguard
+          tag: sha-d6117eb@sha256:c25e4902f8193423da18167dc458d3b01f7590e13a1a57b75214033370e52fb2
           pullPolicy: IfNotPresent
         env:
           - name: ADGUARD_URL
