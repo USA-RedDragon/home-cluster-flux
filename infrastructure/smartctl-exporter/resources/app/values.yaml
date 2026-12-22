@@ -14,8 +14,8 @@ controllers:
     containers:
       app:
         image:
-          repository: jacob.pub/quay.io/prometheuscommunity/smartctl-exporter
-          tag: v0.15.0@sha256:a76e08dbf5db4781fefd1ed81c65ad46ae8d2849dae6b6d3acebcde2fc4e59d6
+          repository: jacob.pub/ghcr.io/usa-reddragon/smartctl-exporter
+          tag: main@sha256:9db50c8dfa96c75b86720d6b1e7e5e35ed5661453f88920d2dd0580eeaca8e5e
         args:
           - --smartctl.interval=120s
           - --smartctl.rescan=10m
