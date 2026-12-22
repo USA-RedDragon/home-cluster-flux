@@ -32,6 +32,9 @@ spec:
     - name: ghcr.io/fluxcd/notification-controller
       newName: ghcr.io/usa-reddragon/notification-controller-patched
       newTag: main@sha256:50b5e48369424bbac8f57d111fd9ad3c6608ec2906a8d60c0072024e2ca79354
+    - name: ghcr.io/fluxcd/source-watcher
+      newName: ghcr.io/usa-reddragon/source-watcher
+      newTag: main@sha256:41fe2f298f1cca7d4e24fadb812053f1dcebda6e4e21c78273d7c0ebcadb14e5
   patches:
     - patch: |
         - op: add
