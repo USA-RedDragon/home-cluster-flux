@@ -41,6 +41,9 @@ spec:
     - name: ghcr.io/fluxcd/kustomize-controller
       newName: ghcr.io/usa-reddragon/kustomize-controller
       newTag: main@sha256:2f3d846028df5d8feb666612999f9c1e7cdc32571afa2ed9e5316f5619f5cf99
+    - name: ghcr.io/fluxcd/source-controller
+      newName: ghcr.io/usa-reddragon/source-controller
+      newTag: main@sha256:e97cdd7724fa79627c814a1c9344eafc67dccc17a6e177652a08a9441ab8daea
   patches:
     - patch: |
         - op: add
