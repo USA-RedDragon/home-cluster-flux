@@ -30,7 +30,7 @@ spec:
   timeout: 15m
   upgrade:
     # Eight managers roll one at a time and must each stay Ready for two minutes.
-    timeout: 60m
+    timeout: 15m
   driftDetection:
     mode: enabled
   valuesFrom:
