@@ -9,8 +9,8 @@ controllers:
     containers:
       ultrafeeder:
         image:
-          repository: jacob.pub/ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder
-          tag: telegraf-build-1007@sha256:531040d2d0c8772dc396e858e4d8b9a8b62660f9923557f813e791027e7f38d9
+          repository: jacob.pub/ghcr.io/usa-reddragon/ultrafeeder
+          tag: telegraf-build-1007@sha256:0e465e6dd7f7df008b83ef4b116093d4b58cf949c4fed0e9993afd5caa0b3bd5
         probes:
           liveness:
             enabled: true
