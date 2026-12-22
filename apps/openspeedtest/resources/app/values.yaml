@@ -13,8 +13,8 @@ controllers:
           limits:
             memory: 64Mi
         image:
-          repository: jacob.pub/ghcr.io/usa-reddragon/openspeedtest-patched
-          tag: main@sha256:d3e7ca8aef026732bc9a4992c8bcd4c18fa3b578aa8c82b26721e8cb446dd503
+          repository: jacob.pub/ghcr.io/usa-reddragon/openspeedtest
+          tag: main@sha256:fd6db6dc710c4f0356989126dc925318c4501d93a1a51e1d97c8a0d7e5bd1942
         probes:
           liveness:
             enabled: true
