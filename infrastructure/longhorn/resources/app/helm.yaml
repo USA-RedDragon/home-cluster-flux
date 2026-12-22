@@ -54,7 +54,7 @@ spec:
                 name: longhorn-manager
                 namespace: longhorn-system
               spec:
-                minReadySeconds: 120
+                minReadySeconds: 0
                 template:
                   spec:
                     containers:
