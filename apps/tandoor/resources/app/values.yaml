@@ -15,8 +15,8 @@ controllers:
     containers:
       tandoor:
         image:
-          repository: jacob.pub/ghcr.io/tandoorrecipes/recipes
-          tag: 1.5.35@sha256:188da7487f777101c6abe996284df7966d9dd58c9b676447d5f880a5268a4393
+          repository: jacob.pub/ghcr.io/usa-reddragon/recipes
+          tag: 1.5.35@sha256:837cb13ed3bcb8a10b6fe268b2cb120eab2a1d8ac2cc6973796153a0231f2625
           pullPolicy: IfNotPresent
         resources:
           limits:
