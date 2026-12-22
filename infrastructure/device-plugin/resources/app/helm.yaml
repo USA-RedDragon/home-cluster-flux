@@ -35,8 +35,8 @@ spec:
       interval: 1h0m0s
   values:
     image:
-      repository: jacob.pub/ghcr.io/squat/generic-device-plugin
-      tag: latest@sha256:dc192e164c69b03f156765793a1be62ca437709ae477b27ca7d8f3dcf5021576
+      repository: jacob.pub/ghcr.io/usa-reddragon/generic-device-plugin
+      tag: sha-d6117eb@sha256:36d7d5c9f23aa6b6661a05c8b0ad0106e6711bf69ea40cc80dc79115e0b8e6f0
     resources:
       requests:
         memory: 60Mi
