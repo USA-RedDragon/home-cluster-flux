@@ -95,8 +95,8 @@ machine-learning:
       containers:
         main:
           image:
-            repository: jacob.pub/ghcr.io/immich-app/immich-machine-learning
-            tag: v2.7.5@sha256:a2501141440f10516d329fdfba2c68082e19eb9ba6016c061ac80d23beadf7f3
+            repository: jacob.pub/ghcr.io/usa-reddragon/immich-machine-learning
+            tag: v2.7.5@sha256:2f1da28ed9c54aa62df603387bb859c95c5c852cc98d4cabfeafc59d151996c6
             pullPolicy: IfNotPresent
           env:
             TRANSFORMERS_CACHE: /cache
