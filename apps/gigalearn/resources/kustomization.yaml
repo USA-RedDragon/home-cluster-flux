@@ -3,8 +3,13 @@ kind: Kustomization
 resources:
   - networkpolicy.yaml
   - job.yaml
+  - finecopy-s2.yaml
 configMapGenerator:
   - name: gigalearn-exposure-guard
     namespace: gigalearn
     files:
       - guard.py=exposure-guard.py
+  - name: gigalearn-finecopy-s2-guard
+    namespace: gigalearn
+    files:
+      - guard.py=finecopy-s2-guard.py
