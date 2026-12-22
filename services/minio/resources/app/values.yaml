@@ -75,9 +75,6 @@ route:
           request: 24h
           backendRequest: 23h
   s3:
-    # Only the internal route should publish this hostname in AdGuard.
-    annotations:
-      external-dns.mcswain.dev/internal: skip
     enabled: true
     kind: HTTPRoute
     parentRefs:
@@ -147,6 +144,8 @@ route:
           backendRequest: 23h
 
   s3-internal:
+    annotations:
+      external-dns.mcswain.dev/internal: skip
     enabled: true
     kind: HTTPRoute
     parentRefs:
