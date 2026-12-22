@@ -1,5 +1,6 @@
 image:
-  repository: jacob.pub/registry.k8s.io/nfd/node-feature-discovery
+  repository: jacob.pub/ghcr.io/usa-reddragon/node-feature-discovery
+  tag: sha-d6117eb@sha256:3e03db2e8cfc5429d2c384c4b785d728ba85afe7c8b2735b8d4b981b02eadac5
 
 master:
   config:
