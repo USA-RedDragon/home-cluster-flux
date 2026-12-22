@@ -6,7 +6,7 @@ metadata:
   annotations:
     experiment: "Solo C5K exposure proxy: dedicated Nexto 0.5, league 0.35, full F10 team pool"
 spec:
-  suspend: false
+  suspend: true
   completions: 1
   parallelism: 1
   backoffLimit: 0
