@@ -24,7 +24,7 @@ controllers:
       watch:
         image: &image
           repository: jacob.pub/ghcr.io/squallar/squallar-watch
-          tag: main@sha256:eb4b85be997fa4cfe4e8a117d8b52a51a2498a818b192d7db2c49a1869e77d29
+          tag: main@sha256:5438f02b2902e9721f929c79a147208d947a89920595ba340e1f856d6f547872
           pullPolicy: IfNotPresent
         args: ["watch"]
         env: &env
