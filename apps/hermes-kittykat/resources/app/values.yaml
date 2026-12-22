@@ -152,6 +152,11 @@ controllers:
             D=/opt/data/hermes/claude-code
             V=$CLAUDE_CODE_VERSION
             install -d -m 700 /opt/data/hermes "$D" "$D/versions" || exit 1
+            case "$V" in latest | stable)
+              V=$(curl -fsS --retry 3 --connect-timeout 20 "https://downloads.claude.ai/claude-code-releases/$V") || V=""
+              case "$V" in *[!0-9.]* | "") echo "Claude Code $CLAUDE_CODE_VERSION channel unreadable; keeping the installed version"; exit 0 ;; esac
+              echo "$V" > "$D/.resolved.new" && mv -f "$D/.resolved.new" "$D/resolved"
+            esac
             [ -x "$D/versions/$V/claude" ] && exit 0
             rm -rf "$D"/staging-*
             S="$D/staging-$V"
@@ -163,7 +168,7 @@ controllers:
               { echo "Claude Code $V download failed"; rm -rf "$S"; }
             exit 0
         env:
-          CLAUDE_CODE_VERSION: &claudeCodeVersion "2.1.322"
+          CLAUDE_CODE_VERSION: &claudeCodeVersion latest
         resources:
           requests:
             cpu: 10m
@@ -186,6 +191,10 @@ controllers:
           - |
             V=$CLAUDE_CODE_VERSION
             D=/opt/data/hermes/claude-code
+            case "$V" in latest | stable)
+              V=$(cat "$D/resolved" 2>/dev/null)
+              case "$V" in *[!0-9.]* | "") V=$(basename "$(dirname "$(readlink /opt/data/hermes/bin/claude 2>/dev/null)")") ;; esac
+            esac
             check() {
               sqv --keyring /config/claude-code.asc --signature-file "$1/manifest.json.sig" "$1/manifest.json" >/dev/null &&
                 grep -q "\"version\": \"$V\"" "$1/manifest.json" &&
