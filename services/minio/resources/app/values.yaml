@@ -16,8 +16,8 @@ controllers:
           - --address
           - ":9000"
         image:
-          repository: ghcr.io/usa-reddragon/minio
-          tag: RELEASE.2025-08-29T21-27-49Z@sha256:208f3028b036349ba612219722a83be960185ce31a83cd48287e1a4d3a2fedf8
+          repository: ghcr.io/usa-reddragon/silo
+          tag: RELEASE.2026-12-16T00-00-00Z-r2@sha256:55c9e76634df57def17644b86b8841637382ced9666982c8177922c31eae110c
           pullPolicy: IfNotPresent
         resources:
           limits:
@@ -33,6 +33,8 @@ controllers:
           startup:
             enabled: true
         env:
+          - name: _MINIO_NFS_ZFS_WALK
+            value: "on"
           - name: MINIO_BROWSER_REDIRECT_URL
             value: https://minio.mcswain.dev
         envFrom:
