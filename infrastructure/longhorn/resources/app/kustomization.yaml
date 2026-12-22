@@ -4,6 +4,7 @@ namespace: longhorn-system
 resources:
   - helm.yaml
   - networkpolicy.yaml
+  - settings.yaml
 configMapGenerator:
   - name: chart-values
     files:

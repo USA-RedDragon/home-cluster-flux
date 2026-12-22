@@ -4,6 +4,15 @@ image:
       registry: ghcr.io
       repository: usa-reddragon/longhorn-manager
       tag: "v1.13.0-1.0@sha256:7131cf118d5d52afe0159e350dfd4fc93bbe6a0b62ceafe15e980435f8643c8d"
+    # Keep these tags digest-free: Longhorn parses the revision suffix for live upgrades.
+    engine:
+      registry: ghcr.io
+      repository: usa-reddragon/longhorn-engine
+      tag: v1.13.0-1.0
+    instanceManager:
+      registry: ghcr.io
+      repository: usa-reddragon/longhorn-instance-manager
+      tag: v1.13.0-1.0
     shareManager:
       registry: jacob.pub/ghcr.io
       repository: usa-reddragon/longhorn-share-manager
@@ -46,7 +55,7 @@ defaultSettings:
   guaranteedInstanceManagerCPU: '{"v1":"6","v2":"31"}'
   offlineReplicaRebuilding: false
   orphanResourceAutoDeletion: replica-data;instance
-  concurrentAutomaticEngineUpgradePerNodeLimit: 3
+  concurrentAutomaticEngineUpgradePerNodeLimit: 0
   replicaAutoBalance: disabled
   replicaReplenishmentWaitInterval: 1800
   concurrentReplicaRebuildPerNodeLimit: 10

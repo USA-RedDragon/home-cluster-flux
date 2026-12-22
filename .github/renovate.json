@@ -464,6 +464,16 @@
             "automerge": false
         },
         {
+            "description": "Longhorn parses the revision suffix on live-upgrade image tags; do not append digests",
+            "matchDatasources": ["docker"],
+            "matchPackageNames": [
+                "ghcr.io/usa-reddragon/longhorn-engine",
+                "ghcr.io/usa-reddragon/longhorn-instance-manager"
+            ],
+            "pinDigests": false,
+            "automerge": false
+        },
+        {
             "description": "Hermes Agent: one PR per release of the agent image (image talaria-hermes, built from USA-RedDragon/talaria-agent, tags v<upstream>-t<n>) for every Hermes image in apps/hermes and apps/hermes-kittykat, never merged on its own and never held back by the PR limits. The gate is the Hermes compatibility check on the Renovate PRs for the same upstream release in talaria-hub and talaria",
             "matchDatasources": [
                 "docker"
