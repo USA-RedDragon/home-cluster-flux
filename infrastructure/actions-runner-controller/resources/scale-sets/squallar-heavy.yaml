@@ -56,7 +56,7 @@ spec:
                 actions.github.com/scale-set-name: squallar-runner-set-heavy
         containers:
         - name: runner
-          image: jacob.pub/ghcr.io/usa-reddragon/arc-runner-squallar:2.338.2@sha256:b170af03d819afe257975eef8b663d276675e762afc371a74e33c8fcd6823333
+          image: jacob.pub/ghcr.io/usa-reddragon/arc-runner-squallar:2.339.0-rclone.1@sha256:5ea3744587f767476e88752be7c7182972b0fd0c4a1f75f6cad7ae7dd16a60f3
           command: ["/home/runner/run.sh"]
           env:
             - name: ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER
