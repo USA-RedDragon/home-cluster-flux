@@ -94,7 +94,7 @@ controllers:
       path-of-titans:
         image:
           repository: jacob.pub/ghcr.io/srs-hosting/path-of-titans
-          tag: 55687h3@sha256:b29b3900d2707893233c65d22bcb6d961db7a7eac019b66c42ffd3b40a411775
+          tag: 55687h13
           pullPolicy: IfNotPresent
         resources:
           requests:
