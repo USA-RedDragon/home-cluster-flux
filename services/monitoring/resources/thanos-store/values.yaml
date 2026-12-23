@@ -14,7 +14,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/thanos
-          tag: sha-d6117eb@sha256:b3d4ac025ce01751b1327e495e5fa0e43816fba795dcb563d81605495192b933
+          tag: sha-7f6cba7@sha256:b55b7654e6dab40753468d4d1fb8ca25e0ebc1af2aa6a82e29acf60ad4865ff8
           pullPolicy: IfNotPresent
         args:
         - store
