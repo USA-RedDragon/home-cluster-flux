@@ -60,7 +60,7 @@ controllers:
       symmetricds:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/symmetricds
-          tag: "3.18.1@sha256:53e32d608e672a108abfd7b3ed0418b3e8d765404c811f37f8c9b5023ca6798d"
+          tag: "3.18.5@sha256:1ba5fa59a68343f089f40ff56cd35926dd1fd83224eb6d17b7bb7110f7b5af5b"
         # The web server stays up even when the engine fails to start, so a TCP
         # probe passes; /ping answers 660 until the engine is running.
         probes:
