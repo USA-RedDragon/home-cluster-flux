@@ -45,7 +45,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-stacker
-          tag: "beta@sha256:3d0268b9c69e98e8895d149dafadb9d5e979c19001b9bd0e86540bbd8ca991ba"
+          tag: "beta@sha256:2a55538cd31ee0ae5dc885dea020e56e132df7e4435629fad30658c92e6f5713"
         command: ["/astro-stacker"]
         args: ["vet", "--budget", "3h"]
         envFrom:
