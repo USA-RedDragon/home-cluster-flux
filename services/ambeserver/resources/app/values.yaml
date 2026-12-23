@@ -19,7 +19,7 @@ controllers:
       ambeserver:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/dmrgo-ambeserver
-          tag: v1.1.1@sha256:a29ad8f661a494d2e5fec9c6d71f9c55baef27a035d226217a0a6cb38ce173f9
+          tag: v1.1.2@sha256:2bfe47abb6f81faefa752a10c3f0fe9a64940faeb516cf987870fe60565ef548
         env:
           METRICS_ENABLED: "true"
           METRICS_BIND: "[::]"
