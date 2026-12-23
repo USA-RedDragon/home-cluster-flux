@@ -24,7 +24,7 @@ image:
     resizer:
       registry: jacob.pub/ghcr.io
       repository: usa-reddragon/csi-resizer
-      tag: "main@sha256:a0dda7ab66687ae48f7e99fd76645eaf769eda51c2cac0fa28d05067e878bb4b"
+      tag: "main@sha256:24f7c3d594001ff00b0f80457e78601ab9b4b76a7bae18dd2e2427b8cdb4a30a"
     attacher:
       registry: jacob.pub/docker.io
       tag: "v4.13.1-20261210@sha256:636220028d0d9237af3e81d1d19d3ca2b2def1563b0619ade4f80437403a72c7"
