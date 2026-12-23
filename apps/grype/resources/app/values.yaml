@@ -30,7 +30,7 @@ controllers:
       list-images:
         image:
           repository: jacob.pub/docker.io/alpine/kubectl
-          tag: 1.37.2@sha256:5e2de75d37e811ba6eb92e06890b1b3263eae4f0a1c17b49269edec589b1352a
+          tag: 1.37.4@sha256:136244cac5bf940974aaf48ff41e9a97337d1c48414609a0bdabad914f483fba
         command:
           - /bin/sh
           - -c
