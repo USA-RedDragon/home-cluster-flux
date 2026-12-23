@@ -18,10 +18,6 @@ spec:
   serviceName: h2hfarm
   # Keep dispatcher resourceNames in sync with the worker ordinals.
   replicas: 3
-  updateStrategy:
-    type: RollingUpdate
-    rollingUpdate:
-      partition: 0
   podManagementPolicy: Parallel
   selector:
     matchLabels:
