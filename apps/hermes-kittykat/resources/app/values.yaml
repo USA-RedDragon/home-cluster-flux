@@ -126,6 +126,7 @@ controllers:
           SEARXNG_URL: http://searxng.searxng.svc.cluster.local:8080
           HERMES_API_TIMEOUT: "1800"
           CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND: /opt/data/hermes/bin/claude
+          CLAUDE_SUBSCRIPTION_DIRECTSDK_WARM_MAX: "16"
         resources:
           requests:
             cpu: 10m
