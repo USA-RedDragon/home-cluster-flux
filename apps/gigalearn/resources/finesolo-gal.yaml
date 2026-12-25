@@ -7,7 +7,7 @@ metadata:
     kustomize.toolkit.fluxcd.io/force: Enabled
     experiment: "Finesolo 1150217613, dedicated Galactus 0.013 plus full PFSP pool"
 spec:
-  suspend: false
+  suspend: true
   completions: 1
   parallelism: 1
   backoffLimit: 0
