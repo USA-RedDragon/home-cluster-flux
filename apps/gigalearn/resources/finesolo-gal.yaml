@@ -4,6 +4,7 @@ metadata:
   name: gigalearn-f10-finesolo-gal
   namespace: gigalearn
   annotations:
+    kustomize.toolkit.fluxcd.io/force: Enabled
     experiment: "Finesolo 1150217613, dedicated Galactus 0.013 plus full PFSP pool"
 spec:
   suspend: false
@@ -26,7 +27,7 @@ spec:
         nvidia.com/gpu.product: NVIDIA-GeForce-RTX-2070
       automountServiceAccountToken: false
       enableServiceLinks: false
-      terminationGracePeriodSeconds: 180
+      terminationGracePeriodSeconds: 360
       hostAliases:
         - ip: "172.18.29.212"
           hostnames: ["trainsink.mcswain.dev"]
@@ -54,10 +55,10 @@ spec:
             - |
               umask 077
               cd finesolo-gal
-              echo 'c6befda32330afce55eebca2767aa988729148ab3bd2b2d6636cab6cd03e4738  SHA256SUMS' | sha256sum --check --strict
-              sha256sum --check --strict --quiet SHA256SUMS
+              echo '8321c61ad4a25f2f6ea051921aa19528d68bc663dab0fc8c1f7ab6970604be03  retry/resume.sha256' | sha256sum --check --strict
+              sha256sum --check --strict --quiet retry/resume.sha256
               cp ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
-              exec /opt/gigalearn/bin/python3.12 -B launch.py --cluster
+              exec /opt/gigalearn/bin/python3.12 -B retry/resume.py --cluster
           env:
             - name: TRAINSINK_TOKEN
               valueFrom:
