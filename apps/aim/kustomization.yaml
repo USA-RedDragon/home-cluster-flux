@@ -3,4 +3,4 @@ kind: Kustomization
 namespace: aim
 resources:
   - ns.yaml
-  - ks.yaml
+  - archive-deny.yaml

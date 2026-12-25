@@ -7,9 +7,6 @@ spec:
   interval: 1h
   targetNamespace: gigalearn
   path: ./apps/gigalearn/resources
-  dependsOn:
-    - name: aim
-      namespace: aim
   prune: true
   sourceRef:
     kind: GitRepository

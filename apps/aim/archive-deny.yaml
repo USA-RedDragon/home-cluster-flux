@@ -1,0 +1,11 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: archive-deny
+  namespace: aim
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
