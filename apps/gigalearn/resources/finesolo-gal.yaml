@@ -6,7 +6,7 @@ metadata:
   annotations:
     experiment: "Finesolo 1150217613, dedicated Galactus 0.013 plus full PFSP pool"
 spec:
-  suspend: true
+  suspend: false
   completions: 1
   parallelism: 1
   backoffLimit: 0
