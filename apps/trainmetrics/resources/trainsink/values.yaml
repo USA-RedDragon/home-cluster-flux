@@ -28,7 +28,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/trainsink
-          tag: v0.0.1@sha256:2c87dc2a5db04ca7f822b5b992c3ba2f6dc6d3a566da35377690d7f48d092308
+          tag: v0.0.2@sha256:da5c0ac27b00b48174b698037a0eb1eaead1f2fc385fbfc7b6c5a9f3686bd0a5
           pullPolicy: IfNotPresent
         env:
           TRAINSINK_METRICS_ENABLED: "true"
