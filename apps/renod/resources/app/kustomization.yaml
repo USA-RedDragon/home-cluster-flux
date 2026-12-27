@@ -8,6 +8,7 @@ resources:
   - routefilter.yaml
   - networkpolicy.yaml
   - prom.yaml
+  - monitoring
 configMapGenerator:
   - name: chart-values
     files:

@@ -1,0 +1,200 @@
+# Extract .spec from alerts.yaml as rules.yml next to this fixture before running
+# promtool test rules alerts.test.yml. See README.md for the full command.
+rule_files:
+  - rules.yml
+evaluation_interval: 30s
+tests:
+  - name: expected deployment with no targets reports no leader after the grace period
+    input_series:
+      - series: 'kube_deployment_spec_replicas{namespace="renod",deployment="renod",instance="ksm"}'
+        values: '2x10'
+    alert_rule_test:
+      - eval_time: 4m30s
+        alertname: RenodNoLeader
+      - eval_time: 5m
+        alertname: RenodNoLeader
+        exp_alerts: &no_leader
+          - exp_labels: {namespace: renod, severity: critical}
+            exp_annotations:
+              summary: Renod has no elected leader
+              description: The deployment expects running replicas, but no scraped replica has reported leadership for 5 minutes. Check the server pods, Lease and scrape targets.
+              dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+  - name: staged or scaled-to-zero deployment does not report no leader
+    input_series:
+      - series: 'kube_deployment_spec_replicas{namespace="renod",deployment="renod",instance="ksm"}'
+        values: '_x19 0x30'
+      - series: 'kube_deployment_spec_replicas{namespace="renod",deployment="other",instance="ksm"}'
+        values: '2x50'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: RenodNoLeader
+      - eval_time: 20m
+        alertname: RenodNoLeader
+  - name: followers alone do not make a leader; leadership resolves the alert
+    input_series:
+      - series: 'kube_deployment_spec_replicas{namespace="renod",deployment="renod",instance="ksm"}'
+        values: '2x16'
+      - series: 'renod_leader{namespace="renod",pod="new"}'
+        values: '0x11 1x4'
+      - series: 'renod_leader{namespace="another-app",pod="other"}'
+        values: '1x16'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: RenodNoLeader
+        exp_alerts: *no_leader
+      - eval_time: 6m
+        alertname: RenodNoLeader
+  - name: hourly sweep ages out and a later success resolves the alert
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="leader"}'
+        values: '1x200'
+      - series: 'renod_last_successful_sweep_timestamp_seconds{namespace="renod",pod="leader"}'
+        values: '0x1 60x194 5910x3'
+    alert_rule_test:
+      - eval_time: 91m
+        alertname: RenodSweepStale
+      - eval_time: 96m
+        alertname: RenodSweepStale
+      - eval_time: 96m30s
+        alertname: RenodSweepStale
+        exp_alerts: &stale_sweep
+          - exp_labels: {namespace: renod, severity: warning}
+            exp_annotations:
+              summary: Renod has not completed a sweep recently
+              description: No successful sweep in the last 90 minutes. Check the sweep schedule, Renod logs and VCS API health.
+              dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+      - eval_time: 98m30s
+        alertname: RenodSweepStale
+  - name: never successfully swept after startup grace
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="leader"}'
+        values: '1x192'
+      - series: 'renod_last_successful_sweep_timestamp_seconds{namespace="renod",pod="leader"}'
+        values: '0x192'
+    alert_rule_test:
+      - eval_time: 89m30s
+        alertname: RenodSweepStale
+      - eval_time: 94m30s
+        alertname: RenodSweepStale
+      # With the fixture clock starting at Unix 0, age first exceeds 90m at 90m30s.
+      - eval_time: 95m30s
+        alertname: RenodSweepStale
+        exp_alerts: *stale_sweep
+  - name: a continuous backlog fires even if some jobs complete
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="leader"}'
+        values: '1x64'
+      - series: 'renod_jobs_queued{namespace="renod",pod="leader"}'
+        values: '20x19 10x41 0x2'
+      - series: 'renod_leader{namespace="renod",pod="follower"}'
+        values: '0x64'
+      - series: 'renod_jobs_queued{namespace="renod",pod="follower"}'
+        values: '25x64'
+    alert_rule_test:
+      - eval_time: 29m30s
+        alertname: RenodQueueNotDraining
+      - eval_time: 30m
+        alertname: RenodQueueNotDraining
+        exp_alerts:
+          - exp_labels: {namespace: renod, severity: warning}
+            exp_annotations:
+              summary: Renod queue has not drained
+              description: Jobs have waited in the queue continuously for 30 minutes. Check running jobs against the concurrency limit and inspect runner and VCS API errors.
+              dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+      - eval_time: 32m
+        alertname: RenodQueueNotDraining
+  - name: failed runs are counted across replicas without counting successes
+    input_series:
+      - series: 'renod_runs_finished_total{namespace="renod",pod="a",result="failure"}'
+        values: '0x11 2x26'
+      - series: 'renod_runs_finished_total{namespace="renod",pod="b",result="failure"}'
+        values: '0x11 2x26'
+      - series: 'renod_runs_finished_total{namespace="renod",pod="a",result="success"}'
+        values: '0+5x38'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: RenodRunsFailing
+      - eval_time: 10m30s
+        alertname: RenodRunsFailing
+      - eval_time: 11m
+        alertname: RenodRunsFailing
+        exp_alerts:
+          - exp_labels: {namespace: renod, severity: warning}
+            exp_annotations:
+              summary: Multiple Renod runs are failing
+              description: The estimated failure count over 15 minutes has been at least three for 5 minutes. Inspect failed Renovate job logs and VCS API errors.
+              dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+  - name: durable release stays pending without transient metric
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="leader"}'
+        values: '1x36'
+      - series: 'renod_credential_releases_pending{namespace="renod",pod="leader"}'
+        values: '1x31 0x4'
+    alert_rule_test:
+      - eval_time: 14m30s
+        alertname: RenodCredentialReleasesPending
+      - eval_time: 15m
+        alertname: RenodCredentialReleasesPending
+        exp_alerts: &pending_releases
+          - exp_labels: {namespace: renod, severity: warning}
+            exp_annotations:
+              summary: Renod credential releases remain pending
+              description: Credentials have awaited release continuously for 15 minutes. Check durable job cleanup, transient retries and VCS API errors.
+              dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+      - eval_time: 16m
+        alertname: RenodCredentialReleasesPending
+  - name: transient release can remain pending on a follower with no durable metric
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="follower"}'
+        values: '0x36'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="follower"}'
+        values: '1x31 0x4'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: RenodCredentialReleasesPending
+        exp_alerts: *pending_releases
+      - eval_time: 16m
+        alertname: RenodCredentialReleasesPending
+  - name: healthy rolling handoff tolerates a short scrape gap, normal queue drain and retries
+    input_series:
+      - series: 'kube_deployment_spec_replicas{namespace="renod",deployment="renod",instance="ksm"}'
+        values: '2x222'
+      - series: 'renod_leader{namespace="renod",pod="old"}'
+        values: '1x187 stale'
+      - series: 'renod_jobs_queued{namespace="renod",pod="old"}'
+        values: '0x169 40x17 stale'
+      - series: 'renod_last_successful_sweep_timestamp_seconds{namespace="renod",pod="old"}'
+        values: '0x89 2700x97 stale'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="old"}'
+        values: '0x179 1x7 stale'
+      - series: 'renod_runs_finished_total{namespace="renod",pod="old",result="failure"}'
+        values: '12x187 stale'
+      - series: 'renod_leader{namespace="renod",pod="new"}'
+        values: '_x189 0x1 1x30'
+      - series: 'renod_last_successful_sweep_timestamp_seconds{namespace="renod",pod="new"}'
+        values: '_x189 0x29 6600x1'
+      - series: 'renod_jobs_queued{namespace="renod",pod="new"}'
+        values: '_x189 0x1 20x20 0x8'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="new"}'
+        values: '_x189 0x31'
+      - series: 'renod_runs_finished_total{namespace="renod",pod="new",result="failure"}'
+        values: '_x189 0x31'
+    alert_rule_test:
+      - eval_time: 95m
+        alertname: RenodNoLeader
+      - eval_time: 96m
+        alertname: RenodNoLeader
+      - eval_time: 109m
+        alertname: RenodSweepStale
+      - eval_time: 110m
+        alertname: RenodRunsFailing
+      - eval_time: 110m
+        alertname: RenodQueueNotDraining
+      - eval_time: 110m
+        alertname: RenodCredentialReleasesPending
+    promql_expr_test:
+      - expr: max_over_time((max(renod_last_successful_sweep_timestamp_seconds{namespace="renod"}))[2h:30s])
+        eval_time: 109m
+        exp_samples:
+          - labels: '{}'
+            value: 2700

@@ -1,0 +1,70 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: renod
+  namespace: renod
+spec:
+  groups:
+    - name: renod
+      rules:
+        - alert: RenodNoLeader
+          # The renamed release can be staged without any live deployment.
+          expr: >-
+            ((max(renod_leader{namespace="renod"}) or vector(0)) == 0)
+            and (max(kube_deployment_spec_replicas{namespace="renod",deployment="renod"}) > 0)
+          for: 5m
+          labels:
+            namespace: renod
+            severity: critical
+          annotations:
+            summary: Renod has no elected leader
+            description: The deployment expects running replicas, but no scraped replica has reported leadership for 5 minutes. Check the server pods, Lease and scrape targets.
+            dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+        - alert: RenodSweepStale
+          # Keep the newest successful timestamp when a pod leaves. Require a scrape
+          # of this metric at least 90m ago to give a new deployment a full interval.
+          expr: >-
+            (time() - (max_over_time((max(renod_last_successful_sweep_timestamp_seconds{namespace="renod"}))[2h:30s]) or vector(0)) > 5400)
+            and (max(present_over_time(renod_last_successful_sweep_timestamp_seconds{namespace="renod"}[30m] offset 90m)) == 1)
+            and (max(renod_leader{namespace="renod"}) == 1)
+          for: 5m
+          labels:
+            namespace: renod
+            severity: warning
+          annotations:
+            summary: Renod has not completed a sweep recently
+            description: No successful sweep in the last 90 minutes. Check the sweep schedule, Renod logs and VCS API health.
+            dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+        - alert: RenodQueueNotDraining
+          expr: >-
+            max(renod_jobs_queued{namespace="renod"} and (renod_leader{namespace="renod"} == 1)) > 0
+          for: 30m
+          labels:
+            namespace: renod
+            severity: warning
+          annotations:
+            summary: Renod queue has not drained
+            description: Jobs have waited in the queue continuously for 30 minutes. Check running jobs against the concurrency limit and inspect runner and VCS API errors.
+            dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+        - alert: RenodRunsFailing
+          expr: sum(increase(renod_runs_finished_total{namespace="renod",result="failure"}[15m])) >= 3
+          for: 5m
+          labels:
+            namespace: renod
+            severity: warning
+          annotations:
+            summary: Multiple Renod runs are failing
+            description: The estimated failure count over 15 minutes has been at least three for 5 minutes. Inspect failed Renovate job logs and VCS API errors.
+            dashboard_url: https://grafana.mcswain.dev/d/renod/renod
+        - alert: RenodCredentialReleasesPending
+          expr: >-
+            (max(renod_credential_releases_pending{namespace="renod"} and (renod_leader{namespace="renod"} == 1)) or vector(0))
+            + (sum(renod_transient_credential_releases_pending{namespace="renod"}) or vector(0)) > 0
+          for: 15m
+          labels:
+            namespace: renod
+            severity: warning
+          annotations:
+            summary: Renod credential releases remain pending
+            description: Credentials have awaited release continuously for 15 minutes. Check durable job cleanup, transient retries and VCS API errors.
+            dashboard_url: https://grafana.mcswain.dev/d/renod/renod
