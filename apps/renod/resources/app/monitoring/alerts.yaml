@@ -18,7 +18,7 @@ spec:
             severity: critical
           annotations:
             summary: Renod has no elected leader
-            description: The deployment expects running replicas, but no scraped replica has reported leadership for 5 minutes. Check the server pods, Lease and scrape targets.
+            description: At least one server should be running, but none has reported that it is scheduling work for 5 minutes. Check the server pods, leader election and metrics.
             dashboard_url: https://grafana.mcswain.dev/d/renod/renod
         - alert: RenodSweepStale
           # Keep the newest successful timestamp when a pod leaves. Require a scrape
@@ -33,7 +33,7 @@ spec:
             severity: warning
           annotations:
             summary: Renod has not completed a sweep recently
-            description: No successful sweep in the last 90 minutes. Check the sweep schedule, Renod logs and VCS API health.
+            description: Renod has not finished listing and queuing repositories in the last 90 minutes. Check the sweep schedule, Renod logs and GitHub requests.
             dashboard_url: https://grafana.mcswain.dev/d/renod/renod
         - alert: RenodQueueNotDraining
           expr: >-
@@ -44,7 +44,7 @@ spec:
             severity: warning
           annotations:
             summary: Renod queue has not drained
-            description: Jobs have waited in the queue continuously for 30 minutes. Check running jobs against the concurrency limit and inspect runner and VCS API errors.
+            description: The queue has not been empty for 30 minutes. Check how many jobs are running and look for Kubernetes or GitHub request errors.
             dashboard_url: https://grafana.mcswain.dev/d/renod/renod
         - alert: RenodRunsFailing
           expr: sum(increase(renod_runs_finished_total{namespace="renod",result="failure"}[15m])) >= 3
@@ -54,7 +54,7 @@ spec:
             severity: warning
           annotations:
             summary: Multiple Renod runs are failing
-            description: The estimated failure count over 15 minutes has been at least three for 5 minutes. Inspect failed Renovate job logs and VCS API errors.
+            description: For 5 minutes, the estimated number of failures in the previous 15 minutes has been at least three. Check failed Renovate job logs and GitHub request errors.
             dashboard_url: https://grafana.mcswain.dev/d/renod/renod
         - alert: RenodCredentialReleasesPending
           expr: >-
@@ -65,6 +65,6 @@ spec:
             namespace: renod
             severity: warning
           annotations:
-            summary: Renod credential releases remain pending
-            description: Credentials have awaited release continuously for 15 minutes. Check durable job cleanup, transient retries and VCS API errors.
+            summary: GitHub tokens are still waiting to be revoked
+            description: At least one GitHub token has been waiting to be revoked at all times for 15 minutes. Check token cleanup retries in the Renod logs and look for GitHub request errors.
             dashboard_url: https://grafana.mcswain.dev/d/renod/renod
