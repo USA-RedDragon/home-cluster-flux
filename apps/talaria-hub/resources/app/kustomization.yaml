@@ -6,6 +6,7 @@ resources:
   - postgres.yaml
   - networkpolicy.yaml
   - backendtrafficpolicy.yaml
+  - rbac.yaml
 configMapGenerator:
   - name: chart-values
     files:

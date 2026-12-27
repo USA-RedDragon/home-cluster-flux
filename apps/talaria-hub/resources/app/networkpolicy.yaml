@@ -50,7 +50,26 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+            io.cilium.k8s.policy.serviceaccount: metrics-actioner
+            app.kubernetes.io/controller: metrics-actioner
+            app.kubernetes.io/instance: metrics-actioner
+            app.kubernetes.io/name: metrics-actioner
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
   egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "6443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system

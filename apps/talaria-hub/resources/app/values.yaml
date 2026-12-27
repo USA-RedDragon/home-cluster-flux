@@ -5,6 +5,8 @@ defaultPodOptions:
 
 controllers:
   talaria-hub:
+    serviceAccount:
+      name: talaria-hub
     # Two replicas share PostgreSQL; one of them, elected through an advisory lock, polls Telegram
     # One replica until a resumed event stream works on either replica (a reconnect to the other one resent the whole chat every few seconds)
     replicas: 1
@@ -41,6 +43,7 @@ controllers:
           HUB_HTTP_METRICS_IPV4_HOST: 0.0.0.0
           HUB_HTTP_METRICS_IPV6_HOST: "::"
           HUB_HTTP_METRICS_PORT: "8081"
+          HUB_HTTP_ALERTS_ENABLED: "true"
           # The Authentik application's slug is still hermes-hub; renaming it changes the issuer (see the rename plan)
           HUB_OIDC_ISSUER_URL: https://authentik.mcswain.dev/application/o/hermes-hub/
           HUB_OIDC_CLIENT_ID: tREPLBoC0qfZVyZUL0yRHgeIGFhf8JMy6xNncyhM
@@ -142,6 +145,8 @@ service:
         primary: true
       metrics:
         port: 8081
+      alerts:
+        port: 8082
 
 # LAN only, on the internal gateway
 route:
@@ -189,6 +194,25 @@ serviceMonitor:
         scrapeTimeout: 10s
 
 persistence:
+  kube-api-access:
+    type: custom
+    volumeSpec:
+      projected:
+        defaultMode: 0440
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3600
+              path: token
+          - configMap:
+              name: kube-root-ca.crt
+              items:
+                - key: ca.crt
+                  path: ca.crt
+    advancedMounts:
+      talaria-hub:
+        talaria-hub:
+          - path: /var/run/secrets/kubernetes.io/serviceaccount
+            readOnly: true
   config:
     type: secret
     name: talaria-hub
