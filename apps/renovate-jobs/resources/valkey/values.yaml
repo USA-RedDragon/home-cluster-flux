@@ -34,8 +34,9 @@ controllers:
             esac
             test "${#REDISCLI_AUTH}" -eq 64
             exec valkey-server - <<EOF
-            dir /
-            save ""
+            dir /data
+            save 300 1
+            stop-writes-on-bgsave-error no
             appendonly no
             maxmemory 256mb
             maxmemory-policy volatile-lfu
@@ -64,7 +65,7 @@ controllers:
             cpu: 20m
             memory: 64Mi
           limits:
-            memory: 384Mi
+            memory: 768Mi
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
@@ -72,6 +73,18 @@ controllers:
             type: RuntimeDefault
           capabilities:
             drop: ["ALL"]
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    forceRename: renovate-valkey
+    storageClass: longhorn-nvme
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    advancedMounts:
+      renovate-valkey:
+        valkey:
+          - path: /data
 
 service:
   renovate-valkey:
