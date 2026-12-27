@@ -19,7 +19,12 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: renovate
-      app.kubernetes.io/managed-by: renovate-server
+    matchExpressions:
+      - key: app.kubernetes.io/managed-by
+        operator: In
+        values:
+          - renovate-server
+          - renod
   egress:
     - toEndpoints:
         - matchLabels:
@@ -62,7 +67,12 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/name: renovate
-            app.kubernetes.io/managed-by: renovate-server
+          matchExpressions:
+            - key: app.kubernetes.io/managed-by
+              operator: In
+              values:
+                - renovate-server
+                - renod
       toPorts:
         - ports:
             - port: "6379"
