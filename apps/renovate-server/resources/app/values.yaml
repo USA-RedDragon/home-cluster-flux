@@ -17,8 +17,6 @@ controllers:
     serviceAccount:
       name: renovate-server
     pod:
-      annotations:
-        rollout-proof.mcswain.dev/step: repeat
       automountServiceAccountToken: true
       terminationGracePeriodSeconds: 45
       topologySpreadConstraints:
