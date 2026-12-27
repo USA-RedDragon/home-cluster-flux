@@ -5,6 +5,7 @@ resources:
   - job.yaml
   - finesolo-gal.yaml
   - finepfsp.yaml
+  - finepfsp-archive.yaml
 configMapGenerator:
   - name: gigalearn-exposure-guard
     namespace: gigalearn
