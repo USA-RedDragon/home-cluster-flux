@@ -5,7 +5,6 @@ metadata:
 data:
   config.js: |
     module.exports = {
-      cacheHardTtlMinutes: 5,
       onboardingConfigFileName: ".github/renovate.json",
       onboardingRebaseCheckbox: true,
       allowedUnsafeExecutions: ['gradleWrapper'],

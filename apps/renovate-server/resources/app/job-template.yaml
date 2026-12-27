@@ -55,6 +55,15 @@ data:
                   value: enabled
                 - name: RENOVATE_PAGINATE_ALL
                   value: "true"
+                - name: VALKEY_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: renovate-valkey
+                      key: password
+                - name: RENOVATE_REDIS_URL
+                  value: redis://:$(VALKEY_PASSWORD)@renovate-valkey.renovate-jobs.svc.cluster.local:6379
+                - name: RENOVATE_REDIS_PREFIX
+                  value: 'renovate:'
                 - name: RENOVATE_PERSIST_REPO_DATA
                   value: "false"
                 - name: RENOVATE_PLATFORM_COMMIT
