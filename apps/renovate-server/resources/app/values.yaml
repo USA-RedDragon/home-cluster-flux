@@ -61,7 +61,7 @@ controllers:
           REPOSITORIES: kubewg-net/*,AstroGardenLLC/*,USA-RedDragon/*,SRS-Hosting/*,Squallar/*
           FORKS: "true"
           SCHEDULE_ENABLED: "true"
-          SCHEDULE_INTERVAL: 15m
+          SCHEDULE_INTERVAL: 1h
           JOBS_CONCURRENCY: "2"
           JOBS_TEMPLATE: /etc/renovate-server/job.yaml
           KUBERNETES_NAMESPACE: renovate-jobs
