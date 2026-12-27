@@ -4,6 +4,8 @@ namespace: renovate-server
 resources:
   - helm.yaml
   - rbac.yaml
+  - renovate-config.yaml
+  - job-template.yaml
 configMapGenerator:
   - name: chart-values
     files:
