@@ -17,6 +17,8 @@ controllers:
     serviceAccount:
       name: renovate-server
     pod:
+      annotations:
+        rollout-proof.mcswain.dev/step: repeat
       automountServiceAccountToken: true
       terminationGracePeriodSeconds: 45
       topologySpreadConstraints:
@@ -40,7 +42,7 @@ controllers:
       renovate-server:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/renovate-server
-          tag: v0.2.0@sha256:0f129a49eb97eee48ac084b2c2e74c12afb1d99c7d90e30bf6e261b920fee9f7
+          tag: v0.3.0@sha256:bcb771ef1cc9d95418886e8c0f22aac55e6dde6126001688fd614510876c670a
           pullPolicy: IfNotPresent
         env:
           GITHUB_APP_ID:
