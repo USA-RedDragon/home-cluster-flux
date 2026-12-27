@@ -76,7 +76,22 @@ configMaps:
           options:
             deployment: trunk-recorder-app
             namespace: trunk-recorder
+        - action: talaria
+          send_resolved: true
 persistence:
+  talaria-token:
+    type: custom
+    volumeSpec:
+      projected:
+        sources:
+        - serviceAccountToken:
+            audience: talaria-hub
+            path: token
+    advancedMounts:
+      metrics-actioner:
+        app:
+        - path: /var/run/secrets/talaria
+          readOnly: true
   config:
     type: configMap
     name: config
