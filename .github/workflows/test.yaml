@@ -19,7 +19,17 @@ jobs:
         uses: fluxcd/pkg/actions/kubeconform@main
       - name: Setup kustomize
         uses: fluxcd/pkg/actions/kustomize@main
+      - name: Get schema cache date
+        id: schema-cache
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Cache manifest schemas
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/manifest-schemas
+          key: manifest-schemas-v1-${{ steps.schema-cache.outputs.date }}
       - name: Validate manifests
+        env:
+          SCHEMA_CACHE_DIR: ${{ runner.temp }}/manifest-schemas
         run: .github/workflows/test/validate.sh
 
   flux:
