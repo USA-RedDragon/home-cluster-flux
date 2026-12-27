@@ -8,6 +8,9 @@ spec:
   targetNamespace: renovate-server
   path: ./apps/renovate-server/resources/app
   prune: true
+  dependsOn:
+    - name: renovate-jobs
+      namespace: renovate-jobs
   sourceRef:
     kind: GitRepository
     namespace: flux-system

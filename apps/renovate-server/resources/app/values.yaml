@@ -64,6 +64,7 @@ controllers:
           SCHEDULE_INTERVAL: 15m
           JOBS_CONCURRENCY: "2"
           JOBS_TEMPLATE: /etc/renovate-server/job.yaml
+          KUBERNETES_NAMESPACE: renovate-jobs
         resources:
           requests:
             cpu: 10m
