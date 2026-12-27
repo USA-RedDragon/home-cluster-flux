@@ -2038,3 +2038,5 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated job runner 
   </tr>
 </table>
 <!-- End apps section -->
+
+[renovate-ce](#renovate-ce) (Mend Renovate) is stopped but remains installed for rollback. Its database volume, Secrets, and Helm configuration are retained.

@@ -175,7 +175,7 @@ renovateServer:
     repository: jacob.pub/ghcr.io/usa-reddragon/renovate-ee
     version: v15.10.0
 
-  replicas: 1
+  replicas: 0
 
   mendRnvReportingApiEnabled: 'true'
   mendRnvMergeConfidenceToken: 'off'
@@ -291,6 +291,7 @@ renovateServer:
 
 renovateWeb:
   enabled: true
+  replicas: 0
 
   image:
     repository: jacob.pub/ghcr.io/usa-reddragon/renovate-web-server
