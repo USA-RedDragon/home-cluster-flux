@@ -473,6 +473,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: renovate-ce}
     - {kind: Kustomization, name: '*', namespace: renovate-ce}
     - {kind: OCIRepository, name: '*', namespace: renovate-ce}
+    - {kind: GitRepository, name: '*', namespace: renod}
+    - {kind: HelmChart, name: '*', namespace: renod}
+    - {kind: HelmRelease, name: '*', namespace: renod}
+    - {kind: HelmRepository, name: '*', namespace: renod}
+    - {kind: Kustomization, name: '*', namespace: renod}
+    - {kind: OCIRepository, name: '*', namespace: renod}
     - {kind: GitRepository, name: '*', namespace: renovate-jobs}
     - {kind: HelmChart, name: '*', namespace: renovate-jobs}
     - {kind: HelmRelease, name: '*', namespace: renovate-jobs}

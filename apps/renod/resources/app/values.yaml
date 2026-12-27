@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+
+controllers:
+  renod:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    replicas: 0
+    strategy: RollingUpdate
+    rollingUpdate:
+      surge: 1
+      unavailable: "0%"
+    podDisruptionBudget:
+      minAvailable: 1
+    serviceAccount:
+      name: renod
+    pod:
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/controller: renod
+              app.kubernetes.io/instance: renod
+              app.kubernetes.io/name: renod
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      renod:
+        image:
+          repository: jacob.pub/ghcr.io/usa-reddragon/renod
+          # Replace both the tag and digest before resuming the HelmRelease.
+          tag: replace-before-enable@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          pullPolicy: IfNotPresent
+        env:
+          GITHUB_APP_ID:
+            valueFrom:
+              secretKeyRef:
+                name: renod
+                key: github-app-id
+          GITHUB_PRIVATE_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: renod
+                key: github-app-key
+          GITHUB_WEBHOOK_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: renod
+                key: webhook-secret
+          REPOSITORIES: kubewg-net/*,AstroGardenLLC/*,USA-RedDragon/*,SRS-Hosting/*,Squallar/*
+          FORKS: "true"
+          SCHEDULE_ENABLED: "false"
+          SCHEDULE_INTERVAL: 1h
+          JOBS_CONCURRENCY: "8"
+          JOBS_TEMPLATE: /etc/renod/job.yaml
+          KUBERNETES_NAMESPACE: renovate-jobs
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /healthz
+                port: 8080
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /readyz
+                port: 8080
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: ["ALL"]
+
+service:
+  renod:
+    controller: renod
+    ports:
+      http:
+        port: 8080
+
+persistence:
+  job-template:
+    type: configMap
+    name: renovate-job-template
+    globalMounts:
+      - path: /etc/renod
+        readOnly: true

@@ -1,0 +1,10 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: webhook-maintenance
+spec:
+  directResponse:
+    statusCode: 503
+    body:
+      type: Inline
+      inline: renod-cutover-hold
