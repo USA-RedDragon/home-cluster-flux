@@ -58,7 +58,9 @@ defaultSettings:
   concurrentAutomaticEngineUpgradePerNodeLimit: 3
   replicaAutoBalance: best-effort
   replicaReplenishmentWaitInterval: 600
-  concurrentReplicaRebuildPerNodeLimit: 10
+  # etcd shares the NVMe with Longhorn on the control-plane nodes; ten
+  # parallel rebuilds into one node pushed etcd fsync p99 past 1 s.
+  concurrentReplicaRebuildPerNodeLimit: 2
   # true can attach a detached volume to a cordoned node
   allowRecurringJobWhileVolumeDetached: false
   # The backup target is the `default` BackupTarget CR; 1.13 ignores
