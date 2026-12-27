@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: renovate-rollout-client
+  labels:
+    app.kubernetes.io/name: renovate-rollout-client
+spec:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  restartPolicy: Never
+  activeDeadlineSeconds: 1260
+  terminationGracePeriodSeconds: 5
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 568
+    runAsGroup: 568
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: client
+      image: jacob.pub/docker.io/library/node:22.24.0-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+      command: [node, /work/rollout-client.cjs]
+      env:
+        - name: WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: renovate-server
+              key: webhook-secret
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
+      securityContext:
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      volumeMounts:
+        - name: client
+          mountPath: /work
+          readOnly: true
+  volumes:
+    - name: client
+      configMap:
+        name: renovate-rollout-client
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: renovate-rollout-client
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: renovate-rollout-client
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: renovate-server
+            app.kubernetes.io/controller: renovate-server
+            app.kubernetes.io/instance: renovate-server
+            app.kubernetes.io/name: renovate-server
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: renovate-server.renovate-server.svc.cluster.local
