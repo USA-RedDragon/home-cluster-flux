@@ -6,6 +6,7 @@ resources:
   - rbac.yaml
   - renovate-config.yaml
   - job-template.yaml
+  - networkpolicy.yaml
 configMapGenerator:
   - name: chart-values
     files:
