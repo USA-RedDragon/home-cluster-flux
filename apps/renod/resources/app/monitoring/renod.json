@@ -586,6 +586,13 @@
                   {
                     "id": "displayName",
                     "value": "Body too large"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
                   }
                 ]
               },
@@ -598,6 +605,13 @@
                   {
                     "id": "displayName",
                     "value": "Read timed out"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
                   }
                 ]
               },
@@ -610,6 +624,13 @@
                   {
                     "id": "displayName",
                     "value": "Unreadable body"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "yellow"
+                    }
                   }
                 ]
               }
@@ -731,6 +752,13 @@
                   {
                     "id": "displayName",
                     "value": "Rejected"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "yellow"
+                    }
                   }
                 ]
               },
@@ -743,6 +771,13 @@
                   {
                     "id": "displayName",
                     "value": "Rate limited"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
                   }
                 ]
               },
@@ -755,6 +790,13 @@
                   {
                     "id": "displayName",
                     "value": "GitHub error"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
                   }
                 ]
               },
@@ -767,6 +809,13 @@
                   {
                     "id": "displayName",
                     "value": "Success"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
                   }
                 ]
               },
@@ -779,6 +828,13 @@
                   {
                     "id": "displayName",
                     "value": "Connection error"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "purple"
+                    }
                   }
                 ]
               }
