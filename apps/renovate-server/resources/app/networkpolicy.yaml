@@ -29,9 +29,6 @@ spec:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
             app.kubernetes.io/name: prometheus
-        - matchLabels:
-            io.kubernetes.pod.namespace: renovate-server
-            app.kubernetes.io/name: renovate-rollout-client
       toPorts:
         - ports:
             - port: "8080"
