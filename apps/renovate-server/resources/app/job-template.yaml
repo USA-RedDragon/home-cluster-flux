@@ -14,6 +14,8 @@ data:
         metadata:
           labels:
             app.kubernetes.io/name: renovate
+            policy.mcswain.dev/egress-coredns: "true"
+            policy.mcswain.dev/egress-internet: "true"
         spec:
           automountServiceAccountToken: false
           enableServiceLinks: false
