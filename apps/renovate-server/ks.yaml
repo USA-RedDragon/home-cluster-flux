@@ -4,7 +4,6 @@ metadata:
   name: renovate-server
   namespace: renovate-server
 spec:
-  # Resume only after the image supports Lease-based dispatch and graceful draining.
   suspend: true
   interval: 1h
   targetNamespace: renovate-server
