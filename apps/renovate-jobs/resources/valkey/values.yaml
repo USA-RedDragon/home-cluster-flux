@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+
+controllers:
+  renovate-valkey:
+    replicas: 1
+    strategy: Recreate
+    annotations:
+      reloader.stakater.com/auto: "true"
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      valkey:
+        image:
+          repository: jacob.pub/ghcr.io/valkey-io/valkey
+          tag: 9.1.5-alpine@sha256:032c1b5d24d87497ad29fb4aeaad05205cf04a3659fa2971fb7a0c33644e6fee
+          pullPolicy: IfNotPresent
+        command:
+          - /bin/sh
+          - -ec
+          - |
+            case "${REDISCLI_AUTH}" in
+              *[!0-9a-fA-F]*) exit 1 ;;
+            esac
+            test "${#REDISCLI_AUTH}" -eq 64
+            exec valkey-server - <<EOF
+            dir /
+            save ""
+            appendonly no
+            maxmemory 256mb
+            maxmemory-policy volatile-lfu
+            requirepass ${REDISCLI_AUTH}
+            EOF
+        env:
+          REDISCLI_AUTH:
+            valueFrom:
+              secretKeyRef:
+                name: renovate-valkey
+                key: password
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec: &ping
+              exec:
+                command: [/bin/sh, -ec, 'test "$(valkey-cli ping)" = PONG']
+              timeoutSeconds: 3
+          liveness:
+            enabled: true
+            custom: true
+            spec: *ping
+        resources:
+          requests:
+            cpu: 20m
+            memory: 64Mi
+          limits:
+            memory: 384Mi
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop: ["ALL"]
+
+service:
+  renovate-valkey:
+    controller: renovate-valkey
+    ports:
+      redis:
+        port: 6379

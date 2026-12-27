@@ -5,3 +5,4 @@ resources:
   - networkpolicy.yaml
   - rbac.yaml
   - renovate-config.yaml
+  - valkey

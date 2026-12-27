@@ -37,3 +37,33 @@ spec:
         - ports:
             - port: "10443"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: renovate-valkey
+            app.kubernetes.io/instance: renovate-valkey
+            app.kubernetes.io/name: renovate-valkey
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: renovate-valkey
+  namespace: renovate-jobs
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: renovate-valkey
+      app.kubernetes.io/instance: renovate-valkey
+      app.kubernetes.io/name: renovate-valkey
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: renovate
+            app.kubernetes.io/managed-by: renovate-server
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

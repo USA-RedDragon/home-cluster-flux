@@ -100,6 +100,7 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated job runner 
   <li><a href="#relift-gpu">relift-gpu</a></li>
   <li><a href="#reloader">reloader</a></li>
   <li><a href="#renovate-ce">renovate-ce</a></li>
+  <li><a href="#renovate-jobs">renovate-jobs</a></li>
   <li><a href="#renovate-server">renovate-server</a></li>
   <li><a href="#repo-guard">repo-guard</a></li>
   <li><a href="#reticulum">reticulum</a></li>
@@ -1565,6 +1566,22 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated job runner 
     <td>renovate-ce</td>
     <td><code>HelmRelease</code></td>
     <td><a href="apps/renovate-ce/resources/app/helm.yaml">renovate-ce</a></td>
+    <td></td>
+  </tr>
+</table>
+
+<h4>renovate-jobs</h2>
+<table>
+  <tr>
+    <th>Namespace</th>
+    <th>Kind</th>
+    <th>Name</th>
+    <th>Supporting Services</th>
+  </tr>
+  <tr>
+    <td>renovate-jobs</td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/renovate-jobs/resources/valkey/helm.yaml">renovate-valkey</a></td>
     <td></td>
   </tr>
 </table>

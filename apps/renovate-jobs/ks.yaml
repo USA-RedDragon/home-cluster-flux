@@ -8,6 +8,11 @@ spec:
   targetNamespace: renovate-jobs
   path: ./apps/renovate-jobs/resources
   prune: true
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: renovate-valkey
+      namespace: renovate-jobs
   sourceRef:
     kind: GitRepository
     namespace: flux-system
