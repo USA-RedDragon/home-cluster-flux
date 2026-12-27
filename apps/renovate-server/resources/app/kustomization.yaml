@@ -4,7 +4,6 @@ namespace: renovate-server
 resources:
   - helm.yaml
   - rbac.yaml
-  - renovate-config.yaml
   - job-template.yaml
   - networkpolicy.yaml
   - prom.yaml
