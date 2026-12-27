@@ -231,3 +231,27 @@ spec:
         - ports:
             - port: "9091"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: metrics-actioner-talaria-egress
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: metrics-actioner
+      app.kubernetes.io/instance: metrics-actioner
+      app.kubernetes.io/name: metrics-actioner
+      io.cilium.k8s.policy.serviceaccount: metrics-actioner
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: talaria-hub
+            app.kubernetes.io/controller: talaria-hub
+            app.kubernetes.io/instance: talaria-hub
+            app.kubernetes.io/name: talaria-hub
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
