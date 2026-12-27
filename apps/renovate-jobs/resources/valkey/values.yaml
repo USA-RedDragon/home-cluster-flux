@@ -38,7 +38,7 @@ controllers:
             save 300 1
             stop-writes-on-bgsave-error no
             appendonly no
-            maxmemory 256mb
+            maxmemory 1gb
             maxmemory-policy volatile-lfu
             requirepass ${REDISCLI_AUTH}
             EOF
@@ -65,7 +65,7 @@ controllers:
             cpu: 20m
             memory: 64Mi
           limits:
-            memory: 768Mi
+            memory: 2Gi
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
@@ -80,7 +80,7 @@ persistence:
     forceRename: renovate-valkey
     storageClass: longhorn-nvme
     accessMode: ReadWriteOnce
-    size: 2Gi
+    size: 5Gi
     advancedMounts:
       renovate-valkey:
         valkey:
