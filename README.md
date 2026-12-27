@@ -20,6 +20,9 @@ USA-RedDragon's home cluster manifests. Each directory is a namespace and most a
 This cluster runs on [Talos](https://www.talos.dev/) and my configuration files for it are public at <https://github.com/USA-RedDragon/talos-configs>.
 
 ## Repo Index
+
+The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated job runner resources for [renovate-server](#renovate-server).
+
 <!-- Begin apps section -->
 <h3>Clusters</h3>
 <ul>
