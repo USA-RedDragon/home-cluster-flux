@@ -7,7 +7,7 @@ controllers:
   renovate-server:
     annotations:
       reloader.stakater.com/auto: "true"
-    replicas: 1
+    replicas: 2
     strategy: RollingUpdate
     rollingUpdate:
       surge: 1
@@ -40,7 +40,7 @@ controllers:
       renovate-server:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/renovate-server
-          tag: v0.3.1@sha256:2af24346054e905d1933cffcb7cbab96c43822cfc8ace9bdd869a53ef7a95830
+          tag: v0.3.2@sha256:6ab73c71588c6bb09bd8ba08d25eba4dea75bf4a7a9c33355eb8023b12637567
           pullPolicy: IfNotPresent
         env:
           GITHUB_APP_ID:
