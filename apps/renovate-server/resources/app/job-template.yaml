@@ -49,8 +49,6 @@ data:
                   value: /etc/renovate/config.js
                 - name: LOG_FORMAT
                   value: json
-                - name: RENOVATE_DRY_RUN
-                  value: full
                 - name: RENOVATE_FORK_PROCESSING
                   value: enabled
                 - name: RENOVATE_PAGINATE_ALL
