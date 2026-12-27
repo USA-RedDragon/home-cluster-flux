@@ -30,6 +30,18 @@ data:
           containers:
             - name: renovate
               image: jacob.pub/ghcr.io/renovatebot/renovate:45.56.1-full@sha256:4e435675102f4823a918e08d90593acc6fe8fddd83a3d636d44dfec450727c47
+              command:
+                - /bin/bash
+                - -ec
+                - |
+                  if [[ -n ${RENOVATE_REDIS_URL:-} ]]; then
+                    server=${RENOVATE_REDIS_URL##*@}
+                    if ! timeout 2s /bin/bash -c ': >"/dev/tcp/${1%:*}/${1##*:}"' _ "$server" 2>/dev/null; then
+                      printf '%s\n' 'Valkey unreachable; using the local package cache' >&2
+                      unset RENOVATE_REDIS_URL
+                    fi
+                  fi
+                  exec /usr/local/sbin/renovate-entrypoint.sh renovate
               env:
                 - name: RENOVATE_BINARY_SOURCE
                   value: global
