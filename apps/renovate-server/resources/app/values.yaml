@@ -40,7 +40,7 @@ controllers:
       renovate-server:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/renovate-server
-          tag: v0.1.0@sha256:52d70db056edb10ab3a327f2a98d947d5c6517afb36a97aa75c22c86fe0b9978
+          tag: v0.2.0@sha256:0f129a49eb97eee48ac084b2c2e74c12afb1d99c7d90e30bf6e261b920fee9f7
           pullPolicy: IfNotPresent
         env:
           GITHUB_APP_ID:
