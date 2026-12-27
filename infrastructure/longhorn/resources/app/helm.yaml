@@ -60,3 +60,5 @@ spec:
                         resources:
                           requests:
                             cpu: 100m
+                      - name: pre-pull-share-manager-image
+                        $patch: delete
