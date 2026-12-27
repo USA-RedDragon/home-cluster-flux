@@ -15,7 +15,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/metrics-actioner
-          tag: v0.0.18@sha256:b204f1fe47e451c1a90d6c55f7d4d64551869f3c6754bd05f4de301de5d6bcdd
+          tag: v0.0.19@sha256:f989002b93b8db602774b31492f0ba6ad21eeb15f2e73238da8db73742a450b7
           pullPolicy: IfNotPresent
         args:
         - --config=/config/config.yaml
