@@ -1,7 +1,7 @@
 {
   "uid": "renod",
   "title": "Renod",
-  "description": "Renovate job queue, hourly sweeps, credential cleanup and upstream API health.",
+  "description": "See if Renod is running, keeping up with scheduled work, or waiting on GitHub or Kubernetes.",
   "tags": [
     "renod",
     "renovate"
@@ -20,7 +20,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "Leader",
+      "title": "Server leader",
       "type": "stat",
       "gridPos": {
         "x": 0,
@@ -28,7 +28,7 @@
         "w": 6,
         "h": 3
       },
-      "description": "At least one scraped replica reports leadership. Missing data also means no leader is visible.",
+      "description": "Shows whether a server is in charge of scheduling work. Not visible can also mean Renod is not being scraped.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -81,7 +81,7 @@
     },
     {
       "id": 2,
-      "title": "Last sweep age",
+      "title": "Time since last sweep",
       "type": "stat",
       "gridPos": {
         "x": 6,
@@ -89,7 +89,7 @@
         "w": 6,
         "h": 3
       },
-      "description": "Time since the latest successful sweep seen on any replica. No data before the first success or if its last observation aged out of the two-hour lookback.",
+      "description": "Time since Renod last finished listing repositories and queuing them. Sweeps normally run hourly. No data means no successful sweep was seen in the last two hours of samples.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -97,7 +97,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "time() - (max_over_time((max(renod_last_successful_sweep_timestamp_seconds{namespace=\"renod\"}))[2h:30s]) > 0)",
+          "expr": "time() - (max(max_over_time(renod_last_successful_sweep_timestamp_seconds{namespace=\"renod\"}[2h])) > 0)",
           "legendFormat": "",
           "instant": true,
           "range": false
@@ -152,7 +152,7 @@
         "w": 6,
         "h": 3
       },
-      "description": "Repositories visible to the current leader.",
+      "description": "Number of repositories selected by the last successful sweep.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -160,7 +160,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(renod_repositories{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1))",
+          "expr": "max(renod_repositories{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1) and topk(1, max_over_time(renod_last_successful_sweep_timestamp_seconds{namespace=\"renod\"}[2h]) > 0)) or max(last_over_time((renod_repositories{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1) and (renod_last_successful_sweep_timestamp_seconds{namespace=\"renod\"} > 0))[2h:30s]) and topk(1, max_over_time((renod_last_successful_sweep_timestamp_seconds{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1))[2h:30s]) > 0))",
           "legendFormat": "",
           "instant": true,
           "range": false
@@ -190,7 +190,7 @@
     },
     {
       "id": 4,
-      "title": "Pending releases",
+      "title": "Tokens to revoke",
       "type": "stat",
       "gridPos": {
         "x": 18,
@@ -198,7 +198,7 @@
         "w": 6,
         "h": 3
       },
-      "description": "Durable releases on the leader plus transient retries across all replicas.",
+      "description": "GitHub tokens waiting to be revoked now, including retries.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -257,7 +257,7 @@
         "w": 12,
         "h": 7
       },
-      "description": "Queued and running jobs from the leader. The configured concurrency ceiling is visible across replicas.",
+      "description": "Runs waiting, runs in progress, and the maximum number that can run at once.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -317,7 +317,7 @@
     },
     {
       "id": 6,
-      "title": "Run outcomes",
+      "title": "Run outcomes (5 min)",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -325,7 +325,7 @@
         "w": 12,
         "h": 7
       },
-      "description": "Completed runs in the trailing 5 minutes by result. Prometheus extrapolates counts from individual replica counters.",
+      "description": "Successes and failures observed in trailing five-minute windows. Counts use actual changes seen at 30-second intervals, without extrapolating. Runs missed between scrapes or before the first sample of a server are not counted.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -333,15 +333,22 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (result) (increase(renod_runs_finished_total{namespace=\"renod\"}[5m]))",
-          "legendFormat": "{{result}}",
+          "expr": "sum(sum_over_time(((renod_runs_finished_total{namespace=\"renod\",result=\"success\"} - renod_runs_finished_total{namespace=\"renod\",result=\"success\"} offset 30s) >= 0 or (renod_runs_finished_total{namespace=\"renod\",result=\"success\"} and (renod_runs_finished_total{namespace=\"renod\",result=\"success\"} - renod_runs_finished_total{namespace=\"renod\",result=\"success\"} offset 30s) < 0))[5m:30s]))",
+          "legendFormat": "Success",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum(sum_over_time(((renod_runs_finished_total{namespace=\"renod\",result=\"failure\"} - renod_runs_finished_total{namespace=\"renod\",result=\"failure\"} offset 30s) >= 0 or (renod_runs_finished_total{namespace=\"renod\",result=\"failure\"} and (renod_runs_finished_total{namespace=\"renod\",result=\"failure\"} - renod_runs_finished_total{namespace=\"renod\",result=\"failure\"} offset 30s) < 0))[5m:30s]))",
+          "legendFormat": "Failure",
           "instant": false,
           "range": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "none",
           "noValue": "No data",
           "min": 0,
           "color": {
@@ -352,14 +359,16 @@
             "lineWidth": 2,
             "fillOpacity": 8,
             "showPoints": "never",
-            "spanNulls": false
-          }
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          },
+          "decimals": 0
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "success"
+              "options": "Success"
             },
             "properties": [
               {
@@ -374,7 +383,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "failure"
+              "options": "Failure"
             },
             "properties": [
               {
@@ -402,7 +411,7 @@
     },
     {
       "id": 7,
-      "title": "Job timing \u00b7 p95",
+      "title": "How long runs take",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -410,7 +419,7 @@
         "w": 12,
         "h": 7
       },
-      "description": "Wait before start and runtime of completed jobs, estimated over 15 minutes.",
+      "description": "For 95% of runs, time waiting in the queue and time spent running were each no longer than their respective lines. These are separate estimates over 15 minutes.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -419,14 +428,14 @@
         {
           "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(renod_queue_wait_duration_seconds_bucket{namespace=\"renod\"}[15m])))",
-          "legendFormat": "Queue wait",
+          "legendFormat": "95% queue wait",
           "instant": false,
           "range": true
         },
         {
           "refId": "B",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(renod_run_duration_seconds_bucket{namespace=\"renod\"}[15m])))",
-          "legendFormat": "Runtime",
+          "legendFormat": "95% running time",
           "instant": false,
           "range": true
         }
@@ -463,7 +472,7 @@
     },
     {
       "id": 8,
-      "title": "Sweep duration \u00b7 mean",
+      "title": "Time to queue a sweep",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -471,7 +480,7 @@
         "w": 12,
         "h": 7
       },
-      "description": "Mean duration of sweep observations in the trailing 15 minutes. Gaps indicate no observations.",
+      "description": "Average time to list repositories and queue them, not to run Renovate. Uses the last two hours so an hourly sweep stays visible between sweeps.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -479,7 +488,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum (rate(renod_sweep_duration_seconds_sum{namespace=\"renod\"}[15m])) / sum (rate(renod_sweep_duration_seconds_count{namespace=\"renod\"}[15m]))",
+          "expr": "sum(rate(renod_sweep_duration_seconds_sum{namespace=\"renod\"}[2h])) / (sum(rate(renod_sweep_duration_seconds_count{namespace=\"renod\"}[2h])) > 0)",
           "legendFormat": "Sweep",
           "instant": false,
           "range": true
@@ -507,7 +516,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": false
         },
         "tooltip": {
           "mode": "multi",
@@ -517,7 +526,7 @@
     },
     {
       "id": 9,
-      "title": "Webhooks, credentials and upstream APIs",
+      "title": "Webhooks, GitHub tokens and limits",
       "type": "row",
       "gridPos": {
         "x": 0,
@@ -528,8 +537,8 @@
       "collapsed": true,
       "panels": [
         {
-          "id": 10,
-          "title": "Webhook latency \u00b7 p95",
+          "id": 11,
+          "title": "Rejected webhooks",
           "type": "timeseries",
           "gridPos": {
             "x": 0,
@@ -537,7 +546,7 @@
             "w": 12,
             "h": 7
           },
-          "description": "Time to handle webhook requests, estimated over 5 minutes.",
+          "description": "Requests Renod rejected before decoding the body, grouped by reason. This does not count invalid signatures.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -545,61 +554,7 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(renod_webhook_duration_seconds_bucket{namespace=\"renod\"}[5m])))",
-              "legendFormat": "Webhook",
-              "instant": false,
-              "range": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "noValue": "No data",
-              "min": 0,
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 8,
-                "showPoints": "never",
-                "spanNulls": false
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          }
-        },
-        {
-          "id": 11,
-          "title": "Webhook rejections",
-          "type": "timeseries",
-          "gridPos": {
-            "x": 12,
-            "y": 18,
-            "w": 12,
-            "h": 7
-          },
-          "description": "Rejected requests per second by reason, across all replicas.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "sum by (reason) (rate(renod_webhook_rejections_total{namespace=\"renod\"}[5m]))",
+              "expr": "sum by (reason) (rate(renod_webhook_rejections_total{namespace=\"renod\"}[5m])) * 60",
               "legendFormat": "{{reason}}",
               "instant": false,
               "range": true
@@ -607,7 +562,7 @@
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "reqps",
+              "unit": "suffix: /min",
               "noValue": "No data",
               "min": 0,
               "color": {
@@ -621,7 +576,44 @@
                 "spanNulls": false
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "too_large"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Body too large"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "timeout"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Read timed out"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "unreadable_body"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Unreadable body"
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
@@ -637,15 +629,15 @@
         },
         {
           "id": 12,
-          "title": "Credential releases pending",
+          "title": "Tokens waiting over time",
           "type": "timeseries",
           "gridPos": {
-            "x": 0,
-            "y": 25,
+            "x": 12,
+            "y": 18,
             "w": 12,
             "h": 7
           },
-          "description": "Leader-owned durable cleanup and per-replica in-memory retries.",
+          "description": "GitHub tokens waiting to be revoked. A count that stays above zero means cleanup is not keeping up.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -653,15 +645,8 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1))",
-              "legendFormat": "Durable",
-              "instant": false,
-              "range": true
-            },
-            {
-              "refId": "B",
-              "expr": "sum(renod_transient_credential_releases_pending{namespace=\"renod\"})",
-              "legendFormat": "Transient",
+              "expr": "((max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0)) + (sum(renod_transient_credential_releases_pending{namespace=\"renod\"}) or vector(0))) and (max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or sum(renod_transient_credential_releases_pending{namespace=\"renod\"}))",
+              "legendFormat": "Waiting",
               "instant": false,
               "range": true
             }
@@ -688,68 +673,7 @@
             "legend": {
               "displayMode": "list",
               "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          }
-        },
-        {
-          "id": 13,
-          "title": "Credential release failures",
-          "type": "timeseries",
-          "gridPos": {
-            "x": 12,
-            "y": 25,
-            "w": 12,
-            "h": 7
-          },
-          "description": "Failed release attempts per second aggregated across replicas, including retries.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "sum (rate(renod_credential_release_failures_total{namespace=\"renod\"}[5m]))",
-              "legendFormat": "Durable",
-              "instant": false,
-              "range": true
-            },
-            {
-              "refId": "B",
-              "expr": "sum (rate(renod_transient_credential_release_failures_total{namespace=\"renod\"}[5m]))",
-              "legendFormat": "Transient",
-              "instant": false,
-              "range": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "ops",
-              "noValue": "No data",
-              "min": 0,
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 8,
-                "showPoints": "never",
-                "spanNulls": false
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
+              "showLegend": false
             },
             "tooltip": {
               "mode": "multi",
@@ -759,15 +683,15 @@
         },
         {
           "id": 14,
-          "title": "VCS API requests",
+          "title": "GitHub requests",
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 32,
+            "y": 25,
             "w": 12,
             "h": 7
           },
-          "description": "Request rate by provider and outcome, across all replicas.",
+          "description": "The server’s own GitHub requests per minute, grouped by result. GitHub errors or limits can delay queuing and token cleanup.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -775,15 +699,15 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (provider, outcome) (rate(renod_vcs_api_requests_total{namespace=\"renod\"}[5m]))",
-              "legendFormat": "{{provider}} \u00b7 {{outcome}}",
+              "expr": "sum by (outcome) (rate(renod_vcs_api_requests_total{namespace=\"renod\",provider=\"github\"}[5m])) * 60",
+              "legendFormat": "{{outcome}}",
               "instant": false,
               "range": true
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "reqps",
+              "unit": "suffix: /min",
               "noValue": "No data",
               "min": 0,
               "color": {
@@ -797,7 +721,68 @@
                 "spanNulls": false
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client_error"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Rejected"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "rate_limited"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Rate limited"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "server_error"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "GitHub error"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "success"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Success"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "transport_error"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Connection error"
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
@@ -813,15 +798,15 @@
         },
         {
           "id": 15,
-          "title": "GitHub App quota",
+          "title": "GitHub App requests left",
           "type": "timeseries",
           "gridPos": {
             "x": 12,
-            "y": 32,
+            "y": 25,
             "w": 12,
             "h": 7
           },
-          "description": "Most recently reported GitHub App quota remaining on each server pod. This does not show Renovate worker quotas or worker secondary rate limits.",
+          "description": "Remaining quota for the server’s own GitHub App requests. Shows the lowest last reported value across servers, which may be old if a server has made no recent requests. It does not show limits that affect Renovate workers.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -829,8 +814,8 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "renod_github_rate_limit_remaining{namespace=\"renod\",scope=\"app\"}",
-              "legendFormat": "{{pod}}",
+              "expr": "min(renod_github_rate_limit_remaining{namespace=\"renod\",scope=\"app\"})",
+              "legendFormat": "Lowest reported",
               "instant": false,
               "range": true
             }
@@ -857,61 +842,7 @@
             "legend": {
               "displayMode": "list",
               "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          }
-        },
-        {
-          "id": 16,
-          "title": "Kubernetes API requests",
-          "type": "timeseries",
-          "gridPos": {
-            "x": 0,
-            "y": 39,
-            "w": 12,
-            "h": 7
-          },
-          "description": "Request rate by outcome, across all replicas.",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "sum by (outcome) (rate(renod_kubernetes_api_requests_total{namespace=\"renod\"}[5m]))",
-              "legendFormat": "{{outcome}}",
-              "instant": false,
-              "range": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "reqps",
-              "noValue": "No data",
-              "min": 0,
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 2,
-                "fillOpacity": 8,
-                "showPoints": "never",
-                "spanNulls": false
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
+              "showLegend": false
             },
             "tooltip": {
               "mode": "multi",
@@ -921,15 +852,15 @@
         },
         {
           "id": 17,
-          "title": "Kubernetes client throttle \u00b7 p95",
+          "title": "Waiting for our Kubernetes limit",
           "type": "timeseries",
           "gridPos": {
-            "x": 12,
-            "y": 39,
-            "w": 12,
+            "x": 0,
+            "y": 32,
+            "w": 24,
             "h": 7
           },
-          "description": "Time waiting on the local Kubernetes client rate limiter, estimated over 5 minutes.",
+          "description": "Estimated time that 95% of requests spend at the server’s own Kubernetes request limit, over five minutes. Includes immediate and canceled waits, but not the time Kubernetes takes to answer.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -938,7 +869,7 @@
             {
               "refId": "A",
               "expr": "histogram_quantile(0.95, sum by (le) (rate(renod_kubernetes_client_throttle_duration_seconds_bucket{namespace=\"renod\"}[5m])))",
-              "legendFormat": "Throttle wait",
+              "legendFormat": "95% wait no longer",
               "instant": false,
               "range": true
             }
@@ -965,7 +896,7 @@
             "legend": {
               "displayMode": "list",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": false
             },
             "tooltip": {
               "mode": "multi",
