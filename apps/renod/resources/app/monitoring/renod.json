@@ -26,7 +26,7 @@
         "x": 0,
         "y": 0,
         "w": 6,
-        "h": 4
+        "h": 3
       },
       "description": "At least one scraped replica reports leadership. Missing data also means no leader is visible.",
       "datasource": {
@@ -87,7 +87,7 @@
         "x": 6,
         "y": 0,
         "w": 6,
-        "h": 4
+        "h": 3
       },
       "description": "Time since the latest successful sweep seen on any replica. No data before the first success or if its last observation aged out of the two-hour lookback.",
       "datasource": {
@@ -150,7 +150,7 @@
         "x": 12,
         "y": 0,
         "w": 6,
-        "h": 4
+        "h": 3
       },
       "description": "Repositories visible to the current leader.",
       "datasource": {
@@ -196,7 +196,7 @@
         "x": 18,
         "y": 0,
         "w": 6,
-        "h": 4
+        "h": 3
       },
       "description": "Durable releases on the leader plus transient retries across all replicas.",
       "datasource": {
@@ -253,7 +253,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 3,
         "w": 12,
         "h": 7
       },
@@ -321,7 +321,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 3,
         "w": 12,
         "h": 7
       },
@@ -355,7 +355,38 @@
             "spanNulls": false
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failure"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -375,7 +406,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 10,
         "w": 12,
         "h": 7
       },
@@ -436,7 +467,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 11,
+        "y": 10,
         "w": 12,
         "h": 7
       },
@@ -490,7 +521,7 @@
       "type": "row",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 17,
         "w": 24,
         "h": 1
       },
@@ -502,7 +533,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 19,
+            "y": 18,
             "w": 12,
             "h": 7
           },
@@ -556,7 +587,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 12,
-            "y": 19,
+            "y": 18,
             "w": 12,
             "h": 7
           },
@@ -610,7 +641,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 26,
+            "y": 25,
             "w": 12,
             "h": 7
           },
@@ -671,7 +702,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 12,
-            "y": 26,
+            "y": 25,
             "w": 12,
             "h": 7
           },
@@ -732,7 +763,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 33,
+            "y": 32,
             "w": 12,
             "h": 7
           },
@@ -786,7 +817,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 12,
-            "y": 33,
+            "y": 32,
             "w": 12,
             "h": 7
           },
@@ -840,7 +871,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 0,
-            "y": 40,
+            "y": 39,
             "w": 12,
             "h": 7
           },
@@ -894,7 +925,7 @@
           "type": "timeseries",
           "gridPos": {
             "x": 12,
-            "y": 40,
+            "y": 39,
             "w": 12,
             "h": 7
           },
