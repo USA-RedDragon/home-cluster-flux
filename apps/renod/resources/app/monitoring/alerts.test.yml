@@ -187,6 +187,30 @@ tests:
     alert_rule_test:
       - eval_time: 19m
         alertname: RenodCredentialReleasesPending
+  - name: a continuous token backlog keeps its alert timer across a leader handoff
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="old"}'
+        values: '1x15 0x23'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="old"}'
+        values: '0x1 7x37'
+      - series: 'renod_leader{namespace="renod",pod="new"}'
+        values: '0x15 1x23'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="new"}'
+        values: '0x15 2x17 0x5'
+    alert_rule_test:
+      - eval_time: 15m30s
+        alertname: RenodCredentialReleasesPending
+      - eval_time: 16m
+        alertname: RenodCredentialReleasesPending
+        exp_alerts: *pending_releases
+      - eval_time: 17m
+        alertname: RenodCredentialReleasesPending
+    promql_expr_test:
+      - expr: max(renod_transient_credential_releases_pending{namespace="renod"} and (renod_leader{namespace="renod"} == 1))
+        eval_time: 16m
+        exp_samples:
+          - labels: '{}'
+            value: 2
   - name: healthy rolling handoff tolerates a short scrape gap, normal queue drain and retries
     input_series:
       - series: 'kube_deployment_spec_replicas{namespace="renod",deployment="renod",instance="ksm"}'
