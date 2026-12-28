@@ -21,7 +21,7 @@ This cluster runs on [Talos](https://www.talos.dev/) and my configuration files 
 
 ## Repo Index
 
-The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated Renovate worker resources and package cache for [renod](#renod). [renovate-server](#renovate-server) remains available during the migration.
+The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated Renovate worker resources and package cache for [renod](#renod).
 
 <!-- Begin apps section -->
 <h3>Clusters</h3>
@@ -102,7 +102,6 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated Renovate wo
   <li><a href="#renod">renod</a></li>
   <li><a href="#renovate-ce">renovate-ce</a></li>
   <li><a href="#renovate-jobs">renovate-jobs</a></li>
-  <li><a href="#renovate-server">renovate-server</a></li>
   <li><a href="#repo-guard">repo-guard</a></li>
   <li><a href="#reticulum">reticulum</a></li>
   <li><a href="#rl-farm">rl-farm</a></li>
@@ -1599,22 +1598,6 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated Renovate wo
     <td>renovate-jobs</td>
     <td><code>HelmRelease</code></td>
     <td><a href="apps/renovate-jobs/resources/valkey/helm.yaml">renovate-valkey</a></td>
-    <td></td>
-  </tr>
-</table>
-
-<h4>renovate-server</h2>
-<table>
-  <tr>
-    <th>Namespace</th>
-    <th>Kind</th>
-    <th>Name</th>
-    <th>Supporting Services</th>
-  </tr>
-  <tr>
-    <td>renovate-server</td>
-    <td><code>HelmRelease</code></td>
-    <td><a href="apps/renovate-server/resources/app/helm.yaml">renovate-server</a></td>
     <td></td>
   </tr>
 </table>

@@ -23,7 +23,6 @@ spec:
       - key: app.kubernetes.io/managed-by
         operator: In
         values:
-          - renovate-server
           - renod
   egress:
     - toEndpoints:
@@ -71,7 +70,6 @@ spec:
             - key: app.kubernetes.io/managed-by
               operator: In
               values:
-                - renovate-server
                 - renod
       toPorts:
         - ports:
