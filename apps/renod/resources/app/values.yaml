@@ -60,7 +60,7 @@ controllers:
                 key: webhook-secret
           REPOSITORIES: kubewg-net/*,AstroGardenLLC/*,USA-RedDragon/*,SRS-Hosting/*,Squallar/*
           FORKS: "true"
-          SCHEDULE_ENABLED: "false"
+          SCHEDULE_ENABLED: "true"
           SCHEDULE_INTERVAL: 1h
           JOBS_CONCURRENCY: "8"
           JOBS_TEMPLATE: /etc/renod/job.yaml
