@@ -4,7 +4,6 @@ metadata:
   name: renod
   namespace: renod
 spec:
-  suspend: true
   chartRef:
     kind: OCIRepository
     name: app-template

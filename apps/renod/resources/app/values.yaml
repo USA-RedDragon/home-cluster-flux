@@ -7,7 +7,7 @@ controllers:
   renod:
     annotations:
       reloader.stakater.com/auto: "true"
-    replicas: 0
+    replicas: 2
     strategy: RollingUpdate
     rollingUpdate:
       surge: 1
@@ -40,8 +40,7 @@ controllers:
       renod:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/renod
-          # Replace both the tag and digest before resuming the HelmRelease.
-          tag: replace-before-enable@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          tag: v0.4.0@sha256:f01656b5c62400f4cd9e7e5116b4c0ce066e66f02dab7585f33eacb40aad4a38
           pullPolicy: IfNotPresent
         env:
           GITHUB_APP_ID:
