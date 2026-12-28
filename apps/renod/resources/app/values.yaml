@@ -66,6 +66,11 @@ controllers:
           JOBS_CONCURRENCY: "8"
           JOBS_TEMPLATE: /etc/renod/job.yaml
           KUBERNETES_NAMESPACE: renovate-jobs
+          POD_UID:
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.uid
+          GOMAXPROCS: "2"
         resources:
           requests:
             cpu: 10m
