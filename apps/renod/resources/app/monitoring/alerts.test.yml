@@ -143,17 +143,49 @@ tests:
               dashboard_url: https://grafana.mcswain.dev/d/renod/renod
       - eval_time: 16m
         alertname: RenodCredentialReleasesPending
-  - name: transient release can remain pending on a follower with no durable metric
+  - name: leader transient backlog fires after the delay while follower values are ignored
     input_series:
+      - series: 'renod_leader{namespace="renod",pod="leader"}'
+        values: '1x36'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="leader"}'
+        values: '1x31 0x4'
       - series: 'renod_leader{namespace="renod",pod="follower"}'
         values: '0x36'
       - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="follower"}'
-        values: '1x31 0x4'
+        values: '9x36'
     alert_rule_test:
+      - eval_time: 14m30s
+        alertname: RenodCredentialReleasesPending
       - eval_time: 15m
         alertname: RenodCredentialReleasesPending
         exp_alerts: *pending_releases
       - eval_time: 16m
+        alertname: RenodCredentialReleasesPending
+  - name: handoff selects only the current leader and no leader suppresses the alert
+    input_series:
+      - series: 'renod_leader{namespace="renod",pod="old"}'
+        values: '1x9 0x30'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="old"}'
+        values: '3x40'
+      - series: 'renod_leader{namespace="renod",pod="new"}'
+        values: '0x9 1x9 0x20'
+      - series: 'renod_transient_credential_releases_pending{namespace="renod",pod="new"}'
+        values: '3x40'
+    promql_expr_test:
+      - expr: max(renod_transient_credential_releases_pending{namespace="renod"} and (renod_leader{namespace="renod"} == 1))
+        eval_time: 4m30s
+        exp_samples:
+          - labels: '{}'
+            value: 3
+      - expr: max(renod_transient_credential_releases_pending{namespace="renod"} and (renod_leader{namespace="renod"} == 1))
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 3
+      - expr: max(renod_transient_credential_releases_pending{namespace="renod"} and (renod_leader{namespace="renod"} == 1))
+        eval_time: 10m
+    alert_rule_test:
+      - eval_time: 19m
         alertname: RenodCredentialReleasesPending
   - name: healthy rolling handoff tolerates a short scrape gap, normal queue drain and retries
     input_series:

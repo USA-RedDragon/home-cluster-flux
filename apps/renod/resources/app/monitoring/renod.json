@@ -206,7 +206,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "((max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0)) + (sum(renod_transient_credential_releases_pending{namespace=\"renod\"}) or vector(0))) and (max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or sum(renod_transient_credential_releases_pending{namespace=\"renod\"}))",
+          "expr": "((max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0)) + (max(renod_transient_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0))) and (max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or max(renod_transient_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)))",
           "legendFormat": "",
           "instant": true,
           "range": false
@@ -666,7 +666,7 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "((max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0)) + (sum(renod_transient_credential_releases_pending{namespace=\"renod\"}) or vector(0))) and (max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or sum(renod_transient_credential_releases_pending{namespace=\"renod\"}))",
+              "expr": "((max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0)) + (max(renod_transient_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or vector(0))) and (max(renod_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)) or max(renod_transient_credential_releases_pending{namespace=\"renod\"} and (renod_leader{namespace=\"renod\"} == 1)))",
               "legendFormat": "Waiting",
               "instant": false,
               "range": true
