@@ -71,17 +71,6 @@
         {
             "customType": "regex",
             "managerFilePatterns": [
-                "/(^|/)apps\\/renovate-ce\\/values\\.yaml/"
-            ],
-            "matchStrings": [
-                "repository:\\s+(?<depName>.*)\\n\\s*version:\\s+(?<currentValue>.*)"
-            ],
-            "datasourceTemplate": "docker",
-            "versioningTemplate": "semver-coerced"
-        },
-        {
-            "customType": "regex",
-            "managerFilePatterns": [
                 "/(^|/)apps\\/sensy-zone-editor\\/values\\.yaml/"
             ],
             "matchStrings": [
@@ -434,18 +423,6 @@
                 "longhornio/csi-snapshotter",
                 "longhornio/livenessprobe",
                 "longhornio/openshift-origin-oauth-proxy"
-            ]
-        },
-        {
-            "groupName": "Renovate",
-            "matchDatasources": [
-                "docker",
-                "helm"
-            ],
-            "matchPackageNames": [
-                "mend-renovate-enterprise-edition",
-                "ghcr.io/usa-reddragon/renovate-ee-worker",
-                "ghcr.io/usa-reddragon/renovate-ee"
             ]
         },
         {
