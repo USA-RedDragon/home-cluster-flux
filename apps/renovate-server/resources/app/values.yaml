@@ -65,6 +65,7 @@ controllers:
           JOBS_CONCURRENCY: "8"
           JOBS_TEMPLATE: /etc/renovate-server/job.yaml
           KUBERNETES_NAMESPACE: renovate-jobs
+          GOMAXPROCS: "2"
         resources:
           requests:
             cpu: 10m
