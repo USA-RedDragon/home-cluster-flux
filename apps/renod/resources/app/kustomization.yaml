@@ -5,6 +5,7 @@ resources:
   - helm.yaml
   - rbac.yaml
   - job-template.yaml
+  - route.yaml
   - routefilter.yaml
   - networkpolicy.yaml
   - prom.yaml
