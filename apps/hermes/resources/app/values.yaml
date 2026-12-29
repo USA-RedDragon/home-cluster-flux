@@ -1138,7 +1138,7 @@ persistence:
     retain: true
     storageClass: longhorn-nvme
     accessMode: ReadWriteOnce
-    size: 40Gi
+    size: 80Gi
     advancedMounts:
       hermes:
         init:
