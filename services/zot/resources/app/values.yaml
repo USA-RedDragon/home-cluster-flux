@@ -381,6 +381,19 @@ route:
     hostnames:
       - jacob.pub
     rules:
+      # The catalog walks the whole S3 store under zot's store-wide read lock (22
+      # minutes on 2026-12-29). A queued writer then blocks every pull. Nothing
+      # needs it publicly; a scanner's request caused that outage.
+      - matches:
+          - path:
+              type: Exact
+              value: /v2/_catalog
+        filters:
+          - type: ExtensionRef
+            extensionRef:
+              group: gateway.envoyproxy.io
+              kind: HTTPRouteFilter
+              name: not-found
       - backendRefs:
           - name: zot
             port: 5000
