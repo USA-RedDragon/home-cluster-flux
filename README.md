@@ -53,6 +53,7 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated Renovate wo
   <li><a href="#envoy-gateway">envoy-gateway</a></li>
   <li><a href="#external-dns-internal">external-dns-internal</a></li>
   <li><a href="#fah">fah</a></li>
+  <li><a href="#firecrawl">firecrawl</a></li>
   <li><a href="#frigate">frigate</a></li>
   <li><a href="#gitea">gitea</a></li>
   <li><a href="#golink">golink</a></li>
@@ -626,6 +627,22 @@ The [renovate-jobs namespace](apps/renovate-jobs) holds the isolated Renovate wo
     <td><code>HelmRelease</code></td>
     <td><a href="apps/fah/resources/app/helm.yaml">fah</a></td>
     <td></td>
+  </tr>
+</table>
+
+<h4>firecrawl</h2>
+<table>
+  <tr>
+    <th>Namespace</th>
+    <th>Kind</th>
+    <th>Name</th>
+    <th>Supporting Services</th>
+  </tr>
+  <tr>
+    <td>firecrawl</td>
+    <td><code>HelmRelease</code></td>
+    <td><a href="apps/firecrawl/resources/app/helm.yaml">firecrawl</a></td>
+    <td><a href="apps/firecrawl/resources/app/postgres.yaml">postgresql</a></td>
   </tr>
 </table>
 

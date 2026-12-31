@@ -1,0 +1,235 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-4.6.2/charts/other/app-template/values.schema.json
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 568
+    runAsGroup: 568
+    fsGroup: 568
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+# The upstream Docker harness supervises the API, queue worker and NuQ workers together.
+# No Bull admin key, model credentials, OTLP endpoints or hosted integrations.
+controllers:
+  api:
+    replicas: 1
+    strategy: Recreate
+    containers:
+      api:
+        image:
+          repository: jacob.pub/ghcr.io/firecrawl/firecrawl
+          tag: 2.11.998@sha256:7964778349e1bed294b20ec9388935e1b4c5b257ba55354fe919676333b87be5
+          pullPolicy: IfNotPresent
+        env:
+          POSTGRES_DB:
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-app
+                key: dbname
+          POSTGRES_USER:
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-app
+                key: username
+          POSTGRES_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-app
+                key: password
+          HOME: /tmp
+          HOST: 0.0.0.0
+          PORT: '3002'
+          ENV: local
+          POSTGRES_HOST:
+            valueFrom:
+              secretKeyRef:
+                name: postgresql-app
+                key: host
+          POSTGRES_PORT: '5432'
+          NUQ_BACKEND: pg
+          NUQ_RABBITMQ_URL: amqp://firecrawl-rabbitmq:5672
+          REDIS_URL: redis://firecrawl-redis:6379
+          REDIS_RATE_LIMIT_URL: redis://firecrawl-redis:6379
+          PLAYWRIGHT_MICROSERVICE_URL: http://firecrawl-playwright:3000/scrape
+          NUQ_WORKER_COUNT: '2'
+          WORKER_PORT: '3005'
+          HARNESS_STARTUP_TIMEOUT_MS: '120000'
+          ALLOW_LOCAL_WEBHOOKS: 'false'
+          USE_DB_AUTHENTICATION: 'false'
+          OTEL_SDK_DISABLED: 'true'
+          DO_NOT_TRACK: '1'
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2048Mi
+          limits:
+            cpu: '4'
+            memory: 8192Mi
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 3002
+              periodSeconds: 5
+              timeoutSeconds: 3
+        securityContext: &securityContext
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop:
+            - ALL
+    pod:
+      labels:
+        policy.mcswain.dev/egress-coredns: 'true'
+  playwright:
+    replicas: 1
+    strategy: Recreate
+    containers:
+      playwright:
+        image:
+          repository: jacob.pub/ghcr.io/firecrawl/playwright-service
+          tag: sha-2728749372ee@sha256:937fd57c1f093a2117d40ce0493bee4c9743ecc37f79564653b67425750903d6
+          pullPolicy: IfNotPresent
+        command:
+        - node
+        - dist/api.js
+        env:
+          HOME: /tmp
+          PORT: '3000'
+          ALLOW_LOCAL_WEBHOOKS: 'false'
+          MAX_CONCURRENT_PAGES: '2'
+          BLOCK_MEDIA: 'true'
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: '2'
+            memory: 4096Mi
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 3000
+              periodSeconds: 5
+              timeoutSeconds: 3
+        securityContext: *securityContext
+    pod:
+      labels:
+        policy.mcswain.dev/egress-coredns: 'true'
+  redis:
+    replicas: 1
+    strategy: Recreate
+    containers:
+      redis:
+        image:
+          repository: jacob.pub/docker.io/library/redis
+          tag: 8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+          pullPolicy: IfNotPresent
+        args:
+        - redis-server
+        - --bind
+        - 0.0.0.0
+        - --save
+        - ''
+        - --appendonly
+        - 'no'
+        - --maxmemory
+        - 384mb
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: '1'
+            memory: 512Mi
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 6379
+              periodSeconds: 5
+              timeoutSeconds: 3
+        securityContext: *securityContext
+  rabbitmq:
+    replicas: 1
+    strategy: Recreate
+    containers:
+      rabbitmq:
+        image:
+          repository: jacob.pub/docker.io/library/rabbitmq
+          tag: 3.13.7-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
+          pullPolicy: IfNotPresent
+        env:
+          HOME: /var/lib/rabbitmq
+          RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: +S 2:2
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 768Mi
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5672
+              periodSeconds: 5
+              timeoutSeconds: 3
+        securityContext: *securityContext
+
+service:
+  api:
+    controller: api
+    ports:
+      http:
+        port: 3002
+  playwright:
+    controller: playwright
+    ports:
+      http:
+        port: 3000
+  redis:
+    controller: redis
+    ports:
+      tcp:
+        port: 6379
+  rabbitmq:
+    controller: rabbitmq
+    ports:
+      tcp:
+        port: 5672
+
+persistence:
+  tmp:
+    type: emptyDir
+    sizeLimit: 1Gi
+    advancedMounts:
+      api:
+        api:
+        - path: /tmp
+      playwright:
+        playwright:
+        - path: /tmp
+  queue:
+    type: emptyDir
+    sizeLimit: 1Gi
+    advancedMounts:
+      rabbitmq:
+        rabbitmq:
+        - path: /var/lib/rabbitmq

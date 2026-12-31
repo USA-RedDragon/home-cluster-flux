@@ -1,0 +1,191 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny
+  namespace: firecrawl
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: api
+  namespace: firecrawl
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: api
+      app.kubernetes.io/instance: firecrawl
+      app.kubernetes.io/name: firecrawl
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: hermes
+            app.kubernetes.io/controller: hermes
+            app.kubernetes.io/instance: hermes
+            app.kubernetes.io/name: hermes
+        - matchLabels:
+            io.kubernetes.pod.namespace: hermes-kittykat
+            app.kubernetes.io/controller: hermes
+            app.kubernetes.io/instance: hermes-kittykat
+            app.kubernetes.io/name: hermes-kittykat
+      toPorts:
+        - ports:
+            - port: '3002'
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: playwright
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: '3000'
+              protocol: TCP
+    # Kyverno generates the matching CNPG ingress, operator and replication rules.
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: postgresql
+      toPorts:
+        - ports:
+            - port: '5432'
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: redis
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: '6379'
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: rabbitmq
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: '5672'
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: playwright
+  namespace: firecrawl
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: playwright
+      app.kubernetes.io/instance: firecrawl
+      app.kubernetes.io/name: firecrawl
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: api
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: '3000'
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: redis
+  namespace: firecrawl
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: redis
+      app.kubernetes.io/instance: firecrawl
+      app.kubernetes.io/name: firecrawl
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: api
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: '6379'
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: rabbitmq
+  namespace: firecrawl
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: rabbitmq
+      app.kubernetes.io/instance: firecrawl
+      app.kubernetes.io/name: firecrawl
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: api
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: '5672'
+              protocol: TCP
+---
+# Only world CIDRs, not an additive `world` allow: the shared internet policy also
+# admits IPv4 link-local (including metadata) and loopback. Only global unicast v6.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: public-web
+  namespace: firecrawl
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: firecrawl
+      app.kubernetes.io/name: firecrawl
+    matchExpressions:
+      - key: app.kubernetes.io/controller
+        operator: In
+        values:
+          - api
+          - playwright
+  egress:
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 0.0.0.0/8
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 127.0.0.0/8
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.0.0.0/24
+            - 192.0.2.0/24
+            - 192.88.99.0/24
+            - 192.168.0.0/16
+            - 198.18.0.0/15
+            - 198.51.100.0/24
+            - 203.0.113.0/24
+            - 224.0.0.0/4
+            - 240.0.0.0/4
+        - cidr: 2000::/3
+          except:
+            - 2001::/23
+            - 2001:db8::/32
+            - 2002::/16
+            - 3fff::/20
+      toPorts:
+        - ports:
+            - port: '80'
+              protocol: TCP
+            - port: '443'
+              protocol: TCP

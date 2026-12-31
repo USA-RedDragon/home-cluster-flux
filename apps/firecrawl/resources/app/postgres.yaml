@@ -1,0 +1,80 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgresql
+  namespace: firecrawl
+spec:
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job.longhorn.io/trim: enabled
+  instances: 3
+  imageName: jacob.pub/ghcr.io/cloudnative-pg/postgresql:18.7-system-bookworm@sha256:b4a8ce358648eddb037a62e9be3e9f6c0405e03259b8dfa77f971add775700c5
+  enableSuperuserAccess: false
+  postgresql:
+    shared_preload_libraries:
+      - pg_cron
+    parameters:
+      cron.database_name: firecrawl
+      cron.use_background_workers: "on"
+    extensions:
+      - name: pg-cron
+        image:
+          reference: jacob.pub/ghcr.io/usa-reddragon/pg-cron:v1.6.8@sha256:5732b2e5fc85c1e44f62cd2d23fd6f5ebb78fa53cedce2ad8076d737d35802bb
+  bootstrap:
+    initdb:
+      database: firecrawl
+      owner: firecrawl
+      # Bootstrap only. Compare nuq.sql on upgrades and migrate existing clusters separately.
+      postInitApplicationSQLRefs:
+        configMapRefs:
+          - name: nuq-bootstrap
+            key: nuq.sql
+          - name: nuq-bootstrap
+            key: grants.sql
+  backup:
+    barmanObjectStore:
+      destinationPath: "s3://cnpg/firecrawl"
+      endpointURL: "https://s3.mcswain.dev"
+      s3Credentials:
+        accessKeyId:
+          name: cnpg-minio
+          key: AWS_ACCESS_KEY_ID
+        secretAccessKey:
+          name: cnpg-minio
+          key: AWS_SECRET_ACCESS_KEY
+      data:
+        compression: lz4
+      wal:
+        compression: zstd
+    retentionPolicy: "4w"
+  storage:
+    storageClass: longhorn-nvme-r1
+    size: 10Gi
+  monitoring:
+    enablePodMonitor: true
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+  smartShutdownTimeout: 30
+  stopDelay: 300
+---
+apiVersion: v1
+kind: Secret
+metadata:
+ name: cnpg-minio
+ annotations:
+   reflector.v1.k8s.emberstack.com/reflects: reflector/cnpg-minio
+type: Opaque
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: backup
+spec:
+  immediate: true
+  schedule: "0 6 * * * *"
+  backupOwnerReference: self
+  cluster:
+    name: postgresql

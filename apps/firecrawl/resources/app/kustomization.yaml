@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: firecrawl
+resources:
+  - helm.yaml
+  - networkpolicy.yaml
+  - postgres.yaml
+configMapGenerator:
+  # Firecrawl 2.11.998, apps/nuq-postgres/nuq.sql (AGPL-3.0, see nuq.LICENSE).
+  # CNPG manages postgresql.conf: omit only the upstream ALTER SYSTEM tuning.
+  # https://github.com/firecrawl/firecrawl/blob/703211b23bd5be69acae479e0c5c19ad4e7a7870/apps/nuq-postgres/nuq.sql
+  - name: nuq-bootstrap
+    files:
+      - nuq.sql
+      - grants.sql
+  - name: chart-values
+    files:
+      - values.yaml=values.yaml
+configurations:
+  - kustomizeconfig.yaml

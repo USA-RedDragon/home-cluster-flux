@@ -179,6 +179,12 @@ spec:
     - {kind: HelmRepository, name: '*', namespace: fah}
     - {kind: Kustomization, name: '*', namespace: fah}
     - {kind: OCIRepository, name: '*', namespace: fah}
+    - {kind: GitRepository, name: '*', namespace: firecrawl}
+    - {kind: HelmChart, name: '*', namespace: firecrawl}
+    - {kind: HelmRelease, name: '*', namespace: firecrawl}
+    - {kind: HelmRepository, name: '*', namespace: firecrawl}
+    - {kind: Kustomization, name: '*', namespace: firecrawl}
+    - {kind: OCIRepository, name: '*', namespace: firecrawl}
     - {kind: GitRepository, name: '*', namespace: flux-system}
     - {kind: HelmChart, name: '*', namespace: flux-system}
     - {kind: HelmRelease, name: '*', namespace: flux-system}
