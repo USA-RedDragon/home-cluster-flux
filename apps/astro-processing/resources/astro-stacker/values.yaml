@@ -73,7 +73,7 @@ controllers:
       app:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/astro-stacker
-          tag: "beta@sha256:2a55538cd31ee0ae5dc885dea020e56e132df7e4435629fad30658c92e6f5713"
+          tag: "beta@sha256:682afa1a5f82ba03db2012186566dc7455058c1127a3dd774e2a580477212dd6"
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
