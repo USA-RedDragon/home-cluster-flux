@@ -86,6 +86,17 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Firecrawl, the web extract backend
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: firecrawl
+            app.kubernetes.io/controller: api
+            app.kubernetes.io/instance: firecrawl
+            app.kubernetes.io/name: firecrawl
+      toPorts:
+        - ports:
+            - port: "3002"
+              protocol: TCP
     # The smart-approval judge (llama-server on sim-linux) behind its own priority proxy
     - toEndpoints:
         - matchLabels:

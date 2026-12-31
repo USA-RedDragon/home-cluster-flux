@@ -124,6 +124,7 @@ controllers:
           HERMES_MANAGED_DIR: /etc/hermes-managed
           # Web search goes to the in-cluster SearXNG (web.search_backend in the managed config)
           SEARXNG_URL: http://searxng.searxng.svc.cluster.local:8080
+          FIRECRAWL_API_URL: http://firecrawl-api.firecrawl.svc.cluster.local:3002
           HERMES_API_TIMEOUT: "1800"
           CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND: /opt/data/hermes/bin/claude
           CLAUDE_SUBSCRIPTION_DIRECTSDK_WARM_MAX: "16"
@@ -626,6 +627,7 @@ configMaps:
           acp_list_sources: [acp, gui, local, tui, cli]
         web:
           search_backend: searxng
+          extract_backend: firecrawl
         browser:
           chromium_args:
             - --no-sandbox
