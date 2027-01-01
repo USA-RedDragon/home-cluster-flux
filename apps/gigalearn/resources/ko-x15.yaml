@@ -32,7 +32,7 @@ metadata:
   name: gigalearn-ko-x15
   namespace: gigalearn
 spec:
-  suspend: false
+  suspend: true
   completions: 1
   parallelism: 1
   backoffLimit: 0
