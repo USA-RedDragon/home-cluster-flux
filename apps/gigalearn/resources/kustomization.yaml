@@ -10,6 +10,7 @@ resources:
   - ko-anchor3.yaml
   - ko-x15.yaml
   - ko-x16b.yaml
+  - ko-mix12d.yaml
   - ko-x16.yaml
 configMapGenerator:
   - name: gigalearn-exposure-guard
