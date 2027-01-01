@@ -95,8 +95,8 @@ controllers:
     containers:
       playwright:
         image:
-          repository: jacob.pub/ghcr.io/firecrawl/playwright-service
-          tag: sha-2728749372ee@sha256:937fd57c1f093a2117d40ce0493bee4c9743ecc37f79564653b67425750903d6
+          repository: jacob.pub/ghcr.io/usa-reddragon/playwright-service
+          tag: sha-2728749372ee@sha256:b841e5578b26c0fa345de992e83bee8a0b9f477e9d8ccc51b377951b063ee776
           pullPolicy: IfNotPresent
         command:
         - node
