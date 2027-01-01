@@ -170,7 +170,7 @@ controllers:
       rabbitmq:
         image:
           repository: jacob.pub/docker.io/library/rabbitmq
-          tag: 3.13.7-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
+          tag: 4.4.2-management@sha256:bd8ae0ca680050c08d3497cbb1a95b486257d3c1266baf0f67cbbf42c3742f14
           pullPolicy: IfNotPresent
         env:
           HOME: /var/lib/rabbitmq
