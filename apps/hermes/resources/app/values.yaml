@@ -81,7 +81,7 @@ controllers:
         image: &image
           # Hermes Agent as talaria-agent (github.com/USA-RedDragon/talaria-agent) builds it; the tag before -t is the upstream release
           repository: &hermesRepository jacob.pub/ghcr.io/usa-reddragon/talaria-hermes
-          tag: &hermesTag v0.23.5-t291@sha256:a3443495007bffa323efaee85c52770cbb32a7c7a7c02af23f8bc1c528516364
+          tag: &hermesTag v0.23.5-t294@sha256:208f1ec20328cf65ac38a7f76b4383c25c5de0876935d4590387b7e04754a625
           pullPolicy: IfNotPresent
         command:
           - /bin/sh
