@@ -32,7 +32,7 @@ metadata:
   name: gigalearn-ko-ctrl3
   namespace: gigalearn
 spec:
-  suspend: true
+  suspend: false
   completions: 1
   parallelism: 1
   backoffLimit: 0
