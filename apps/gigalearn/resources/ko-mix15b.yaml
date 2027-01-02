@@ -1,0 +1,122 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gigalearn-ko-mix15b
+  namespace: gigalearn
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: gigalearn-ko-mix15b
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-name: internal
+      toPorts:
+        - ports:
+            - {port: "10443", protocol: TCP}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gigalearn-ko-mix15b
+  namespace: gigalearn
+spec:
+  suspend: true
+  completions: 1
+  parallelism: 1
+  backoffLimit: 0
+  podReplacementPolicy: Failed
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gigalearn-ko-mix15b
+    spec:
+      restartPolicy: Never
+      priorityClassName: batch
+      runtimeClassName: nvidia
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/hostname: delta
+        nvidia.com/gpu.product: NVIDIA-GeForce-RTX-2070
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 1200
+      imagePullSecrets:
+        - name: registry-zot
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 568
+        runAsGroup: 568
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: resolve
+          image: &trainer jacob.pub/reddragon/gigalearn-cuda:4eacd6c7-480f6cc4-sm75-ko-mix15b@sha256:51d982a0bf34227ca1799b8efeada4537ac1386b995437bf347c9a39089b6b4c
+          imagePullPolicy: IfNotPresent
+          args: [resolve]
+          env:
+            - {name: NVIDIA_VISIBLE_DEVICES, value: void}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+          volumeMounts:
+            - {name: resolve, mountPath: /resolve}
+      containers:
+        - name: train
+          image: *trainer
+          imagePullPolicy: IfNotPresent
+          workingDir: /work
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - {name: MIX15B_TIMESTEPS, value: "80000000"}
+            - {name: MIX15B_RELEASE, value: "5e245d3346023187efe3e856214432fff54715a90ccd01b69aa0865e4dfa8060"}
+            - {name: HOME, value: /tmp}
+            - {name: TMPDIR, value: /tmp}
+            - {name: WANDB_MODE, value: disabled}
+            - {name: NVIDIA_DRIVER_CAPABILITIES, value: "compute,utility"}
+            - {name: CUDA_DISABLE_PTX_JIT, value: "1"}
+            - {name: MKL_CBWR, value: COMPATIBLE}
+            - {name: OMP_NUM_THREADS, value: "1"}
+            - {name: MKL_NUM_THREADS, value: "1"}
+            - {name: OPENBLAS_NUM_THREADS, value: "1"}
+          resources:
+            requests: {cpu: "5", memory: 16Gi, nvidia.com/gpu: 1}
+            limits: {cpu: "8", memory: 20Gi, nvidia.com/gpu: 1}
+          securityContext: *locked
+          volumeMounts:
+            - {name: resolve, mountPath: /etc/hosts, subPath: hosts, readOnly: true}
+            - {name: token, mountPath: /run/trainsink, readOnly: true}
+            - {name: work, mountPath: /work, subPath: ko-mix15b-v1}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: resolve
+          emptyDir: {sizeLimit: 1Mi}
+        - name: work
+          persistentVolumeClaim: {claimName: gigalearn-work}
+        - name: tmp
+          emptyDir: {sizeLimit: 1Gi}
+        - name: token
+          secret:
+            secretName: trainsink-client
+            defaultMode: 288
+            items: [{key: token, path: token}]
