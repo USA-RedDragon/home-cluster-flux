@@ -12,11 +12,11 @@ search:
   formats:
     - html
     - json
-  # recover from rate limits faster than the defaults (captcha 1h, too many requests 3m)
+  # Back off on shared-egress challenges rather than retrying every minute.
   suspended_times:
-    SearxEngineAccessDenied: 120
-    SearxEngineCaptcha: 600
-    SearxEngineTooManyRequests: 60
+    SearxEngineAccessDenied: 900
+    SearxEngineCaptcha: 3600
+    SearxEngineTooManyRequests: 300
 
 server:
   # Only the cluster and the LAN reach this instance, so the bot limiter stays off.
@@ -35,10 +35,20 @@ engines:
     disabled: true
   - name: google cse
     disabled: true
-  # Spread the load over more general web engines
+  # Both returned unrelated pages even for short, unquoted queries. Keep
+  # them opt-in: a small weight alone cannot suppress a sole responder.
   - name: bing
-    disabled: false
+    disabled: true
+    weight: 0.1
   - name: yahoo
+    disabled: true
+    weight: 0.1
+  - name: duckduckgo
+    weight: 3
+  - name: gmx
+    disabled: false
+    weight: 2
+  - name: fynd
     disabled: false
   - name: mwmbl
     disabled: false

@@ -23,8 +23,8 @@ controllers:
     containers:
       app:
         image:
-          repository: jacob.pub/ghcr.io/usa-reddragon/searxng
-          tag: 2026.11.12-de722ab1b@sha256:31f7d00fa39a94e7f97f558b5648e399addcc302ac21c5c830f1146854b97573
+          repository: jacob.pub/docker.io/searxng/searxng
+          tag: 2027.1.1-d2cb973ba@sha256:2ed146987413cda5e82eda3406d5d4e037a5adb2b7b8ab6d43a116761412c3b1
           pullPolicy: IfNotPresent
         env:
           HOME: /tmp
