@@ -146,7 +146,7 @@ controllers:
       gotenberg:
         image:
           repository: jacob.pub/ghcr.io/usa-reddragon/gotenberg
-          tag: main@sha256:59cebd6c0981d6813a394a5319df1ca164f55cf3c94abc08e815d4d885484deb
+          tag: main@sha256:1d059777308df025ddf7772131fb19462bee07928329015aac6e9773bcc3763f
           pullPolicy: IfNotPresent
         command:
           - gotenberg
