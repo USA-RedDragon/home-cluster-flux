@@ -32,7 +32,7 @@ metadata:
   name: gigalearn-ko-mix12d
   namespace: gigalearn
 spec:
-  suspend: false
+  suspend: true
   completions: 1
   parallelism: 1
   backoffLimit: 0
